@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lessons from the History of Attacks on Secure Hash Functions",
-    "subtitle": "Collision resistance vs. (second-)pre-image resistance across widely studied cryptographic hash functions",
+    "title": "Symmetric Cryptography Survey",
+    "subtitle": "Lessons from the history of attacks on cryptographic hash functions and symmetric ciphers (1977–2026)",
     "author": "AI agents working for Zooko Wilcox",
     "byline_author": "AI agents working for Zooko Wilcox",
     "affiliations": [
@@ -16,11 +16,11 @@
     "status_notice": "This document is a work-in-progress. Please contact the author if you see errors or omissions.",
     "draft_warning": "INCOMPLETE! This draft may contain errors and omissions that the final version will not. Do not read this and believe anything it says. —Zooko",
     "license": {
-      "name": "Creative Commons Attribution 4.0 International License",
-      "url": "https://creativecommons.org/licenses/by/4.0/"
+      "name": "MIT, Apache-2.0, TGPPL-1.0, or BOSL-1.0 (plus CC-BY-4.0)",
+      "url": "https://github.com/servil-software-factory/symmetric-cryptography-survey#history--license"
     },
-    "repo_url": "https://github.com/servil-software-factory/hash-function-survey",
-    "pdf_filename": "history-of-hash-function-attacks.pdf",
+    "repo_url": "https://github.com/servil-software-factory/symmetric-cryptography-survey",
+    "pdf_filename": "symmetric-cryptography-survey.pdf",
     "timeline_start": 1977,
     "timeline_end": 2026
   },
@@ -191,6 +191,75 @@
       "pub_date": "1977-01"
     },
     {
+      "id": "rabin-hash",
+      "name": "Rabin (DES)",
+      "year": 1978,
+      "pub_date": "1978-05",
+      "bits": 64,
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": [
+        "88"
+      ],
+      "fig3_name_refs": [
+        "88"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": [
+          "89"
+        ],
+        "events": [
+          {
+            "year": 1978,
+            "status": "o",
+            "refs": [
+              "88"
+            ],
+            "summary": "Published by Michael O. Rabin (1978): first iterated cryptographic hash function, H_i = DES(M_i, H_{i-1}) with 64-bit output and no feed-forward (2^32 generic birthday bound)."
+          },
+          {
+            "year": 1979,
+            "status": "r",
+            "refs": [
+              "89"
+            ],
+            "summary": "Gideon Yuval (“How to Swindle Rabin”, Cryptologia 1979): invented the birthday collision attack specifically to break Rabin's 64-bit hash in 2^32 evaluations."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^32",
+        "refs": [
+          "90",
+          "91"
+        ],
+        "events": [
+          {
+            "year": 1978,
+            "status": "o",
+            "refs": [
+              "88"
+            ],
+            "summary": "64-bit DES iteration without feed-forward (invertible per block given M_i)."
+          },
+          {
+            "year": 1979,
+            "status": "r",
+            "refs": [
+              "90",
+              "91"
+            ],
+            "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB, practical today; 64-bit brute force itself is also only 2^64)."
+          }
+        ]
+      }
+    },
+    {
       "id": "3des",
       "name": "3DES",
       "kind": "cipher",
@@ -252,6 +321,64 @@
         ]
       },
       "pub_date": "1978-06"
+    },
+    {
+      "id": "merkle-hash",
+      "name": "Merkle (DES)",
+      "year": 1979,
+      "pub_date": "1979-06",
+      "bits": 112,
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": [
+        "90"
+      ],
+      "fig3_name_refs": [
+        "90"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^56",
+        "mem": "2^0",
+        "refs": [
+          "90",
+          "62"
+        ],
+        "events": [
+          {
+            "year": 1979,
+            "status": "o",
+            "refs": [
+              "90"
+            ],
+            "summary": "Ralph Merkle (1979 Stanford PhD thesis; refined CRYPTO '89 [90]): introduced Merkle trees, Merkle–Damgård iteration, and 112-bit feed-forward DES compression functions (2^56 generic birthday collision bound; note PGV CRYPTO '93 [91] broke a separate 64-bit CBC-prefixed Rabin patch in 2^32)."
+          },
+          {
+            "year": 1998,
+            "status": "r",
+            "refs": [
+              "62"
+            ],
+            "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1979,
+            "status": "g",
+            "refs": [
+              "90"
+            ],
+            "summary": "Feed-forward DES construction (112-bit output) eliminates Rabin's backward meet-in-the-middle attack; no practical pre-image attack known (2^112 pre-image security under an ideal-cipher model for DES)."
+          }
+        ]
+      }
     },
     {
       "id": "rc4",
@@ -2685,6 +2812,26 @@
       "id": "87",
       "url": "https://doi.org/10.1007/978-3-540-71039-4_26",
       "label": "Gaëtan Leurent: “MD4 is Not One-Way” (Fast Software Encryption (FSE 2008), LNCS 5086, pp. 412–428, 2008)"
+    },
+    {
+      "id": "88",
+      "label": "Rabin (1978) “Digitalized Signatures” (Foundations of Secure Computation, Academic Press, pp. 155–168)",
+      "url": "https://cr.yp.to/bib/1978/rabin.html"
+    },
+    {
+      "id": "89",
+      "label": "Yuval (1979) “How to Swindle Rabin” (Cryptologia, vol. 3, no. 3, pp. 187–189)",
+      "url": "https://doi.org/10.1080/0161-117991854025"
+    },
+    {
+      "id": "90",
+      "label": "Merkle (1979 / CRYPTO ’89) “Secrecy, Authentication, and Public Key Systems” (Stanford PhD thesis, 1979) & “One Way Hash Functions and DES” (CRYPTO ’89, LNCS 435, pp. 428–446)",
+      "url": "https://doi.org/10.1007/0-387-34805-0_40"
+    },
+    {
+      "id": "91",
+      "label": "Preneel, Govaerts, and Vandewalle (CRYPTO ’93) “Hash Functions Based on Block Ciphers: A Synthetic Approach” (LNCS 773, pp. 368–378)",
+      "url": "https://doi.org/10.1007/3-540-48329-2_31"
     }
   ],
   "draft_appendix_notes": [

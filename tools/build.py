@@ -680,6 +680,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       align-items: center;
       gap: 0.5rem;
     }}
+    .brand-short {{ display: none; }}
     .brand-tag {{
       font-size: 0.72rem;
       font-weight: 600;
@@ -1627,13 +1628,106 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}
 
     /* Responsive */
+    .toc-details > summary {{ display: none; }}
     @media (max-width: 980px) {{
-      .layout {{ grid-template-columns: 1fr; padding: 1.25rem 0.85rem 3rem; }}
-      .sidebar {{ position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0; }}
-      .toc-title {{ width: 100%; margin: 0 0 0.25rem; }}
-      .toc-link {{ border-left: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem 0.65rem; background: #ffffff; }}
-      .toc-l3 {{ padding-left: 0.65rem; }}
-      .paper {{ padding: 1.5rem 1.25rem 2rem; }}
+      html {{ scroll-padding-top: 1rem; }}
+      .topbar {{ position: static; background: #ffffff; backdrop-filter: none; }}
+      .layout {{ grid-template-columns: 1fr; padding: 0.75rem 0.65rem 3rem; gap: 0.75rem; }}
+      .sidebar {{ position: static; max-height: none; padding: 0; }}
+      .toc-title {{ display: none; }}
+      .toc-details {{
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.55rem 0.8rem;
+      }}
+      .toc-details > summary {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
+        list-style: none;
+        min-height: 28px;
+      }}
+      .toc-details > summary::-webkit-details-marker {{ display: none; }}
+      .toc-details > summary::after {{ content: "▾"; font-size: 0.9rem; color: var(--ink-muted); }}
+      .toc-details[open] > summary::after {{ content: "▴"; }}
+      .toc-links-wrap {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--border);
+      }}
+      .toc-link {{
+        border-left: none;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.42rem 0.7rem;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        background: #fafaf8;
+        font-size: 0.82rem;
+      }}
+      .toc-l3 {{ padding-left: 0.7rem; }}
+      .paper {{ padding: 1.25rem 1rem 1.75rem; border-radius: 10px; }}
+    }}
+
+    @media (max-width: 720px) {{
+      .topbar-inner {{ padding: 0.55rem 0.75rem; gap: 0.5rem; flex-wrap: nowrap; }}
+      .brand {{ font-size: 0.88rem; white-space: nowrap; }}
+      .brand-full {{ display: none; }}
+      .brand-short {{ display: inline; }}
+      .brand-tag {{ display: none; }}
+      .topbar-actions {{ gap: 0.28rem; flex-wrap: nowrap; }}
+      .topbar-actions .btn-hide-mob {{ display: none; }}
+      .topbar-actions .btn {{ padding: 0.32rem 0.48rem; font-size: 0.74rem; white-space: nowrap; }}
+      .paper-header h1 {{ font-size: 1.45rem; line-height: 1.2; }}
+      .controls-bar {{ padding: 0.75rem; gap: 0.6rem; }}
+      .seg-group {{ width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }}
+      .seg-btn {{ padding: 0.5rem 0.35rem; font-size: 0.76rem; min-height: 38px; text-align: center; }}
+      .chip {{ padding: 0.4rem 0.65rem; font-size: 0.78rem; min-height: 36px; }}
+      .search-box {{ width: 100%; min-height: 38px; font-size: 0.86rem; }}
+      .lineage-strip {{ font-size: 0.78rem; padding: 0.6rem 0.75rem; gap: 0.35rem; }}
+      .lin-node {{ padding: 0.25rem 0.48rem; font-size: 0.74rem; min-height: 30px; }}
+      .tufte-legend {{ padding: 0.65rem 0.75rem; }}
+      .tufte-key-row {{ gap: 0.45rem 0.75rem; font-size: 0.76rem; }}
+      .table-wrap {{
+        -webkit-overflow-scrolling: touch;
+        overflow-x: auto;
+        position: relative;
+      }}
+      .tl-table {{ min-width: 1320px; }}
+      .tl-table th.col-bits, .tl-table td.row-bits,
+      .tl-table th.col-cpb, .tl-table td.row-cpb {{ display: none; }}
+      .tl-table th.col-hash, .tl-table.compare-mode th.col-hash {{ width: 108px; min-width: 108px; padding-left: 0.45rem; }}
+      .tl-table td.row-name {{ font-size: 0.74rem; padding: 0 0.3rem 0 0.45rem; border-right: 1px solid #d6d3d1; background: #ffffff; z-index: 6; }}
+      .tl-table td.row-name .lin-sub {{ display: none; }}
+      .tl-table tbody td {{ height: 30px; }}
+      .tl-table.compare-mode tbody td {{ height: 30px; }}
+      .tl-table thead th {{ height: 28px; font-size: 0.68rem; background: #fafafa; }}
+      .tl-table thead th.col-hash {{ z-index: 8; background: #fafafa; }}
+      .tl-table tr.tl-group-row td {{ font-size: 0.72rem; color: #292524; background: #ffffff; position: relative; z-index: 4; }}
+      .tl-group-label {{ position: sticky; left: 0.45rem; display: inline-block; }}
+      .tl-ev-dot {{ font-size: 0.68rem; padding: 4px 2px; }}
+      .sb-tag {{ font-size: 0.62rem; color: #7c2d12; border-color: #b45309; }}
+      .cite-popover {{
+        left: 8px !important;
+        right: 8px !important;
+        bottom: 8px !important;
+        top: auto !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: 46vh;
+        overflow-y: auto;
+        border-radius: 12px;
+        box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.22);
+      }}
     }}
 
     @media print {{
@@ -1648,14 +1742,15 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span>Hash Function Survey</span>
+        <span class="brand-full">Symmetric Cryptography Survey</span>
+        <span class="brand-short">Symmetric Crypto Survey</span>
         <span class="brand-tag">Servil Software Factory</span>
       </div>
       <div class="topbar-actions">
-        <a class="btn" href="#interactive-timeline">Interactive Timeline</a>
-        <a class="btn" href="#figure-3">Attack Table</a>
-        <a class="btn btn-primary" href="{html.escape(meta["pdf_filename"], quote=True)}">Download PDF</a>
-        <a class="btn" href="{html.escape(meta["repo_url"], quote=True)}" target="_blank" rel="noopener">Source</a>
+        <a class="btn" href="#interactive-timeline">Timeline</a>
+        <a class="btn btn-hide-mob" href="#figure-3">Attack Table</a>
+        <a class="btn btn-primary" href="{html.escape(meta["pdf_filename"], quote=True)}">PDF</a>
+        <a class="btn" href="{html.escape(meta["repo_url"], quote=True)}" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </header>
@@ -1663,7 +1758,12 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
   <div class="layout">
     <nav class="sidebar" aria-label="Table of contents">
       <div class="toc-title">Contents</div>
-      {toc_html}
+      <details class="toc-details" id="toc-details" open>
+        <summary>Contents</summary>
+        <div class="toc-links-wrap">
+          {toc_html}
+        </div>
+      </details>
     </nav>
 
     <main class="paper">
@@ -1938,8 +2038,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const colSpanAll = YEARS.length + 3;
       let rowsHtml = '';
       if (ciphers.length && hashes.length) {{
-        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}">Symmetric Ciphers (${{ciphers.length}})</td></tr>` + ciphers.map(renderRow).join('');
-        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}">Hash Functions (${{hashes.length}})</td></tr>` + hashes.map(renderRow).join('');
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label">Symmetric Ciphers (${{ciphers.length}})</span></td></tr>` + ciphers.map(renderRow).join('');
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label">Hash Functions (${{hashes.length}})</span></td></tr>` + hashes.map(renderRow).join('');
       }} else {{
         rowsHtml = visible.map(renderRow).join('');
       }}
@@ -1987,15 +2087,16 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         const isArx = LINEAGE_SET.has(h.id) && LINEAGE_SET.has(anc.id);
         const cls = isArx ? 'anc-arx' : '';
 
-        // Snap directly to left birth edge of ancestor's birth column; offset coincident sibling ancestors by ~10px
+        // Snap directly to left birth edge of ancestor's birth column; offset only same-section sibling ancestors (e.g. MD4 & RIPEMD in 1990) and connect with a stub right to the bar edge!
         let xShift = 0;
         if (!isArx) {{
-          const k = String(anc.year);
+          const k = `${{anc.kind || 'hash'}}:${{anc.year}}`;
           const idx = seenAncYear[k] || 0;
           seenAncYear[k] = idx + 1;
           if (idx > 0) xShift = -Math.max(9, ar.width * 0.62) * idx;
         }}
-        const turnX = ar.left - cRect.left + xShift;
+        const ancEdgeX = ar.left - cRect.left;
+        const turnX = ancEdgeX + xShift;
         const startX = dr.left - cRect.left;
         const startY = dr.top + dr.height / 2 - cRect.top;
         const ancMidY = ar.top + ar.height / 2 - cRect.top;
@@ -2004,11 +2105,12 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         if (anc.year < h.year) {{
           const r = Math.min(4.5, Math.max(1.5, (startX - turnX) * 0.35), Math.abs(startY - ancMidY) * 0.35);
           dPath = `M ${{startX.toFixed(1)}} ${{startY.toFixed(1)}} H ${{(turnX + r).toFixed(1)}} Q ${{turnX.toFixed(1)}} ${{startY.toFixed(1)}} ${{turnX.toFixed(1)}} ${{(startY - r).toFixed(1)}} V ${{ancMidY.toFixed(1)}}`;
+          if (xShift !== 0) dPath += ` H ${{ancEdgeX.toFixed(1)}}`;
         }} else {{
           dPath = `M ${{turnX.toFixed(1)}} ${{startY.toFixed(1)}} V ${{ancMidY.toFixed(1)}}`;
         }}
         parts.push(`<path class="anc-path ${{cls}}" d="${{dPath}}" />`);
-        parts.push(`<circle class="anc-dot ${{cls}}" cx="${{turnX.toFixed(1)}}" cy="${{ancMidY.toFixed(1)}}" r="${{isArx ? 2.4 : 1.9}}" />`);
+        parts.push(`<circle class="anc-dot ${{cls}}" cx="${{ancEdgeX.toFixed(1)}}" cy="${{ancMidY.toFixed(1)}}" r="${{isArx ? 2.4 : 1.9}}" />`);
       }}
       svg.innerHTML = parts.join('');
     }}
@@ -2214,11 +2316,28 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
     }}
 
+    // Collapse Contents disclosure by default on mobile/tablet so article starts above the fold
+    (function() {{
+      const tocDetails = document.getElementById('toc-details');
+      if (tocDetails && window.innerWidth <= 980) tocDetails.open = false;
+      if (tocDetails) {{
+        tocDetails.addEventListener('click', e => {{
+          if (window.innerWidth <= 980 && e.target.closest('a.toc-link')) tocDetails.open = false;
+        }});
+      }}
+    }})();
+
     function positionPopover(anchor) {{
+      popover.classList.add('open');
+      if (window.innerWidth <= 720) {{
+        // Mobile bottom-sheet handled cleanly via CSS @media (max-width: 720px)
+        popover.style.left = '';
+        popover.style.top = '';
+        return;
+      }}
       const rect = anchor.getBoundingClientRect();
       popover.style.left = '-9999px';
       popover.style.top = '-9999px';
-      popover.classList.add('open');
       const pw = popover.offsetWidth;
       const ph = popover.offsetHeight;
       const vw = window.innerWidth;
@@ -2850,19 +2969,19 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             col_x[yy] = (cur_x, w_pt)
         cur_x += w_pt
 
-    # Row vertical positions (matching rows: (13pt, 13pt, ..10.6pt*C, 14pt, ..10.6pt*H))
+    # Row vertical positions (matching rows: (13pt, 13pt, ..10.1pt*C, 14pt, ..10.1pt*H))
     row_y: dict[str, tuple[float, float]] = {}  # id -> (top_pt, height_pt)
     cy = 13.0 + 13.0
     for h in ciphers:
-        row_y[h["id"]] = (cy, 10.6)
-        cy += 10.6
+        row_y[h["id"]] = (cy, 10.1)
+        cy += 10.1
     cy += 14.0
     for h in hashes:
-        row_y[h["id"]] = (cy, 10.6)
-        cy += 10.6
+        row_y[h["id"]] = (cy, 10.1)
+        cy += 10.1
 
     line_overlays: list[str] = []
-    seen_anc_year: dict[int, int] = {}
+    seen_anc_year: dict[tuple[str, int], int] = {}
     for h in ciphers + hashes:
         anc_id = h.get("derived_from")
         if not anc_id or anc_id not in row_y or h["id"] not in row_y:
@@ -2881,8 +3000,9 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
         ay_t, ah = row_y[anc_id]
         x_shift = 0.0
         if not is_arx:
-            idx = seen_anc_year.get(anc["year"], 0)
-            seen_anc_year[anc["year"]] = idx + 1
+            key = (anc.get("kind", "hash"), anc["year"])
+            idx = seen_anc_year.get(key, 0)
+            seen_anc_year[key] = idx + 1
             if idx > 0:
                 x_shift = -max(7.5, aw * 0.62) * idx
 
@@ -2892,10 +3012,11 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
         anc_mid_y = ay_t + ah * 0.5
 
         if anc["year"] < h["year"]:
+            stub = f', curve.line(({ax_l:.2f}pt, {anc_mid_y:.2f}pt))' if x_shift != 0.0 else ''
             geom = (
                 f'curve.move(({start_x:.2f}pt, {start_y:.2f}pt)), '
                 f'curve.line(({turn_x:.2f}pt, {start_y:.2f}pt)), '
-                f'curve.line(({turn_x:.2f}pt, {anc_mid_y:.2f}pt))'
+                f'curve.line(({turn_x:.2f}pt, {anc_mid_y:.2f}pt)){stub}'
             )
         else:
             geom = (
@@ -2906,7 +3027,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             f'    #place(top + left, curve(stroke: (paint: {paint}, thickness: {thick}, dash: ("dot", 1.8pt)), {geom}))'
         )
         line_overlays.append(
-            f'    #place(top + left, dx: {turn_x:.2f}pt - {dot_r}, dy: {anc_mid_y:.2f}pt - {dot_r}, circle(radius: {dot_r}, fill: {paint}))'
+            f'    #place(top + left, dx: {ax_l:.2f}pt - {dot_r}, dy: {anc_mid_y:.2f}pt - {dot_r}, circle(radius: {dot_r}, fill: {paint}))'
         )
 
     overlay_str = ("\n" + "\n".join(line_overlays)) if line_overlays else ""
@@ -2917,7 +3038,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
   {legend_block}#box[
     #table(
       columns: {col_spec},
-      rows: (13pt, 13pt, ..((10.6pt,) * {len(ciphers)}), 14pt, ..((10.6pt,) * {len(hashes)})),
+      rows: (13pt, 13pt, ..((10.1pt,) * {len(ciphers)}), 14pt, ..((10.1pt,) * {len(hashes)})),
       align: center + horizon,
       inset: (x: 0.35pt, y: 0pt),
       stroke: none,
@@ -2947,7 +3068,7 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
         "#block(breakable: false, spacing: 2pt)[\n"
         "  " + " #h(7pt) ".join(items)
         + ' #h(8pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block practical (1B\\* = 1 call; other red ≥2 blk)]'
-        + ' #h(7pt) #text(size: 6.2pt, fill: rgb("#78716c"))[\\/\\/ 1979–86]\n'
+        + ' #h(7pt) #text(size: 6.2pt, fill: rgb("#78716c"))[\\/\\/ 1980–86]\n'
         "]\n"
     )
 
@@ -3218,6 +3339,10 @@ def build(skip_pdf: bool = False) -> None:
         pdf_out = SITE_DIR / data["meta"]["pdf_filename"]
         subprocess.run([typst_bin, "compile", str(typ_out), str(pdf_out)], check=True)
         print(f"Wrote {pdf_out.relative_to(ROOT)} ({pdf_out.stat().st_size:,} bytes)")
+        legacy_pdf = SITE_DIR / "history-of-hash-function-attacks.pdf"
+        if legacy_pdf != pdf_out:
+            shutil.copy2(pdf_out, legacy_pdf)
+            print(f"Copied legacy alias {legacy_pdf.relative_to(ROOT)}")
 
 
 def main() -> int:
