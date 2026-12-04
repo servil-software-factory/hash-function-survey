@@ -19,7 +19,7 @@
     "repo_url": "https://github.com/servil-software-factory/hash-function-survey",
     "pdf_filename": "history-of-hash-function-attacks.pdf",
     "timeline_start": 1989,
-    "timeline_end": 2017
+    "timeline_end": 2026
   },
   "legend_sig": [
     {
@@ -88,9 +88,9 @@
   "lineages": [
     {
       "id": "salsa-blake",
-      "title": "Design lineage: Salsa20 → ChaCha20 → Blake → BLAKE2",
-      "description": "BLAKE2 inherits its ARX core from BLAKE, which adapted the quarter-round permutation of ChaCha20, which in turn refined Salsa20. Highlighting this family across ciphers and hashes shows over a decade of unbroken cryptanalytic track record.",
-      "chain": ["salsa20", "chacha20", "blake", "blake2"]
+      "title": "Design lineage: Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3",
+      "description": "BLAKE3 streamlines BLAKE2, which accelerated BLAKE, which adapted the ARX quarter-round of ChaCha20, which refined Salsa20. Highlighting this five-step family across ciphers and hashes shows over two decades of unbroken cryptanalytic track record.",
+      "chain": ["salsa20", "chacha20", "blake", "blake2", "blake3"]
     }
   ],
   "hashes": [
@@ -160,6 +160,110 @@
         "refs": ["57"],
         "events": [
           { "year": 1989, "status": "g", "refs": ["57"], "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)." }
+        ]
+      }
+    },
+    {
+      "id": "rc4",
+      "name": "RC4",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1989,
+      "display_year": "1987*",
+      "bits": 128,
+      "bits_label": "stream",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": ["64"],
+      "fig3_name_refs": ["64"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^24",
+        "mem": "2^0",
+        "refs": ["66"],
+        "events": [
+          { "year": 1989, "status": "g", "refs": ["64"], "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH." },
+          { "year": 1995, "status": "y", "refs": ["65"], "summary": "Roos (1995) and Finney (1994) discovered keystream biases and weak key classes." },
+          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV key recovery broke WEP in minutes." },
+          { "year": 2013, "status": "r", "refs": ["66"], "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical plaintext recovery against RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465." }
+        ]
+      },
+      "preimage": {
+        "safe": "r",
+        "comp": "2^24",
+        "mem": "2^0",
+        "refs": ["66"],
+        "events": [
+          { "year": 1989, "status": "g", "refs": ["64"], "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)." },
+          { "year": 1995, "status": "y", "refs": ["65"], "summary": "Early keystream bias and state-correlation weaknesses identified." },
+          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Practical key recovery on WEP (FMS 2001) followed by practical TLS plaintext recovery (2013–2015) [66]." }
+        ]
+      }
+    },
+    {
+      "id": "a5-1",
+      "name": "A5/1",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1989,
+      "display_year": "1987*",
+      "bits": 64,
+      "bits_label": "64k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["67"],
+      "fig3_name_refs": ["67"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^40",
+        "mem": "2^0",
+        "refs": ["68"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["67"], "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state." },
+          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Biryukov–Shamir–Wagner (2000) real-time trade-off attack, later demonstrated in seconds with public rainbow tables (Nohl & Paget 2009)." }
+        ]
+      },
+      "preimage": {
+        "safe": "r",
+        "comp": "2^40",
+        "mem": "2^0",
+        "refs": ["68"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["67"], "summary": "64-bit key stream cipher kept secret until reverse-engineered in 1999 [67]." },
+          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Practical real-time key recovery against GSM calls (Biryukov–Shamir–Wagner 2000; Nohl & Paget 2009)." }
+        ]
+      }
+    },
+    {
+      "id": "gost-28147",
+      "name": "GOST 28147-89",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1989,
+      "bits": 64,
+      "bits_label": "64b/256k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["69"],
+      "fig3_name_refs": ["69"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": ["56"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["69"], "summary": "Soviet/Russian block cipher standard (GOST 28147-89 / Magma): 64-bit block size has a 2^32 birthday collision bound." },
+          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers." }
+        ]
+      },
+      "preimage": {
+        "safe": "y",
+        "comp": "2^192",
+        "mem": "2^36",
+        "refs": ["70"],
+        "events": [
+          { "year": 1989, "status": "g", "refs": ["69"], "summary": "Symmetric block cipher (256-bit key, 32-round Feistel network)." },
+          { "year": 2012, "status": "y", "refs": ["70"], "summary": "Dinur–Dunkelman–Shamir (2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory (comp * mem = 2^228 < 2^256)." }
         ]
       }
     },
@@ -370,7 +474,7 @@
     },
     {
       "id": "gost",
-      "name": "GOST",
+      "name": "GOST R 34.11-94",
       "year": 1994,
       "bits": 256,
       "bits_collision_risk": null,
@@ -394,40 +498,6 @@
         "refs": ["14"],
         "events": [
           { "year": 1994, "status": "g", "refs": ["28"], "summary": "Best known pre-image attack (Mendel 2008: 2^192 comp, 2^70 mem) has comp * mem = 2^262 > 2^256." }
-        ]
-      }
-    },
-    {
-      "id": "rc5",
-      "name": "RC5 (32/12)",
-      "kind": "cipher",
-      "derived_from": null,
-      "year": 1994,
-      "bits": 64,
-      "bits_label": "64b/128k",
-      "bits_collision_risk": "o",
-      "cpb": null,
-      "design_refs": ["64"],
-      "fig3_name_refs": ["64"],
-      "collision": {
-        "safe": "r",
-        "comp": "2^32",
-        "mem": "2^0",
-        "refs": ["56"],
-        "events": [
-          { "year": 1994, "status": "o", "refs": ["64"], "summary": "Rivest (1994): nominal RC5-32/12/16 uses a 64-bit block (2^32 birthday bound) and 12 rounds." },
-          { "year": 1998, "status": "y", "refs": ["65"], "summary": "Biryukov & Kushilevitz (1998): differential cryptanalysis breaks full 12-round RC5-32/12 in 2^44 chosen plaintexts." },
-          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks make 64-bit block ciphers unsafe for large volumes." }
-        ]
-      },
-      "preimage": {
-        "safe": "y",
-        "comp": "2^44",
-        "mem": "2^0",
-        "refs": ["65"],
-        "events": [
-          { "year": 1994, "status": "g", "refs": ["64"], "summary": "Symmetric ARX block cipher (Rivest 1994); nominal 12-round RC5-32/12/16 has a 128-bit key." },
-          { "year": 1998, "status": "y", "refs": ["65"], "summary": "Biryukov & Kushilevitz (1998): differential key recovery on full 12-round RC5-32/12 in 2^44 chosen plaintexts (16+ rounds or 128-bit block RC5-64 resist this attack)." }
         ]
       }
     },
@@ -516,6 +586,38 @@
         "refs": ["16"],
         "events": [
           { "year": 1996, "status": "g", "refs": ["31"], "summary": "Best known pre-image attack (Guo 2010: 2^189 comp, 2^8 mem) has comp * mem = 2^197 > 2^192." }
+        ]
+      }
+    },
+    {
+      "id": "cast5",
+      "name": "CAST5 (CAST-128)",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1996,
+      "bits": 64,
+      "bits_label": "64b/128k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["71"],
+      "fig3_name_refs": ["71"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": ["56"],
+        "events": [
+          { "year": 1996, "status": "o", "refs": ["71"], "summary": "Adams (1996, RFC 2144): default OpenPGP/GnuPG cipher for ~20 years; 64-bit block size carries a 2^32 birthday collision bound." },
+          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 1996, "status": "g", "refs": ["71"], "summary": "Symmetric block cipher (16-round Feistel, 128-bit key): no practical full-round key-recovery attack known." }
         ]
       }
     },
@@ -897,6 +999,36 @@
           { "year": 2012, "status": "g", "refs": ["44"], "summary": "No known pre-image attack cheaper than brute force." }
         ]
       }
+    },
+    {
+      "id": "blake3",
+      "name": "BLAKE3",
+      "kind": "hash",
+      "derived_from": "blake2",
+      "year": 2020,
+      "bits": 256,
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": ["72"],
+      "fig3_name_refs": ["72"],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2020, "status": "g", "refs": ["72"], "summary": "Published by O'Connor, Aumasson, Neves, and Wilcox-O'Hearn (2020), derived from BLAKE2 (tree mode, 7-round compression); no full-round collision attack known." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2020, "status": "g", "refs": ["72"], "summary": "No known pre-image attack cheaper than brute force." }
+        ]
+      }
     }
   ],
   "notes": [
@@ -988,8 +1120,15 @@
     { "id": "61", "label": "NBS FIPS PUB 46 (1977): Data Encryption Standard (DES)", "url": "https://csrc.nist.gov/pubs/fips/46-3/final" },
     { "id": "62", "label": "Electronic Frontier Foundation (1998) “Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design” (EFF Deep Crack)", "url": "https://en.wikipedia.org/wiki/EFF_DES_cracker" },
     { "id": "63", "label": "Matsui (1993) “Linear Cryptanalysis Method for DES Cipher”, EUROCRYPT ’93, Springer LNCS 765", "url": "https://doi.org/10.1007/3-540-48285-7_33" },
-    { "id": "64", "label": "Rivest (1994) “The RC5 Encryption Algorithm”, FSE ’94, Springer LNCS 1008", "url": "https://people.csail.mit.edu/rivest/Rivest-rc5rev.pdf" },
-    { "id": "65", "label": "Biryukov & Kushilevitz (1998) “Improved Cryptanalysis of RC5”, EUROCRYPT ’98, Springer LNCS 1403", "url": "https://doi.org/10.1007/BFb0054119" }
+    { "id": "64", "label": "Rivest (1987/1994) “The RC4 Encryption Algorithm” / Popov (2015) RFC 7465 “Prohibiting RC4 Cipher Suites”", "url": "https://www.rfc-editor.org/rfc/rfc7465" },
+    { "id": "65", "label": "Fluhrer, Mantin & Shamir (2001) “Weaknesses in the Key Scheduling Algorithm of RC4”, SAC 2001 (WEP break)", "url": "https://doi.org/10.1007/3-540-45537-X_1" },
+    { "id": "66", "label": "AlFardan, Bernstein, Paterson, Poettering & Schuldt (2013) “On the Security of RC4 in TLS and WPA” / Vanhoef & Piessens (2015)", "url": "https://www.rc4nomore.com/" },
+    { "id": "67", "label": "Briceno, Goldberg & Wagner (1999) “A pedagogical implementation of A5/1” (reverse-engineered GSM cipher)", "url": "https://en.wikipedia.org/wiki/A5/1" },
+    { "id": "68", "label": "Biryukov, Shamir & Wagner (2000) “Real Time Cryptanalysis of A5/1 on a PC”, FSE 2000", "url": "https://doi.org/10.1007/3-540-44706-7_1" },
+    { "id": "69", "label": "GOST 28147-89 (Magma) / RFC 5830 “GOST 28147-89: Encryption, Decryption, and Message Authentication Code (MAC) Algorithms”", "url": "https://www.rfc-editor.org/rfc/rfc5830" },
+    { "id": "70", "label": "Dinur, Dunkelman & Shamir (2012) “Improved Attacks on Full GOST”, FSE 2012, Springer LNCS 7549", "url": "https://doi.org/10.1007/978-3-642-34047-5_2" },
+    { "id": "71", "label": "Adams (1996/1997) RFC 2144 “The CAST-128 Encryption Algorithm” (CAST5)", "url": "https://www.rfc-editor.org/rfc/rfc2144" },
+    { "id": "72", "label": "O’Connor, Aumasson, Neves & Wilcox-O’Hearn (2020) “BLAKE3: One function, fast everywhere”", "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf" }
   ],
   "draft_appendix_notes": [
     "Preserved commented rows from the 2017 rST draft (not shown in main tables): Snefru-3 (coll: no, 2^29/2^0; preimg: no, 2^56/2^0), Snefru-4 (coll: no, >=2^45/2^0; preimg: maybe, >=2^88/2^0), HAVAL-256-4 (coll: no, 2^36/2^0 [12]; preimg: yes, 2^254/2^68), HAVAL-256-5 (coll: maybe, 2^123/2^0; preimg: yes, 2^255/2^68).",

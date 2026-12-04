@@ -68,11 +68,13 @@ class SurveyTests(unittest.TestCase):
         self.assertIn("AI agents working for Zooko Wilcox", typ1)
         self.assertNotIn("Hash collisions", html1)
         self.assertNotIn("Hash collisions", typ1)
-        for name in ("DES", "3DES", "RC5 (32/12)", "AES (Rijndael)", "Salsa20", "ChaCha20", "BLAKE2"):
+        for name in ("DES", "3DES", "RC4", "A5/1", "GOST 28147-89", "CAST5 (CAST-128)", "AES (Rijndael)", "Salsa20", "ChaCha20", "BLAKE2", "BLAKE3"):
             self.assertIn(name, html1)
             self.assertIn(name, typ1)
-        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2", html1)
-        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2", typ1)
+        self.assertNotIn("RC5", html1)
+        self.assertNotIn("RC5", typ1)
+        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3", html1)
+        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3", typ1)
         self.assertNotIn("markdeep.min.js", html1)
 
 

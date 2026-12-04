@@ -323,8 +323,8 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     cipher_note = (
         '<div class="cipher-note">'
         '<span class="kind-badge kind-cipher">cipher</span> '
-        'Symmetric ciphers (DES, 3DES, RC5, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
-        'Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 64-bit blocks); Figure 2 shows key-recovery breaks.'
+        'Symmetric ciphers (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
+        'Figure 1 shows block-birthday/collision or practical stream breaks; Figure 2 shows key-recovery breaks.'
         '</div>'
     )
     t_start = data["meta"]["timeline_start"]
@@ -349,7 +349,7 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     <div class="filter-row">
       <div class="chip-group" role="group" aria-label="Filter primitives">
         <button type="button" class="chip active" data-filter="all">All ({len(data["hashes"])})</button>
-        <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE2</button>
+        <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE3</button>
         <button type="button" class="chip" data-filter="cipher">Ciphers ({cipher_count})</button>
         <button type="button" class="chip" data-filter="broken">Broken</button>
         <button type="button" class="chip" data-filter="maybe">Maybe</button>
@@ -394,7 +394,7 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
             parent_name = html.escape(by_id[parent_id]["name"])
             lineage_sub = f'<div class="derived-tag">↳ derived from {parent_name}</div>'
         elif h["id"] in lineage_ids:
-            lineage_sub = '<div class="derived-tag">● Salsa20 → BLAKE2 root</div>'
+            lineage_sub = '<div class="derived-tag">● Salsa20 → BLAKE3 root</div>'
         else:
             lineage_sub = ""
         name_cell = (
@@ -1039,9 +1039,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table {{
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       table-layout: fixed;
-      min-width: 880px;
+      min-width: 1120px;
     }}
     .tl-table th, .tl-table td {{
       border-bottom: 1px solid #e4e4e7;
@@ -1487,7 +1487,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const c = h.collision;
       const p = h.preimage;
       const parent = h.derived_from ? BY_ID[h.derived_from] : null;
-      const linInfo = parent ? ` &middot; Derived from <strong>${{esc(parent.name)}}</strong>` : (LINEAGE_SET.has(h.id) ? ' &middot; <strong>Salsa20 → BLAKE2 lineage root</strong>' : '');
+      const linInfo = parent ? ` &middot; Derived from <strong>${{esc(parent.name)}}</strong>` : (LINEAGE_SET.has(h.id) ? ' &middot; <strong>Salsa20 → BLAKE3 lineage root</strong>' : '');
       const kindLabel = h.kind === 'cipher' ? 'Symmetric cipher' : 'Hash function';
       const yrDisp = h.display_year || h.year;
       const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
@@ -1837,7 +1837,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
     status_fill = {"g": "#22c55e", "y": "#facc15", "o": "#fb923c", "r": "#dc2626"}
 
     hdr_cells = ["[*Primitive*]", "[*Bits*]", "[*cpb*]"] + [
-        f'[#text(size: 6.2pt, weight: "bold")[\'{str(y)[2:]}]]' for y in years
+        f'[#text(size: 5.3pt, weight: "bold")[\'{str(y)[2:]}]]' for y in years
     ]
     rows: list[str] = []
     for h in data["hashes"]:
@@ -1845,21 +1845,21 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
         bits_fill = 'rgb("#ffedd5")' if (kind == "collision" and h.get("bits_collision_risk") == "o") else "white"
         in_lin = h["id"] in lineage_ids
         parent_id = h.get("derived_from")
-        k_tag = ' #text(size: 5.2pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
+        k_tag = ' #text(size: 4.8pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
         if parent_id:
             p_name = _typst_escape(by_id[parent_id]["name"])
-            lin_sub = f' #text(size: 5.5pt, fill: rgb("#4338ca"))[(from {p_name})]'
+            lin_sub = f' #text(size: 5.0pt, fill: rgb("#4338ca"))[(from {p_name})]'
         elif in_lin:
-            lin_sub = ' #text(size: 5.5pt, fill: rgb("#4338ca"))[(lineage root)]'
+            lin_sub = ' #text(size: 5.0pt, fill: rgb("#4338ca"))[(lineage root)]'
         else:
             lin_sub = ""
         name_fill = 'rgb("#eef2ff")' if in_lin else "white"
         name_stroke = '(left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8"))' if in_lin else '0.35pt + rgb("#d4d4d8")'
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
         row_cells = [
-            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 3.5pt, y: 1.3pt))[#text(size: 6.5pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
-            f'table.cell(fill: {bits_fill})[#text(size: 6.0pt)[{bits_disp}]]',
-            f'[#text(size: 6.0pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
+            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 3pt, y: 1.0pt))[#text(size: 6.1pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
+            f'table.cell(fill: {bits_fill})[#text(size: 5.6pt)[{bits_disp}]]',
+            f'[#text(size: 5.6pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
         ]
         for y in years:
             entry = resolved.get(y)
@@ -1876,24 +1876,24 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
                     cue = status_cue[st]
                     txt = f"{cue}{lbl}"
                     mark = (
-                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 1.3pt, y: 0.5pt), radius: 1.5pt)['
-                        f'#text(size: 5.7pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
+                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 0.9pt, y: 0.4pt), radius: 1.2pt)['
+                        f'#text(size: 4.8pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
                     )
                 else:
                     ink = status_ink[st]
-                    mark = f'#text(size: 6.4pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
+                    mark = f'#text(size: 5.6pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
                 row_cells.append(f'table.cell(fill: rgb("{col}"))[{mark}]')
         rows.append("    " + ", ".join(row_cells) + ",")
 
-    col_spec = "(118pt, 36pt, 20pt, " + ", ".join(["1fr"] * len(years)) + ")"
+    col_spec = "(118pt, 33pt, 18pt, " + ", ".join(["1fr"] * len(years)) + ")"
     return f"""
-#block(breakable: false, spacing: 5pt)[
-  #text(weight: "bold", size: 8.8pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
-  #v(2pt)
+#block(breakable: false, spacing: 4pt)[
+  #text(weight: "bold", size: 8.5pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
+  #v(1.5pt)
   #table(
     columns: {col_spec},
     align: center + horizon,
-    inset: (x: 0.9pt, y: 1.1pt),
+    inset: (x: 0.5pt, y: 0.8pt),
     stroke: 0.35pt + rgb("#d4d4d8"),
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else {{ white }},
     table.header(
@@ -1986,7 +1986,7 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
   )
   #v(3pt)
   #text(size: 7.4pt, fill: rgb("#52525b"))[
-    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2* design lineage. *DES* (1977) and *3DES* (1978, Tuchman) predate the 1989 timeline start.
+    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* design lineage. *DES* (1977), *3DES* (1978), *RC4* (1987), and *A5/1* (1987) predate the 1989 timeline start.
   ]
 ]
 """
@@ -2058,14 +2058,14 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
                 body.append(render_typst_figure0(data))
             elif ph == "{{TIMELINE}}":
                 body.append(
-                    "\n#page(flipped: true, margin: (x: 0.42in, y: 0.42in))[\n"
+                    "\n#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
                     + render_typst_lineage_box(data)
                     + render_typst_timeline_legend(data)
-                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collision / block-birthday attacks")
+                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collision / block-birthday / stream attacks")
                     + "\n]\n"
-                    + "#page(flipped: true, margin: (x: 0.42in, y: 0.42in))[\n"
+                    + "#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
                     + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-image / key-recovery attacks")
-                    + '\n#v(4pt)\n#text(size: 7.5pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC5, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 64-bit blocks) and Figure 2 shows key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2* lineage.]\n'
+                    + '\n#v(3pt)\n#text(size: 7.2pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision or practical stream breaks and Figure 2 shows key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":
