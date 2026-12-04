@@ -296,6 +296,36 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         f'</div>'
         for item in data["legend_hash"]
     )
+    by_id = {h["id"]: h for h in data["hashes"]}
+    lineage_cards = []
+    for lin in data.get("lineages", []):
+        nodes = []
+        for idx, cid in enumerate(lin["chain"]):
+            h = by_id[cid]
+            k = h.get("kind", "hash")
+            yr = h.get("display_year", str(h["year"]))
+            if idx > 0:
+                nodes.append('<span class="lin-arrow" aria-hidden="true">→</span>')
+            nodes.append(
+                f'<button type="button" class="lin-node" data-lin-id="{html.escape(cid)}">'
+                f'<strong>{html.escape(h["name"])}</strong>'
+                f'<span class="lin-meta">{html.escape(yr)} · {html.escape(k)}</span>'
+                f'</button>'
+            )
+        lineage_cards.append(
+            f'<div class="lineage-banner">'
+            f'<div class="lineage-head"><span class="lin-tag">Lineage</span> <strong>{html.escape(lin["title"])}</strong></div>'
+            f'<div class="lineage-chain">{"".join(nodes)}</div>'
+            f'<div class="lineage-desc">{html.escape(lin["description"])}</div>'
+            f'</div>'
+        )
+    cipher_note = (
+        '<div class="cipher-note">'
+        '<span class="kind-badge kind-cipher">cipher</span> '
+        'Symmetric ciphers (3DES, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
+        'Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 3DES’s 64-bit block); Figure 2 shows practical key-recovery breaks.'
+        '</div>'
+    )
     t_start = data["meta"]["timeline_start"]
     t_end = data["meta"]["timeline_end"]
     return f"""
@@ -305,6 +335,8 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     <span class="fig-title">Interactive chronological history of attacks ({t_start}–{t_end})</span>
   </figcaption>
   <div class="legend-grid">{legend}</div>
+  {"".join(lineage_cards)}
+  {cipher_note}
 
   <div class="controls-bar" role="region" aria-label="Timeline controls">
     <div class="seg-group" role="tablist" aria-label="Attack class view">
@@ -314,8 +346,10 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     </div>
 
     <div class="filter-row">
-      <div class="chip-group" role="group" aria-label="Filter hash functions">
+      <div class="chip-group" role="group" aria-label="Filter primitives">
         <button type="button" class="chip active" data-filter="all">All ({len(data["hashes"])})</button>
+        <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE2</button>
+        <button type="button" class="chip" data-filter="cipher">Ciphers (4)</button>
         <button type="button" class="chip" data-filter="broken">Broken</button>
         <button type="button" class="chip" data-filter="maybe">Maybe</button>
         <button type="button" class="chip" data-filter="safe">Safe</button>
@@ -348,9 +382,25 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
 def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[str, Any]) -> str:
     rows_html = []
     status_rank = {"r": 0, "y": 1, "o": 2, "g": 3}
+    by_id = {h["id"]: h for h in data["hashes"]}
+    lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
     for h in data["hashes"]:
         name_refs = _html_ref_tokens(h["fig3_name_refs"], refs, notes)
-        name_cell = f'<strong>{html.escape(h["name"])}</strong>' + (f' <span class="row-refs">{name_refs}</span>' if name_refs else "")
+        kind = h.get("kind", "hash")
+        kind_badge = ' <span class="kind-badge kind-cipher">cipher</span>' if kind == "cipher" else ""
+        parent_id = h.get("derived_from")
+        if parent_id:
+            parent_name = html.escape(by_id[parent_id]["name"])
+            lineage_sub = f'<div class="derived-tag">↳ derived from {parent_name}</div>'
+        elif h["id"] in lineage_ids:
+            lineage_sub = '<div class="derived-tag">● Salsa20 → BLAKE2 root</div>'
+        else:
+            lineage_sub = ""
+        name_cell = (
+            f'<strong>{html.escape(h["name"])}</strong>{kind_badge}'
+            + (f' <span class="row-refs">{name_refs}</span>' if name_refs else "")
+            + lineage_sub
+        )
         c = h["collision"]
         p = h["preimage"]
         c_lbl = STATUS_META[c["safe"]]["label"]
@@ -358,8 +408,11 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
         cpb_sort = h["cpb"] if h["cpb"] is not None else 1e9
         c_refs_html = _html_ref_tokens(c["refs"], refs, notes) or '<span class="muted">—</span>'
         p_refs_html = _html_ref_tokens(p["refs"], refs, notes) or '<span class="muted">—</span>'
+        row_cls = ' class="lineage-row"' if h["id"] in lineage_ids else ""
+        year_disp = html.escape(h.get("display_year", str(h["year"])))
+        bits_disp = html.escape(h.get("bits_label", str(h["bits"])))
         rows_html.append(
-            f'<tr data-hash-id="{html.escape(h["id"])}" '
+            f'<tr{row_cls} data-hash-id="{html.escape(h["id"])}" '
             f'data-name="{html.escape(h["name"].lower())}" '
             f'data-year="{h["year"]}" '
             f'data-bits="{h["bits"]}" '
@@ -369,8 +422,8 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
             f'data-psafe="{status_rank[p["safe"]]}" '
             f'data-pcomp="{parse_comp_exp(p["comp"])}">'
             f'<td>{name_cell}</td>'
-            f'<td class="num">{h["year"]}</td>'
-            f'<td class="num">{h["bits"]}</td>'
+            f'<td class="num">{year_disp}</td>'
+            f'<td class="num">{bits_disp}</td>'
             f'<td class="num">{fmt_cpb(h["cpb"])}</td>'
             f'<td class="cell-center"><span class="pill pill-{c["safe"]}">{c_lbl}</span></td>'
             f'<td class="num">{_html_comp(c["comp"])}</td>'
@@ -516,6 +569,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         "timeline_start": meta["timeline_start"],
         "timeline_end": meta["timeline_end"],
         "hashes": data["hashes"],
+        "lineages": data.get("lineages", []),
         "references": refs,
         "notes": notes,
     }
@@ -845,6 +899,50 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .swatch-o {{ background: #fb923c; border: 1px solid #c2410c; color: #431407; }}
     .swatch-r {{ background: #dc2626; border: 1px solid #991b1b; color: #ffffff; }}
 
+    /* Lineage banner & badges */
+    .lineage-banner {{
+      padding: 0.8rem 1.1rem;
+      background: #eef2ff;
+      border-bottom: 1px solid #c7d2fe;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }}
+    .lineage-head {{ font-size: 0.86rem; color: #312e81; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }}
+    .lin-tag {{
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      background: #4f46e5; color: #ffffff; padding: 0.1rem 0.42rem; border-radius: 4px;
+    }}
+    .lineage-chain {{ display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }}
+    .lin-node {{
+      display: inline-flex; flex-direction: column; align-items: flex-start;
+      background: #ffffff; border: 1.5px solid #818cf8; border-radius: 8px;
+      padding: 0.3rem 0.65rem; cursor: pointer; color: #1e1b4b;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }}
+    .lin-node:hover {{ background: #e0e7ff; border-color: #4f46e5; transform: translateY(-1px); }}
+    .lin-node.active {{ background: #4f46e5; color: #ffffff; border-color: #3730a3; }}
+    .lin-node.active .lin-meta {{ color: #e0e7ff; }}
+    .lin-meta {{ font-size: 0.7rem; color: #4338ca; font-family: var(--font-mono); }}
+    .lin-arrow {{ font-size: 1.05rem; font-weight: 800; color: #4f46e5; }}
+    .lineage-desc {{ font-size: 0.78rem; color: #3730a3; line-height: 1.4; }}
+    .cipher-note {{
+      padding: 0.55rem 1.1rem; background: #f8fafc; border-bottom: 1px solid var(--border);
+      font-size: 0.79rem; color: var(--ink-muted);
+    }}
+    .kind-badge {{
+      display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 0.06rem 0.34rem; border-radius: 4px; vertical-align: middle;
+    }}
+    .kind-cipher {{ background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }}
+    .derived-tag {{
+      font-size: 0.7rem; font-weight: 600; color: #4338ca; margin-top: 1px; line-height: 1.15;
+    }}
+    tr.lineage-row td:first-child {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
+    .tl-row.lineage-row td.row-name {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
+    .tl-table th.col-hash {{ width: 146px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table th.col-bits {{ width: 54px; }}
+
     /* Interactive Controls */
     .controls-bar {{
       padding: 0.9rem 1.1rem;
@@ -958,8 +1056,6 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       border-bottom: 1px solid var(--border);
       text-align: center;
     }}
-    .tl-table th.col-hash {{ width: 108px; text-align: left; padding-left: 0.65rem; }}
-    .tl-table th.col-bits {{ width: 38px; }}
     .tl-table th.col-cpb {{ width: 34px; }}
     .tl-table th.yr-hdr {{ cursor: pointer; transition: background 0.1s; }}
     .tl-table th.yr-hdr:hover {{ background: var(--accent-soft); color: var(--accent); }}
@@ -1325,11 +1421,16 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       preimage: resolveRow(h.preimage.events)
     }}));
 
+    const LINEAGE_SET = new Set((DATA.lineages || []).flatMap(l => l.chain));
+    const BY_ID = Object.fromEntries(DATA.hashes.map(h => [h.id, h]));
+
     function matchesFilter(item) {{
       const h = item.h;
       if (state.search && !h.name.toLowerCase().includes(state.search)) return false;
       const kind = state.mode === 'preimage' ? 'preimage' : 'collision';
       const st = h[kind].safe;
+      if (state.filter === 'lineage') return LINEAGE_SET.has(h.id);
+      if (state.filter === 'cipher') return h.kind === 'cipher';
       if (state.filter === 'broken') return st === 'r';
       if (state.filter === 'maybe') return st === 'y' || st === 'o';
       if (state.filter === 'safe') return st === 'g';
@@ -1384,14 +1485,19 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const h = item.h;
       const c = h.collision;
       const p = h.preimage;
+      const parent = h.derived_from ? BY_ID[h.derived_from] : null;
+      const linInfo = parent ? ` &middot; Derived from <strong>${{esc(parent.name)}}</strong>` : (LINEAGE_SET.has(h.id) ? ' &middot; <strong>Salsa20 → BLAKE2 lineage root</strong>' : '');
+      const kindLabel = h.kind === 'cipher' ? 'Symmetric cipher' : 'Hash function';
+      const yrDisp = h.display_year || h.year;
+      const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
       const renderEvList = (evs) => evs.map(ev =>
         `<li><strong>${{ev.year}}</strong> <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span> — ${{esc(ev.summary)}} ${{refLinks(ev.refs)}}</li>`
       ).join('');
 
       box.innerHTML = `
         <div class="insp-head">
-          <div class="insp-title">${{esc(h.name)}} ${{refLinks(h.design_refs)}}</div>
-          <div class="insp-meta">Designed ${{h.year}} &middot; ${{h.bits}}-bit output &middot; ${{h.cpb === null ? '?' : h.cpb}} cpb</div>
+          <div class="insp-title">${{esc(h.name)}} ${{h.kind === 'cipher' ? '<span class="kind-badge kind-cipher">cipher</span>' : ''}} ${{refLinks(h.design_refs)}}</div>
+          <div class="insp-meta">${{kindLabel}} &middot; Designed ${{esc(yrDisp)}} &middot; ${{esc(bitsDisp)}} &middot; ${{h.cpb === null ? '?' : h.cpb}} cpb${{linInfo}}</div>
         </div>
         <div class="insp-cols">
           <div class="insp-box">
@@ -1418,7 +1524,14 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const rowsHtml = visible.map(item => {{
         const h = item.h;
         const selClass = state.selectedId === h.id ? 'selected-row' : '';
+        const linClass = LINEAGE_SET.has(h.id) ? 'lineage-row' : '';
         const bitsClass = (state.mode !== 'preimage' && h.bits_collision_risk === 'o') ? 'bits-o' : '';
+        const parent = h.derived_from ? BY_ID[h.derived_from] : null;
+        const kBadge = h.kind === 'cipher' ? ' <span class="kind-badge kind-cipher">cipher</span>' : '';
+        const linSub = parent
+          ? `<div class="derived-tag">↳ from ${{esc(parent.name)}}</div>`
+          : (LINEAGE_SET.has(h.id) ? '<div class="derived-tag">● lineage root</div>' : '');
+        const bitsTxt = h.bits_label || h.bits;
         let cellsHtml = '';
         if (state.mode === 'compare') {{
           const SYM = {{ g: '✓', y: '?', o: '!', r: '×' }};
@@ -1457,9 +1570,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             return `<td class="tl-cell st-${{cell.status}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(tip)}}">${{badge}}</td>`;
           }}).join('');
         }}
-        return `<tr class="tl-row ${{selClass}}" data-id="${{esc(h.id)}}">` +
-          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}</td>` +
-          `<td class="row-bits ${{bitsClass}}">${{h.bits}}</td>` +
+        return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
+          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}${{kBadge}}${{linSub}}</td>` +
+          `<td class="row-bits ${{bitsClass}}">${{esc(bitsTxt)}}</td>` +
           `<td class="row-cpb">${{h.cpb === null ? '?' : h.cpb}}</td>` +
           cellsHtml +
           `</tr>`;
@@ -1532,6 +1645,16 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         if (state.year >= T_END) {{ stopPlay(); return; }}
         setYear(state.year + 1);
       }}, 350);
+    }});
+
+    document.querySelectorAll('.lin-node').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        const id = btn.dataset.linId;
+        state.selectedId = id;
+        document.querySelectorAll('.lin-node').forEach(b => b.classList.toggle('active', b.dataset.linId === id));
+        renderTimeline();
+        renderInspector(id);
+      }});
     }});
 
     document.getElementById('timeline-mount').addEventListener('click', e => {{
@@ -1674,25 +1797,68 @@ def render_typst_figure0(data: dict[str, Any]) -> str:
 """
 
 
+def render_typst_lineage_box(data: dict[str, Any]) -> str:
+    by_id = {h["id"]: h for h in data["hashes"]}
+    blocks = []
+    for lin in data.get("lineages", []):
+        parts = []
+        for idx, cid in enumerate(lin["chain"]):
+            h = by_id[cid]
+            yr = h.get("display_year", str(h["year"]))
+            k = h.get("kind", "hash")
+            if idx > 0:
+                parts.append('#h(4pt)#text(weight: "bold", size: 9pt, fill: rgb("#4f46e5"))[→]#h(4pt)')
+            parts.append(
+                f'#box(fill: white, stroke: 0.7pt + rgb("#818cf8"), inset: (x: 5pt, y: 2.5pt), radius: 3pt)['
+                f'#text(size: 7.4pt, weight: "bold", fill: rgb("#1e1b4b"))[{_typst_escape(h["name"])}] '
+                f'#text(size: 6.4pt, fill: rgb("#4338ca"))[({_typst_escape(yr)}, {_typst_escape(k)})]]'
+            )
+        blocks.append(
+            f'#block(breakable: false, fill: rgb("#eef2ff"), stroke: 0.6pt + rgb("#818cf8"), inset: 6pt, radius: 4pt, width: 100%, spacing: 5pt)[\n'
+            f'  #text(size: 7.8pt, weight: "bold", fill: rgb("#312e81"))[{_typst_escape(lin["title"])}]\n'
+            f'  #v(2pt)\n'
+            f'  {"".join(parts)}\n'
+            f'  #v(2pt)\n'
+            f'  #text(size: 7pt, fill: rgb("#3730a3"))[{_typst_escape(lin["description"])}]\n'
+            f']\n'
+        )
+    return "".join(blocks)
+
+
 def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title: str) -> str:
     t_start = data["meta"]["timeline_start"]
     t_end = data["meta"]["timeline_end"]
     years = list(range(t_start, t_end + 1))
+    by_id = {h["id"]: h for h in data["hashes"]}
+    lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
     status_cue = {"g": "✓", "y": "?", "o": "!", "r": "×"}
     status_ink = {"g": "#14532d", "y": "#422006", "o": "#7c2d12", "r": "#ffffff"}
     status_fill = {"g": "#22c55e", "y": "#facc15", "o": "#fb923c", "r": "#dc2626"}
 
-    hdr_cells = ["[*Hash*]", "[*Bits*]", "[*cpb*]"] + [
-        f'[#text(size: 6.5pt, weight: "bold")[\'{str(y)[2:]}]]' for y in years
+    hdr_cells = ["[*Primitive*]", "[*Bits*]", "[*cpb*]"] + [
+        f'[#text(size: 6.2pt, weight: "bold")[\'{str(y)[2:]}]]' for y in years
     ]
     rows: list[str] = []
     for h in data["hashes"]:
         resolved = resolve_timeline(h[kind]["events"], t_start, t_end)
         bits_fill = 'rgb("#ffedd5")' if (kind == "collision" and h.get("bits_collision_risk") == "o") else "white"
+        in_lin = h["id"] in lineage_ids
+        parent_id = h.get("derived_from")
+        k_tag = ' #text(size: 5.2pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
+        if parent_id:
+            p_name = _typst_escape(by_id[parent_id]["name"])
+            lin_sub = f' #text(size: 5.5pt, fill: rgb("#4338ca"))[(from {p_name})]'
+        elif in_lin:
+            lin_sub = ' #text(size: 5.5pt, fill: rgb("#4338ca"))[(lineage root)]'
+        else:
+            lin_sub = ""
+        name_fill = 'rgb("#eef2ff")' if in_lin else "white"
+        name_stroke = '(left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8"))' if in_lin else '0.35pt + rgb("#d4d4d8")'
+        bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
         row_cells = [
-            f'table.cell(align: left, inset: (x: 4pt, y: 2pt))[#text(size: 7.2pt, weight: "bold")[{_typst_escape(h["name"])}]]',
-            f'table.cell(fill: {bits_fill})[#text(size: 6.8pt)[{h["bits"]}]]',
-            f'[#text(size: 6.8pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
+            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 3.5pt, y: 1.3pt))[#text(size: 6.5pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
+            f'table.cell(fill: {bits_fill})[#text(size: 6.0pt)[{bits_disp}]]',
+            f'[#text(size: 6.0pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
         ]
         for y in years:
             entry = resolved.get(y)
@@ -1709,24 +1875,24 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
                     cue = status_cue[st]
                     txt = f"{cue}{lbl}"
                     mark = (
-                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 1.4pt, y: 0.7pt), radius: 1.5pt)['
-                        f'#text(size: 6.1pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
+                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 1.3pt, y: 0.5pt), radius: 1.5pt)['
+                        f'#text(size: 5.7pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
                     )
                 else:
                     ink = status_ink[st]
-                    mark = f'#text(size: 7pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
+                    mark = f'#text(size: 6.4pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
                 row_cells.append(f'table.cell(fill: rgb("{col}"))[{mark}]')
         rows.append("    " + ", ".join(row_cells) + ",")
 
-    col_spec = "(76pt, 25pt, 22pt, " + ", ".join(["1fr"] * len(years)) + ")"
+    col_spec = "(118pt, 36pt, 20pt, " + ", ".join(["1fr"] * len(years)) + ")"
     return f"""
-#block(breakable: false, spacing: 6pt)[
-  #text(weight: "bold", size: 9pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
+#block(breakable: false, spacing: 5pt)[
+  #text(weight: "bold", size: 8.8pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
   #v(2pt)
   #table(
     columns: {col_spec},
     align: center + horizon,
-    inset: (x: 1pt, y: 1.5pt),
+    inset: (x: 0.9pt, y: 1.1pt),
     stroke: 0.35pt + rgb("#d4d4d8"),
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else {{ white }},
     table.header(
@@ -1755,18 +1921,35 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
 
 
 def render_typst_figure3(data: dict[str, Any]) -> str:
+    by_id = {h["id"]: h for h in data["hashes"]}
+    lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
     rows = []
     for h in data["hashes"]:
         c = h["collision"]
         p = h["preimage"]
         nrefs = _typst_ref_tokens(h["fig3_name_refs"])
-        name_cell = f'*{_typst_escape(h["name"])}*' + (f" {nrefs}" if nrefs else "")
+        in_lin = h["id"] in lineage_ids
+        k_tag = ' #text(size: 6pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
+        parent_id = h.get("derived_from")
+        if parent_id:
+            lin_sub = f' #text(size: 6pt, fill: rgb("#4338ca"))[(from {_typst_escape(by_id[parent_id]["name"])})]'
+        elif in_lin:
+            lin_sub = ' #text(size: 6pt, fill: rgb("#4338ca"))[(lineage root)]'
+        else:
+            lin_sub = ""
+        name_cell = f'*{_typst_escape(h["name"])}*{k_tag}' + (f" {nrefs}" if nrefs else "") + lin_sub
         c_trefs = _typst_ref_tokens(c["refs"]) or '#text(fill: rgb("#52525b"))[—]'
         p_trefs = _typst_ref_tokens(p["refs"]) or '#text(fill: rgb("#52525b"))[—]'
+        yr_disp = _typst_escape(h.get("display_year", str(h["year"])))
+        bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
+        name_td = (
+            f'table.cell(fill: rgb("#eef2ff"), stroke: (left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8")))[{name_cell}]'
+            if in_lin else f"[{name_cell}]"
+        )
         cells = [
-            f"[{name_cell}]",
-            f"[{h['year']}]",
-            f"[{h['bits']}]",
+            name_td,
+            f"[{yr_disp}]",
+            f"[{bits_disp}]",
             f"[{_typst_escape(fmt_cpb(h['cpb']))}]",
             f"[{_typst_pill(c['safe'], STATUS_META[c['safe']]['label'])}]",
             f"[{_typst_comp(c['comp'])}]",
@@ -1780,29 +1963,29 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
         rows.append("    " + ", ".join(cells) + ",")
 
     return f"""
-#block(breakable: false, spacing: 10pt)[
-  #text(weight: "bold", size: 9.5pt)[Figure 3: Survey of the best known attacks on secure hash functions]
+#block(spacing: 8pt)[
+  #text(weight: "bold", size: 9.5pt)[Figure 3: Survey of the best known attacks on secure hash functions and reference ciphers]
   #v(4pt)
-  #set text(size: 7.6pt)
+  #set text(size: 7.2pt)
   #table(
-    columns: (1.75fr, 0.52fr, 0.48fr, 0.52fr, 0.78fr, 0.65fr, 0.52fr, 0.62fr, 0.78fr, 0.65fr, 0.52fr, 0.55fr),
+    columns: (2.25fr, 0.54fr, 0.68fr, 0.45fr, 0.72fr, 0.62fr, 0.48fr, 0.58fr, 0.72fr, 0.62fr, 0.48fr, 0.52fr),
     align: (left, right, right, right, center, right, right, center, center, right, right, center),
-    inset: 3.4pt,
+    inset: 2.8pt,
     stroke: 0.35pt + rgb("#d4d4d8"),
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else if y == 1 {{ rgb("#fafafa") }} else {{ white }},
     table.header(
-      table.cell(colspan: 4, align: center)[*Hash Function*],
-      table.cell(colspan: 4, align: center, fill: rgb("#fef2f2"))[*Collision Attacks*],
-      table.cell(colspan: 4, align: center, fill: rgb("#f0fdf4"))[*(Second-)Pre-image Attacks*],
-      [*Hash*], [*Year*], [*Bits*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
+      table.cell(colspan: 4, align: center)[*Primitive*],
+      table.cell(colspan: 4, align: center, fill: rgb("#fef2f2"))[*Collision / Birthday Attacks*],
+      table.cell(colspan: 4, align: center, fill: rgb("#f0fdf4"))[*Pre-image / Key-Recovery Attacks*],
+      [*Name*], [*Year*], [*Bits*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
     ),
 {chr(10).join(rows)}
   )
   #v(3pt)
-  #text(size: 7.5pt, fill: rgb("#52525b"))[
-    *Legend:* *bits* = output size in bits; *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory.
+  #text(size: 7.4pt, fill: rgb("#52525b"))[
+    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2* design lineage. *3DES* dates to 1978 (Tuchman; ANSI X9.52 in 1998).
   ]
 ]
 """
@@ -1846,7 +2029,7 @@ def render_typst_references(data: dict[str, Any]) -> str:
         "#grid(\n"
         "  columns: (24pt, 1fr),\n"
         "  column-gutter: 6pt,\n"
-        "  row-gutter: 5pt,\n"
+        "  row-gutter: 4.0pt,\n"
         + "\n".join(rows)
         + "\n)\n"
     )
@@ -1874,10 +2057,14 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
                 body.append(render_typst_figure0(data))
             elif ph == "{{TIMELINE}}":
                 body.append(
-                    "\n#page(flipped: true, margin: (x: 0.48in, y: 0.52in))[\n"
+                    "\n#page(flipped: true, margin: (x: 0.42in, y: 0.42in))[\n"
+                    + render_typst_lineage_box(data)
                     + render_typst_timeline_legend(data)
-                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collision attacks")
-                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-image attacks")
+                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collision / block-birthday attacks")
+                    + "\n]\n"
+                    + "#page(flipped: true, margin: (x: 0.42in, y: 0.42in))[\n"
+                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-image / key-recovery attacks")
+                    + '\n#v(4pt)\n#text(size: 7.5pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (3DES, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 3DES’s 64-bit block) and Figure 2 shows practical key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2* lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":

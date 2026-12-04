@@ -67,6 +67,11 @@ class SurveyTests(unittest.TestCase):
         self.assertIn("AI agents working for Zooko Wilcox", typ1)
         self.assertNotIn("Hash collisions", html1)
         self.assertNotIn("Hash collisions", typ1)
+        for name in ("3DES", "AES (Rijndael)", "Salsa20", "ChaCha20", "BLAKE2"):
+            self.assertIn(name, html1)
+            self.assertIn(name, typ1)
+        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2", html1)
+        self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2", typ1)
         self.assertNotIn("markdeep.min.js", html1)
 
 

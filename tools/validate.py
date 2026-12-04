@@ -72,10 +72,14 @@ def validate(data_path: Path = DATA_PATH, essay_path: Path = ESSAY_PATH) -> list
     hashes = data.get("hashes", [])
     _check(len(hashes) >= 1, "hashes must be non-empty", errors)
     seen_ids: set[str] = set()
+    by_id: dict[str, dict] = {}
     for h in hashes:
         hid = h.get("id", "<missing>")
         _check(hid not in seen_ids, f"Duplicate hash id: {hid}", errors)
         seen_ids.add(hid)
+        by_id[hid] = h
+        kind = h.get("kind", "hash")
+        _check(kind in ("hash", "cipher"), f"hash {hid}: invalid kind {kind!r}", errors)
         year = h.get("year")
         _check(isinstance(year, int) and t_start <= year <= t_end,
                f"hash {hid}: year {year!r} out of range [{t_start}, {t_end}]", errors)
@@ -116,6 +120,30 @@ def validate(data_path: Path = DATA_PATH, essay_path: Path = ESSAY_PATH) -> list
             if events:
                 _check(events[-1]["status"] == safe,
                        f"hash {hid}.{kind}: final event status '{events[-1]['status']}' != safe '{safe}'", errors)
+
+    # Validate derived_from links & acyclicity
+    for hid, h in by_id.items():
+        parent = h.get("derived_from")
+        if parent is not None:
+            _check(parent in by_id, f"hash {hid}: derived_from unknown id {parent!r}", errors)
+            cur = parent
+            visited = {hid}
+            while cur is not None and cur in by_id:
+                _check(cur not in visited, f"hash {hid}: cycle in derived_from chain at {cur!r}", errors)
+                if cur in visited:
+                    break
+                visited.add(cur)
+                cur = by_id[cur].get("derived_from")
+
+    # Validate declared lineage chains
+    for lin in data.get("lineages", []):
+        chain = lin.get("chain", [])
+        _check(len(chain) >= 2, f"lineage {lin.get('id')}: chain must have >= 2 entries", errors)
+        for idx, cid in enumerate(chain):
+            _check(cid in by_id, f"lineage {lin.get('id')}: unknown id {cid!r}", errors)
+            if idx > 0 and cid in by_id:
+                _check(by_id[cid].get("derived_from") == chain[idx - 1],
+                       f"lineage {lin.get('id')}: {cid} derived_from != {chain[idx - 1]}", errors)
 
     # Validate note cross-references
     for n in data.get("notes", []):

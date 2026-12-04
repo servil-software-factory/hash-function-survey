@@ -85,7 +85,48 @@
       "hash_preimages": "r"
     }
   ],
+  "lineages": [
+    {
+      "id": "salsa-blake",
+      "title": "Design lineage: Salsa20 → ChaCha20 → Blake → BLAKE2",
+      "description": "BLAKE2 inherits its ARX core from BLAKE, which adapted the quarter-round permutation of ChaCha20, which in turn refined Salsa20. Highlighting this family across ciphers and hashes shows over a decade of unbroken cryptanalytic track record.",
+      "chain": ["salsa20", "chacha20", "blake", "blake2"]
+    }
+  ],
   "hashes": [
+    {
+      "id": "3des",
+      "name": "3DES",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1989,
+      "display_year": "1978*",
+      "bits": 64,
+      "bits_label": "64b/112k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["57"],
+      "fig3_name_refs": ["57"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": ["56"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["57"], "summary": "Triple-DES (Tuchman 1978; ANSI X9.17/X9.52, FIPS 46-3): 64-bit block size has only a 2^32 birthday bound against block collisions." },
+          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (Bhargavan & Leurent 2016): practical 64-bit block-collision attack against 3DES in TLS and OpenVPN." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": "2^112",
+        "mem": "2^56",
+        "refs": ["57"],
+        "events": [
+          { "year": 1989, "status": "g", "refs": ["57"], "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)." }
+        ]
+      }
+    },
     {
       "id": "md2",
       "name": "MD2",
@@ -439,6 +480,37 @@
       }
     },
     {
+      "id": "aes",
+      "name": "AES (Rijndael)",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1998,
+      "bits": 128,
+      "bits_label": "128b/256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": ["58"],
+      "fig3_name_refs": ["58"],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 1998, "status": "g", "refs": ["58"], "summary": "Symmetric block cipher (Rijndael 1998, FIPS 197 in 2001): 128-bit block size avoids 64-bit birthday collisions." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 1998, "status": "g", "refs": ["58"], "summary": "Symmetric cipher: no practical single-key recovery attack on full-round AES-128 or AES-256." }
+        ]
+      }
+    },
+    {
       "id": "whirlpool",
       "name": "Whirlpool",
       "year": 2000,
@@ -491,6 +563,37 @@
         "refs": [],
         "events": [
           { "year": 2001, "status": "g", "refs": ["37"], "summary": "No known pre-image attack cheaper than brute force." }
+        ]
+      }
+    },
+    {
+      "id": "salsa20",
+      "name": "Salsa20",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 2005,
+      "bits": 256,
+      "bits_label": "256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": ["59"],
+      "fig3_name_refs": ["59"],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2005, "status": "g", "refs": ["59"], "summary": "Symmetric ARX stream cipher (Bernstein 2005, eSTREAM portfolio); root of the Salsa20 → ChaCha20 → Blake → BLAKE2 design lineage." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2005, "status": "g", "refs": ["59"], "summary": "Symmetric cipher: no attack on full 20-round Salsa20 (best published attacks reach 8 of 20 rounds)." }
         ]
       }
     },
@@ -551,8 +654,41 @@
       }
     },
     {
+      "id": "chacha20",
+      "name": "ChaCha20",
+      "kind": "cipher",
+      "derived_from": "salsa20",
+      "year": 2008,
+      "bits": 256,
+      "bits_label": "256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": ["60"],
+      "fig3_name_refs": ["60"],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2008, "status": "g", "refs": ["60"], "summary": "Symmetric ARX stream cipher (Bernstein 2008), derived from Salsa20 with improved diffusion per round." }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          { "year": 2008, "status": "g", "refs": ["60"], "summary": "Symmetric cipher: no attack on full 20-round ChaCha20 (best published attacks reach 7–8 of 20 rounds)." }
+        ]
+      }
+    },
+    {
       "id": "blake",
       "name": "Blake",
+      "kind": "hash",
+      "derived_from": "chacha20",
       "year": 2008,
       "bits": 256,
       "bits_collision_risk": null,
@@ -565,7 +701,7 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["40"], "summary": "SHA-3 finalist published by Aumasson et al. (2008); no full-round collision attack known." }
+          { "year": 2008, "status": "g", "refs": ["40"], "summary": "SHA-3 finalist published by Aumasson et al. (2008), derived from ChaCha20's ARX quarter-round; no full-round collision attack known." }
         ]
       },
       "preimage": {
@@ -665,6 +801,8 @@
     {
       "id": "blake2",
       "name": "BLAKE2",
+      "kind": "hash",
+      "derived_from": "blake",
       "year": 2012,
       "bits": 256,
       "bits_collision_risk": null,
@@ -677,7 +815,7 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2012, "status": "g", "refs": ["44"], "summary": "Published by Aumasson et al. (2012); no full-round collision attack known." }
+          { "year": 2012, "status": "g", "refs": ["44"], "summary": "Published by Aumasson et al. (2012), derived from Blake; no full-round collision attack known." }
         ]
       },
       "preimage": {
@@ -771,7 +909,12 @@
     { "id": "52", "label": "SHA-2 patent filed 2001 (US6829355)", "url": "https://www.google.com/patents/US6829355" },
     { "id": "53", "label": "Stevens-2017 “The first collision for full SHA-1” (SHAttered)", "url": "http://shattered.io/static/shattered.pdf" },
     { "id": "54", "label": "Polk-2011 “RFC 6194: Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms”", "url": "https://www.rfc-editor.org/rfc/rfc6194" },
-    { "id": "55", "label": "Chabaud-Joux-1998 “Differential Collisions in SHA-0”, CRYPTO ’98, Springer LNCS 1462, doi:10.1007/BFb0055720", "url": "https://doi.org/10.1007/BFb0055720" }
+    { "id": "55", "label": "Chabaud-Joux-1998 “Differential Collisions in SHA-0”, CRYPTO ’98, Springer LNCS 1462, doi:10.1007/BFb0055720", "url": "https://doi.org/10.1007/BFb0055720" },
+    { "id": "56", "label": "Bhargavan & Leurent (2016) “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN” (Sweet32), ACM CCS 2016", "url": "https://sweet32.info/" },
+    { "id": "57", "label": "Tuchman (1979) / ANSI X9.52 (1998) / NIST SP 800-67: Triple Data Encryption Algorithm (3DES / TDEA)", "url": "https://csrc.nist.gov/pubs/sp/800/67/r2/upd1/final" },
+    { "id": "58", "label": "Daemen & Rijmen (1998/2001) “AES Proposal: Rijndael” / FIPS PUB 197 (Advanced Encryption Standard)", "url": "https://csrc.nist.gov/pubs/fips/197/final" },
+    { "id": "59", "label": "Bernstein (2005/2008) “The Salsa20 family of stream ciphers” (eSTREAM portfolio)", "url": "https://cr.yp.to/snuffle.html" },
+    { "id": "60", "label": "Bernstein (2008) “ChaCha, a variant of Salsa20”", "url": "https://cr.yp.to/chacha.html" }
   ],
   "draft_appendix_notes": [
     "Preserved commented rows from the 2017 rST draft (not shown in main tables): Snefru-3 (coll: no, 2^29/2^0; preimg: no, 2^56/2^0), Snefru-4 (coll: no, >=2^45/2^0; preimg: maybe, >=2^88/2^0), HAVAL-256-4 (coll: no, 2^36/2^0 [12]; preimg: yes, 2^254/2^68), HAVAL-256-5 (coll: maybe, 2^123/2^0; preimg: yes, 2^255/2^68).",
