@@ -257,7 +257,8 @@
             "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB). (A 64-bit CBC-prefixed patch suggested by Merkle was likewise broken for pre-images in O(2^32) by PGV CRYPTO '93 [91] Sec. 6.)"
           }
         ]
-      }
+      },
+      "derived_from": "des"
     },
     {
       "id": "3des",

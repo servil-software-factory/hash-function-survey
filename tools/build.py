@@ -2087,12 +2087,16 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         const isArx = LINEAGE_SET.has(h.id) && LINEAGE_SET.has(anc.id);
         const cls = isArx ? 'anc-arx' : '';
 
-        // Snap directly to left birth edge of ancestor's birth column; offset only same-section sibling ancestors (e.g. MD4 & RIPEMD in 1990) and connect with a stub right to the bar edge!
+        // Snap directly to left birth edge of ancestor's birth column; offset only *distinct* same-section sibling ancestors (e.g. MD4 & RIPEMD in 1990), while children of the same ancestor (e.g. DES -> 3DES & DES -> Rabin) share one clean vertical trunk!
         let xShift = 0;
         if (!isArx) {{
           const k = `${{anc.kind || 'hash'}}:${{anc.year}}`;
-          const idx = seenAncYear[k] || 0;
-          seenAncYear[k] = idx + 1;
+          if (!seenAncYear[k]) seenAncYear[k] = [];
+          let idx = seenAncYear[k].indexOf(anc.id);
+          if (idx === -1) {{
+            idx = seenAncYear[k].length;
+            seenAncYear[k].push(anc.id);
+          }}
           if (idx > 0) xShift = -Math.max(9, ar.width * 0.62) * idx;
         }}
         const ancEdgeX = ar.left - cRect.left;
@@ -2981,7 +2985,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
         cy += 9.8
 
     line_overlays: list[str] = []
-    seen_anc_year: dict[tuple[str, int], int] = {}
+    seen_anc_year: dict[tuple[str, int], list[str]] = {}
     for h in ciphers + hashes:
         anc_id = h.get("derived_from")
         if not anc_id or anc_id not in row_y or h["id"] not in row_y:
@@ -3001,8 +3005,12 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
         x_shift = 0.0
         if not is_arx:
             key = (anc.get("kind", "hash"), anc["year"])
-            idx = seen_anc_year.get(key, 0)
-            seen_anc_year[key] = idx + 1
+            anc_list = seen_anc_year.setdefault(key, [])
+            if anc_id in anc_list:
+                idx = anc_list.index(anc_id)
+            else:
+                idx = len(anc_list)
+                anc_list.append(anc_id)
             if idx > 0:
                 x_shift = -max(7.5, aw * 0.62) * idx
 
