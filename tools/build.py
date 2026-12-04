@@ -1445,13 +1445,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       flex-direction: column;
       justify-content: center;
       height: 18px;
-      gap: 1px;
+      gap: 2px;
     }}
     .cmp-top {{
-      height: 12px;
+      height: 8px;
     }}
     .cmp-bot {{
-      height: 4px;
+      height: 8px;
     }}
     .cmp-top.cmp-cap-l {{ border-top-left-radius: 2px; }}
     .cmp-bot.cmp-cap-l {{ border-bottom-left-radius: 2px; }}
@@ -1945,7 +1945,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any cell to see why each bar is that color (click to pin). <strong>Thick upper bar</strong> = Collisions / Confidentiality (Fig. 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Fig. 2).</div>'
+        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any cell to see why each bar is that color (click to pin). Equal-height paired bars: <strong>upper bar</strong> = Collisions / Confidentiality (Fig. 1), <strong>lower bar</strong> = (Second-)Pre-images / Single-Key Recovery (Fig. 2).</div>'
         : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any colored cell to see why it is that color (click to pin &amp; open sources). Dotted elbow lines trace each descendant’s birth back to its ancestor (indigo = <strong>Salsa20 → BLAKE3</strong> ARX lineage).</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
