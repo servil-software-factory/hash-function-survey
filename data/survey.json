@@ -254,7 +254,7 @@
               "90",
               "91"
             ],
-            "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB, practical today; 64-bit brute force itself is also only 2^64)."
+            "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB). (A 64-bit CBC-prefixed patch suggested by Merkle was likewise broken for pre-images in O(2^32) by PGV CRYPTO '93 [91] Sec. 6.)"
           }
         ]
       }
@@ -321,64 +321,6 @@
         ]
       },
       "pub_date": "1978-06"
-    },
-    {
-      "id": "merkle-hash",
-      "name": "Merkle (DES)",
-      "year": 1979,
-      "pub_date": "1979-06",
-      "bits": 112,
-      "bits_collision_risk": "o",
-      "cpb": null,
-      "design_refs": [
-        "90"
-      ],
-      "fig3_name_refs": [
-        "90"
-      ],
-      "collision": {
-        "safe": "r",
-        "comp": "2^56",
-        "mem": "2^0",
-        "refs": [
-          "90",
-          "62"
-        ],
-        "events": [
-          {
-            "year": 1979,
-            "status": "o",
-            "refs": [
-              "90"
-            ],
-            "summary": "Ralph Merkle (1979 Stanford PhD thesis; refined CRYPTO '89 [90]): introduced Merkle trees, Merkle–Damgård iteration, and 112-bit feed-forward DES compression functions (2^56 generic birthday collision bound; note PGV CRYPTO '93 [91] broke a separate 64-bit CBC-prefixed Rabin patch in 2^32)."
-          },
-          {
-            "year": 1998,
-            "status": "r",
-            "refs": [
-              "62"
-            ],
-            "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours."
-          }
-        ]
-      },
-      "preimage": {
-        "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
-        "events": [
-          {
-            "year": 1979,
-            "status": "g",
-            "refs": [
-              "90"
-            ],
-            "summary": "Feed-forward DES construction (112-bit output) eliminates Rabin's backward meet-in-the-middle attack; no practical pre-image attack known (2^112 pre-image security under an ideal-cipher model for DES)."
-          }
-        ]
-      }
     },
     {
       "id": "rc4",
@@ -663,6 +605,64 @@
         ]
       },
       "pub_date": "1989-08"
+    },
+    {
+      "id": "merkle-hash",
+      "name": "Merkle (DES)",
+      "year": 1989,
+      "pub_date": "1989-08b",
+      "bits": 112,
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": [
+        "90"
+      ],
+      "fig3_name_refs": [
+        "90"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^56",
+        "mem": "2^0",
+        "refs": [
+          "90",
+          "62"
+        ],
+        "events": [
+          {
+            "year": 1989,
+            "status": "o",
+            "refs": [
+              "90"
+            ],
+            "summary": "Ralph Merkle (CRYPTO '89 [90], building on his 1979 PhD thesis meta-method): 112-bit double-call Davies–Meyer DES hash F0(x) = trunc112(f0('0'||x), f0('1'||x)), hashing 7 bits per 2 DES calls (2^56 birthday collision bound)."
+          },
+          {
+            "year": 1998,
+            "status": "r",
+            "refs": [
+              "62"
+            ],
+            "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1989,
+            "status": "g",
+            "refs": [
+              "90"
+            ],
+            "summary": "112-bit double-call Davies–Meyer DES (CRYPTO '89 [90]): feed-forward blocks backward MitM, DES complementation only swaps halves (~1-bit speedup), and single-call keys prevent Matsui's 2^43 linear attack. No practical first- or short-message second-pre-image attack is known (~2^111 DES calls; multi-block prefix eTCR is still weak at 2^56 due to 112-bit width)."
+          }
+        ]
+      }
     },
     {
       "id": "snefru-2",
