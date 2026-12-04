@@ -1107,8 +1107,42 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .year-stats {{ font-size: 0.8rem; color: var(--ink-muted); display: flex; gap: 0.55rem; flex-wrap: wrap; }}
     .stat-chip {{ font-weight: 700; padding: 0.1rem 0.42rem; border-radius: 5px; font-size: 0.76rem; }}
 
-    /* Timeline Table */
+    /* Timeline Table & Dotted Ancestor-Descendant Connectors */
     .table-wrap {{ overflow-x: auto; }}
+    .tl-canvas {{ position: relative; }}
+    .lineage-svg {{
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }}
+    .anc-path {{
+      fill: none;
+      stroke: #78716c;
+      stroke-width: 1.15;
+      stroke-dasharray: 2 2.6;
+      stroke-linecap: round;
+      opacity: 0.72;
+      transition: opacity 0.15s, stroke-width 0.15s;
+    }}
+    .anc-path.anc-arx {{
+      stroke: var(--lineage);
+      stroke-width: 1.65;
+      stroke-dasharray: 2.2 2.6;
+      opacity: 0.92;
+    }}
+    .anc-dot {{
+      fill: #78716c;
+      opacity: 0.85;
+    }}
+    .anc-dot.anc-arx {{
+      fill: var(--lineage);
+      opacity: 1;
+    }}
     .tl-table {{
       width: 100%;
       border-collapse: collapse;
@@ -1211,7 +1245,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       font-size: 0.6rem;
       font-weight: 700;
       line-height: 1;
-      padding: 2px 1px;
+      padding: 2px 0 2px 2.5px;
       border-radius: 2px;
       color: inherit;
       cursor: pointer;
@@ -1831,16 +1865,72 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Each band is one primitive: <strong>thick upper bar</strong> = Collisions / Confidentiality (Figure 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Figure 2; quiet pale-sage when safe, lighting up in ochre/sienna/oxblood only when broken).</div>'
-        : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover or click any citation number on the bars (or inline) for context &amp; source links. Indigo names trace the <strong>Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3</strong> family.</div>';
+        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Each band is one primitive: <strong>thick upper bar</strong> = Collisions / Confidentiality (Figure 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Figure 2). Dotted elbow lines trace each descendant’s birth back to its ancestor’s birth year.</div>'
+        : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover or click any citation number for context &amp; sources. Dotted elbow lines extend from a descendant’s birth left to its ancestor’s birth year and up to the ancestor (indigo = <strong>Salsa20 → BLAKE3</strong> ARX lineage).</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
       mount.innerHTML = subNote +
+        `<div class="tl-canvas" id="tl-canvas">` +
         `<table class="${{tblCls}}"><thead><tr>` +
         `<th class="col-hash">Primitive</th><th class="col-bits">Bits</th><th class="col-cpb">cpb</th>${{yrHeaders}}` +
-        `</tr></thead><tbody>${{rowsHtml || `<tr><td colspan="${{colSpanAll}}" style="padding:1rem;text-align:center;color:#78716c;">No primitives match the current filter.</td></tr>`}}</tbody></table>`;
+        `</tr></thead><tbody>${{rowsHtml || `<tr><td colspan="${{colSpanAll}}" style="padding:1rem;text-align:center;color:#78716c;">No primitives match the current filter.</td></tr>`}}</tbody></table>` +
+        `<svg class="lineage-svg" id="lineage-svg" aria-hidden="true"></svg>` +
+        `</div>`;
 
       renderStats();
+      drawAncestorLines();
+    }}
+
+    function drawAncestorLines() {{
+      const canvas = document.getElementById('tl-canvas');
+      const svg = document.getElementById('lineage-svg');
+      if (!canvas || !svg) return;
+      const cRect = canvas.getBoundingClientRect();
+      if (!cRect.width || !cRect.height) return;
+      svg.setAttribute('viewBox', `0 0 ${{cRect.width}} ${{cRect.height}}`);
+      svg.setAttribute('width', cRect.width);
+      svg.setAttribute('height', cRect.height);
+
+      const parts = [];
+      // Track coincident ancestor birth years (non-chain siblings like MD4 & RIPEMD in 1990) to offset cleanly
+      const seenAncYear = Object.create(null);
+      for (const h of DATA.hashes) {{
+        if (!h.derived_from) continue;
+        const anc = BY_ID[h.derived_from];
+        if (!anc) continue;
+        const dCell = canvas.querySelector(`tr[data-id="${{h.id}}"] td[data-year="${{h.year}}"]`);
+        const aCell = canvas.querySelector(`tr[data-id="${{anc.id}}"] td[data-year="${{anc.year}}"]`);
+        if (!dCell || !aCell) continue;
+
+        const dr = dCell.getBoundingClientRect();
+        const ar = aCell.getBoundingClientRect();
+        const isArx = LINEAGE_SET.has(h.id) && LINEAGE_SET.has(anc.id);
+        const cls = isArx ? 'anc-arx' : '';
+
+        // Snap directly to left birth edge of ancestor's birth column; offset coincident sibling ancestors by ~10px
+        let xShift = 0;
+        if (!isArx) {{
+          const k = String(anc.year);
+          const idx = seenAncYear[k] || 0;
+          seenAncYear[k] = idx + 1;
+          if (idx > 0) xShift = -Math.max(9, ar.width * 0.62) * idx;
+        }}
+        const turnX = ar.left - cRect.left + xShift;
+        const startX = dr.left - cRect.left;
+        const startY = dr.top + dr.height / 2 - cRect.top;
+        const ancMidY = ar.top + ar.height / 2 - cRect.top;
+
+        let dPath = '';
+        if (anc.year < h.year) {{
+          const r = Math.min(4.5, Math.max(1.5, (startX - turnX) * 0.35), Math.abs(startY - ancMidY) * 0.35);
+          dPath = `M ${{startX.toFixed(1)}} ${{startY.toFixed(1)}} H ${{(turnX + r).toFixed(1)}} Q ${{turnX.toFixed(1)}} ${{startY.toFixed(1)}} ${{turnX.toFixed(1)}} ${{(startY - r).toFixed(1)}} V ${{ancMidY.toFixed(1)}}`;
+        }} else {{
+          dPath = `M ${{turnX.toFixed(1)}} ${{startY.toFixed(1)}} V ${{ancMidY.toFixed(1)}}`;
+        }}
+        parts.push(`<path class="anc-path ${{cls}}" d="${{dPath}}" />`);
+        parts.push(`<circle class="anc-dot ${{cls}}" cx="${{turnX.toFixed(1)}}" cy="${{ancMidY.toFixed(1)}}" r="${{isArx ? 2.4 : 1.9}}" />`);
+      }}
+      svg.innerHTML = parts.join('');
     }}
 
     // Bind timeline controls
@@ -2165,6 +2255,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}, {{ passive: true }});
     window.addEventListener('resize', () => {{
       if (popover.classList.contains('open') && popAnchor) positionPopover(popAnchor);
+      drawAncestorLines();
     }});
 
     // Sortable Figure 3 table
@@ -2439,22 +2530,100 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
 
     legend_block = (render_typst_timeline_legend(data) + "\n  #v(2pt)\n") if show_legend else ""
     col_spec = "(" + ", ".join(col_widths) + ")"
+
+    # Compute exact vector coordinates (in pt) for dotted elbow ancestor->descendant lines on the Typst table!
+    # Page width = 11in = 792pt; x margins = 0.34in * 2 = 48.96pt -> table width = 743.04pt
+    # Left fixed columns: 118 + 34 + 20 = 172pt -> remaining = 571.04pt
+    fixed_left_pt = 118.0 + 34.0 + 20.0
+    rem_pt = 792.0 - 2.0 * (0.34 * 72.0) - fixed_left_pt
+    fr_weights = [1.6 if y1 > y0 else 1.0 for (_lbl, y0, y1) in cols]
+    total_fr = sum(fr_weights)
+    col_x: dict[int, tuple[float, float]] = {}  # year -> (left_pt, width_pt)
+    cur_x = fixed_left_pt
+    for (_lbl, y0, y1), w_fr in zip(cols, fr_weights):
+        w_pt = rem_pt * (w_fr / total_fr)
+        for yy in range(y0, y1 + 1):
+            col_x[yy] = (cur_x, w_pt)
+        cur_x += w_pt
+
+    # Row vertical positions (matching rows: (14pt, 14pt, ..12.4pt*C, 16pt, ..12.4pt*H))
+    row_y: dict[str, tuple[float, float]] = {}  # id -> (top_pt, height_pt)
+    cy = 14.0 + 14.0
+    for h in ciphers:
+        row_y[h["id"]] = (cy, 12.4)
+        cy += 12.4
+    cy += 16.0
+    for h in hashes:
+        row_y[h["id"]] = (cy, 12.4)
+        cy += 12.4
+
+    line_overlays: list[str] = []
+    seen_anc_year: dict[int, int] = {}
+    for h in ciphers + hashes:
+        anc_id = h.get("derived_from")
+        if not anc_id or anc_id not in row_y or h["id"] not in row_y:
+            continue
+        anc = by_id[anc_id]
+        if h["year"] not in col_x or anc["year"] not in col_x:
+            continue
+        is_arx = (h["id"] in lineage_ids) and (anc_id in lineage_ids)
+        paint = 'rgb("#3b3b8f")' if is_arx else 'rgb("#78716c")'
+        thick = "1.05pt" if is_arx else "0.75pt"
+        dot_r = "1.5pt" if is_arx else "1.15pt"
+
+        dx_l, _dw = col_x[h["year"]]
+        ax_l, aw = col_x[anc["year"]]
+        dy_t, dh = row_y[h["id"]]
+        ay_t, ah = row_y[anc_id]
+        x_shift = 0.0
+        if not is_arx:
+            idx = seen_anc_year.get(anc["year"], 0)
+            seen_anc_year[anc["year"]] = idx + 1
+            if idx > 0:
+                x_shift = -max(7.5, aw * 0.62) * idx
+
+        turn_x = ax_l + x_shift
+        start_x = dx_l
+        start_y = dy_t + dh * 0.5
+        anc_mid_y = ay_t + ah * 0.5
+
+        if anc["year"] < h["year"]:
+            geom = (
+                f'curve.move(({start_x:.2f}pt, {start_y:.2f}pt)), '
+                f'curve.line(({turn_x:.2f}pt, {start_y:.2f}pt)), '
+                f'curve.line(({turn_x:.2f}pt, {anc_mid_y:.2f}pt))'
+            )
+        else:
+            geom = (
+                f'curve.move(({turn_x:.2f}pt, {start_y:.2f}pt)), '
+                f'curve.line(({turn_x:.2f}pt, {anc_mid_y:.2f}pt))'
+            )
+        line_overlays.append(
+            f'    #place(top + left, curve(stroke: (paint: {paint}, thickness: {thick}, dash: ("dot", 1.8pt)), {geom}))'
+        )
+        line_overlays.append(
+            f'    #place(top + left, dx: {turn_x:.2f}pt - {dot_r}, dy: {anc_mid_y:.2f}pt - {dot_r}, circle(radius: {dot_r}, fill: {paint}))'
+        )
+
+    overlay_str = ("\n" + "\n".join(line_overlays)) if line_overlays else ""
     return f"""
 #block(breakable: false, spacing: 4pt)[
   #text(weight: "bold", size: 9.2pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
   #v(2pt)
-  {legend_block}#table(
-    columns: {col_spec},
-    rows: (14pt, 14pt, ..((12.4pt,) * {len(ciphers)}), 16pt, ..((12.4pt,) * {len(hashes)})),
-    align: center + horizon,
-    inset: (x: 0.35pt, y: 0pt),
-    stroke: none,
-    fill: (x, y) => if y == 0 {{ rgb("#fafaf8") }} else {{ white }},
-    table.header(
-      {", ".join(hdr_cells)}
-    ),
+  {legend_block}#box[
+    #table(
+      columns: {col_spec},
+      rows: (14pt, 14pt, ..((12.4pt,) * {len(ciphers)}), 16pt, ..((12.4pt,) * {len(hashes)})),
+      align: center + horizon,
+      inset: (x: 0.35pt, y: 0pt),
+      stroke: none,
+      fill: (x, y) => if y == 0 {{ rgb("#fafaf8") }} else {{ white }},
+      table.header(
+        {", ".join(hdr_cells)}
+      ),
 {chr(10).join(rows)}
-  )
+    ){overlay_str}
+  ]
 ]
 """
 

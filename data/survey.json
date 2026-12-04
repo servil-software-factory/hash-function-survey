@@ -5,7 +5,10 @@
     "author": "AI agents working for Zooko Wilcox",
     "byline_author": "AI agents working for Zooko Wilcox",
     "affiliations": [
-      { "name": "Servil Software Factory", "url": "https://github.com/servil-software-factory" }
+      {
+        "name": "Servil Software Factory",
+        "url": "https://github.com/servil-software-factory"
+      }
     ],
     "contact": "zooko@z.cash",
     "date": "2017-02-24",
@@ -90,7 +93,13 @@
       "id": "salsa-blake",
       "title": "Design lineage: Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3",
       "description": "BLAKE3 streamlines BLAKE2, which accelerated BLAKE, which adapted the ARX quarter-round of ChaCha20, which refined Salsa20. Highlighting this five-step family across ciphers and hashes shows over two decades of unbroken cryptanalytic track record.",
-      "chain": ["salsa20", "chacha20", "blake", "blake2", "blake3"]
+      "chain": [
+        "salsa20",
+        "chacha20",
+        "blake",
+        "blake2",
+        "blake3"
+      ]
     }
   ],
   "hashes": [
@@ -104,28 +113,79 @@
       "bits_label": "64b/56k",
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["61"],
-      "fig3_name_refs": ["61"],
+      "design_refs": [
+        "61"
+      ],
+      "fig3_name_refs": [
+        "61"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^32",
         "mem": "2^0",
-        "refs": ["62", "56"],
+        "refs": [
+          "62",
+          "56"
+        ],
         "events": [
-          { "year": 1977, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): both its 64-bit block size (2^32 birthday bound) and 56-bit key were already narrow against practical confidentiality attacks." },
-          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis distinguishes DES and recovers keys with 2^43 known plaintexts." },
-          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical 56-bit key exhaustion broke DES confidentiality in 56 hours (64-bit block birthday collisions also apply at 2^32 blocks [56])." }
+          {
+            "year": 1977,
+            "status": "o",
+            "refs": [
+              "61"
+            ],
+            "summary": "FIPS PUB 46 (1977): both its 64-bit block size (2^32 birthday bound) and 56-bit key were already narrow against practical confidentiality attacks."
+          },
+          {
+            "year": 1993,
+            "status": "y",
+            "refs": [
+              "63"
+            ],
+            "summary": "Matsui (EUROCRYPT '93): linear cryptanalysis breaks 16-round DES with 2^47 known plaintexts (improved to 2^43 and experimentally demonstrated in 50 days at CRYPTO '94 [73])."
+          },
+          {
+            "year": 1998,
+            "status": "r",
+            "refs": [
+              "62"
+            ],
+            "summary": "EFF Deep Crack (1998): practical 56-bit key exhaustion broke DES confidentiality in 56 hours (64-bit block birthday collisions also apply at 2^32 blocks [56])."
+          }
         ]
       },
       "preimage": {
         "safe": "r",
         "comp": "2^56",
         "mem": "2^0",
-        "refs": ["62"],
+        "refs": [
+          "62"
+        ],
         "events": [
-          { "year": 1977, "status": "o", "refs": ["61"], "summary": "Symmetric cipher (1977): 56-bit key size was vulnerable to dedicated brute-force hardware." },
-          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis key recovery in 2^43 known plaintexts." },
-          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical 56-bit key recovery demonstrated in 56 hours." }
+          {
+            "year": 1977,
+            "status": "o",
+            "refs": [
+              "61"
+            ],
+            "summary": "Symmetric cipher (1977): 56-bit key size was vulnerable to dedicated brute-force hardware."
+          },
+          {
+            "year": 1993,
+            "status": "y",
+            "refs": [
+              "63"
+            ],
+            "summary": "Matsui (EUROCRYPT '93): linear cryptanalysis key recovery in 2^47 known plaintexts (improved to 2^43 and executed experimentally in CRYPTO '94 [73])."
+          },
+          {
+            "year": 1998,
+            "status": "r",
+            "refs": [
+              "62"
+            ],
+            "summary": "EFF Deep Crack (1998): practical 56-bit key recovery demonstrated in 56 hours."
+          }
         ]
       }
     },
@@ -139,25 +199,54 @@
       "bits_label": "64b/112k",
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["57"],
-      "fig3_name_refs": ["57"],
+      "design_refs": [
+        "57"
+      ],
+      "fig3_name_refs": [
+        "57"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^32",
         "mem": "2^0",
-        "refs": ["56"],
+        "refs": [
+          "56"
+        ],
         "events": [
-          { "year": 1978, "status": "o", "refs": ["57"], "summary": "Triple-DES (Tuchman 1978; ANSI X9.17/X9.52, FIPS 46-3): 64-bit block size has only a 2^32 birthday bound against block collisions." },
-          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (Bhargavan & Leurent 2016): practical 64-bit block-collision attack against 3DES in TLS and OpenVPN." }
+          {
+            "year": 1978,
+            "status": "o",
+            "refs": [
+              "57"
+            ],
+            "summary": "Triple-DES (Tuchman 1978; ANSI X9.17/X9.52, FIPS 46-3): 64-bit block size has only a 2^32 birthday bound against block collisions."
+          },
+          {
+            "year": 2016,
+            "status": "r",
+            "refs": [
+              "56"
+            ],
+            "summary": "Sweet32 (Bhargavan & Leurent 2016): practical 64-bit block-collision attack against 3DES in TLS and OpenVPN."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^112",
         "mem": "2^56",
-        "refs": ["57"],
+        "refs": [
+          "57"
+        ],
         "events": [
-          { "year": 1978, "status": "g", "refs": ["57"], "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)." }
+          {
+            "year": 1978,
+            "status": "g",
+            "refs": [
+              "57"
+            ],
+            "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)."
+          }
         ]
       }
     },
@@ -171,28 +260,78 @@
       "bits_label": "stream",
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["64"],
-      "fig3_name_refs": ["64"],
+      "design_refs": [
+        "64"
+      ],
+      "fig3_name_refs": [
+        "64"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^24",
         "mem": "2^0",
-        "refs": ["66"],
+        "refs": [
+          "66"
+        ],
         "events": [
-          { "year": 1987, "status": "g", "refs": ["64"], "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH." },
-          { "year": 1995, "status": "y", "refs": ["65"], "summary": "Roos (1995) and Finney (1994) discovered keystream biases and weak key classes." },
-          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV attack broke RC4 confidentiality and recovered keys in WEP." },
-          { "year": 2013, "status": "r", "refs": ["66"], "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical keystream-bias plaintext recovery against standalone RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465." }
+          {
+            "year": 1987,
+            "status": "g",
+            "refs": [
+              "64"
+            ],
+            "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH."
+          },
+          {
+            "year": 1995,
+            "status": "y",
+            "refs": [
+              "65"
+            ],
+            "summary": "Roos (1995) and Finney (1994) discovered keystream biases and weak key classes."
+          },
+          {
+            "year": 2001,
+            "status": "r",
+            "refs": [
+              "65"
+            ],
+            "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV attack broke RC4 confidentiality and recovered keys in WEP."
+          },
+          {
+            "year": 2013,
+            "status": "r",
+            "refs": [
+              "66"
+            ],
+            "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical keystream-bias plaintext recovery against standalone RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465."
+          }
         ]
       },
       "preimage": {
         "safe": "y",
         "comp": null,
         "mem": null,
-        "refs": ["65"],
+        "refs": [
+          "65"
+        ],
         "events": [
-          { "year": 1987, "status": "g", "refs": ["64"], "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)." },
-          { "year": 2001, "status": "y", "refs": ["65"], "summary": "Practical key recovery under WEP's flawed IV||key concatenation (FMS 2001) and key-schedule biases; standalone RC4 with independent 128-bit keys has no practical single-key recovery (the 2013–2015 TLS breaks recover plaintext via keystream bias, not the secret key)." }
+          {
+            "year": 1987,
+            "status": "g",
+            "refs": [
+              "64"
+            ],
+            "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)."
+          },
+          {
+            "year": 2001,
+            "status": "y",
+            "refs": [
+              "65"
+            ],
+            "summary": "Practical key recovery under WEP's flawed IV||key concatenation (FMS 2001) and key-schedule biases; standalone RC4 with independent 128-bit keys has no practical single-key recovery (the 2013–2015 TLS breaks recover plaintext via keystream bias, not the secret key)."
+          }
         ]
       }
     },
@@ -206,26 +345,62 @@
       "bits_label": "64k",
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["67"],
-      "fig3_name_refs": ["67"],
+      "design_refs": [
+        "67"
+      ],
+      "fig3_name_refs": [
+        "67"
+      ],
       "collision": {
         "safe": "r",
-        "comp": "2^40",
-        "mem": "2^0",
-        "refs": ["68"],
+        "comp": "2^42",
+        "mem": "2^38",
+        "refs": [
+          "68"
+        ],
         "events": [
-          { "year": 1987, "status": "o", "refs": ["67"], "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state." },
-          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Biryukov–Shamir–Wagner (2000) real-time trade-off broke GSM call confidentiality (via state/key recovery), later demonstrated in seconds with public rainbow tables (Nohl & Paget 2009)." }
+          {
+            "year": 1987,
+            "status": "o",
+            "refs": [
+              "67"
+            ],
+            "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state."
+          },
+          {
+            "year": 2000,
+            "status": "r",
+            "refs": [
+              "68"
+            ],
+            "summary": "Biryukov–Shamir–Wagner (FSE 2000): 1 s online attack after 2^42 preprocessing and ~292 GB (~2^38 B) disk tables; Barkan–Biham–Keller (2003) added ciphertext-only GSM attacks and Nohl–Paget (2009) released public rainbow tables."
+          }
         ]
       },
       "preimage": {
         "safe": "r",
-        "comp": "2^40",
-        "mem": "2^0",
-        "refs": ["68"],
+        "comp": "2^42",
+        "mem": "2^38",
+        "refs": [
+          "68"
+        ],
         "events": [
-          { "year": 1987, "status": "o", "refs": ["67"], "summary": "64-bit key stream cipher kept secret until reverse-engineered in 1999 [67]." },
-          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Practical real-time key recovery against GSM calls (Biryukov–Shamir–Wagner 2000; Nohl & Paget 2009)." }
+          {
+            "year": 1987,
+            "status": "o",
+            "refs": [
+              "67"
+            ],
+            "summary": "64-bit key stream cipher kept secret until reverse-engineered in 1999 [67]."
+          },
+          {
+            "year": 2000,
+            "status": "r",
+            "refs": [
+              "68"
+            ],
+            "summary": "Practical real-time key recovery against GSM calls (Biryukov–Shamir–Wagner 2000: 2^42 preprocessing + ~2^38 B tables, 1 s online; Barkan–Biham–Keller 2003; Nohl–Paget 2009)."
+          }
         ]
       }
     },
@@ -239,26 +414,62 @@
       "bits_label": "64b/256k",
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["69"],
-      "fig3_name_refs": ["69"],
+      "design_refs": [
+        "69"
+      ],
+      "fig3_name_refs": [
+        "69"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^32",
         "mem": "2^0",
-        "refs": ["56"],
+        "refs": [
+          "56"
+        ],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["69"], "summary": "Soviet/Russian block cipher standard (GOST 28147-89 / Magma): 64-bit block size has a 2^32 birthday collision bound." },
-          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers." }
+          {
+            "year": 1989,
+            "status": "o",
+            "refs": [
+              "69"
+            ],
+            "summary": "Soviet/Russian block cipher standard (GOST 28147-89 / Magma): 64-bit block size has a 2^32 birthday collision bound."
+          },
+          {
+            "year": 2016,
+            "status": "r",
+            "refs": [
+              "56"
+            ],
+            "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers."
+          }
         ]
       },
       "preimage": {
         "safe": "y",
         "comp": "2^192",
         "mem": "2^36",
-        "refs": ["70"],
+        "refs": [
+          "70"
+        ],
         "events": [
-          { "year": 1989, "status": "g", "refs": ["69"], "summary": "Symmetric block cipher (256-bit key, 32-round Feistel network)." },
-          { "year": 2012, "status": "y", "refs": ["70"], "summary": "Dinur–Dunkelman–Shamir (2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory (comp * mem = 2^228 < 2^256)." }
+          {
+            "year": 1989,
+            "status": "g",
+            "refs": [
+              "69"
+            ],
+            "summary": "Symmetric block cipher (256-bit key, 32-round Feistel network)."
+          },
+          {
+            "year": 2012,
+            "status": "y",
+            "refs": [
+              "70"
+            ],
+            "summary": "Dinur–Dunkelman–Shamir (FSE 2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory using 2^64 known plaintexts (or 2^236 time, 2^19 memory using 2^32 plaintexts; comp * mem < 2^256 in both cases)."
+          }
         ]
       }
     },
@@ -269,25 +480,53 @@
       "bits": 128,
       "bits_collision_risk": "o",
       "cpb": 638,
-      "design_refs": ["21"],
+      "design_refs": [
+        "21"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^64",
         "mem": "2^0",
-        "refs": ["note:dagger"],
+        "refs": [
+          "note:dagger"
+        ],
         "events": [
-          { "year": 1989, "status": "y", "refs": ["21"], "summary": "Published (RFC 1115); 128-bit output already narrow against collision search." },
-          { "year": 2010, "status": "r", "refs": ["note:dagger", "45"], "summary": "2^64 brute-force collision work became practically feasible (see Note [†])." }
+          {
+            "year": 1989,
+            "status": "y",
+            "refs": [
+              "21"
+            ],
+            "summary": "Published (RFC 1115); 128-bit output already narrow against collision search."
+          },
+          {
+            "year": 2010,
+            "status": "r",
+            "refs": [
+              "note:dagger",
+              "45"
+            ],
+            "summary": "2^64 brute-force collision work became practically feasible (see Note [†])."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
-        "comp": "2^72",
+        "comp": "2^73",
         "mem": "2^72",
-        "refs": ["2"],
+        "refs": [
+          "2"
+        ],
         "events": [
-          { "year": 1989, "status": "g", "refs": ["21"], "summary": "Published (RFC 1115); best known pre-image attack (2^72 comp, 2^72 mem) exceeds brute force cost." }
+          {
+            "year": 1989,
+            "status": "g",
+            "refs": [
+              "21"
+            ],
+            "summary": "Published (RFC 1115); best known full-hash pre-image attack (Knudsen et al. [2]: 2^73 comp, 2^72 mem, multi-block) has comp * mem = 2^145 > 2^128."
+          }
         ]
       }
     },
@@ -298,26 +537,63 @@
       "bits": 128,
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["3"],
-      "fig3_name_refs": ["3"],
+      "design_refs": [
+        "3"
+      ],
+      "fig3_name_refs": [
+        "3"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^13",
         "mem": "2^0",
-        "refs": ["4"],
+        "refs": [
+          "4"
+        ],
         "events": [
-          { "year": 1990, "status": "y", "refs": ["3"], "summary": "Published by Merkle (1990)." },
-          { "year": 1991, "status": "r", "refs": ["19"], "summary": "Broken by Biham & Shamir differential cryptanalysis (later improved to 2^13 comp)." }
+          {
+            "year": 1990,
+            "status": "y",
+            "refs": [
+              "3"
+            ],
+            "summary": "Published by Merkle (1990)."
+          },
+          {
+            "year": 1991,
+            "status": "r",
+            "refs": [
+              "19"
+            ],
+            "summary": "Broken by Biham & Shamir differential cryptanalysis on 1-block (384-bit) messages (2^12.5 time & memory; made memoryless by Biham 2008 [4])."
+          }
         ]
       },
       "preimage": {
         "safe": "r",
-        "comp": "2^25",
+        "comp": "2^24",
         "mem": "2^0",
-        "refs": ["4"],
+        "refs": [
+          "19",
+          "4"
+        ],
         "events": [
-          { "year": 1990, "status": "g", "refs": ["3"], "summary": "Published by Merkle (1990)." },
-          { "year": 1991, "status": "r", "refs": ["19"], "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack (2^25 comp)." }
+          {
+            "year": 1990,
+            "status": "g",
+            "refs": [
+              "3"
+            ],
+            "summary": "Published by Merkle (1990)."
+          },
+          {
+            "year": 1991,
+            "status": "r",
+            "refs": [
+              "19"
+            ],
+            "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block second-pre-image in 2^24 comp; Biham (2008 [4]) added a 2^32 compression-function first pre-image."
+          }
         ]
       }
     },
@@ -328,25 +604,52 @@
       "bits": 128,
       "bits_collision_risk": "o",
       "cpb": 4.0,
-      "design_refs": ["22"],
+      "design_refs": [
+        "22"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^2",
         "mem": "2^0",
-        "refs": ["6"],
+        "refs": [
+          "6"
+        ],
         "events": [
-          { "year": 1990, "status": "y", "refs": ["22"], "summary": "Published (RFC 1186)." },
-          { "year": 1995, "status": "r", "refs": ["20"], "summary": "Practical collisions by Dobbertin (1995); later improved to 2^2 comp by Naito et al. (2006)." }
+          {
+            "year": 1990,
+            "status": "y",
+            "refs": [
+              "22"
+            ],
+            "summary": "Published (RFC 1186)."
+          },
+          {
+            "year": 1995,
+            "status": "r",
+            "refs": [
+              "20"
+            ],
+            "summary": "Practical collisions by Dobbertin (1995); later improved to 2^2 comp by Naito et al. (2006)."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^95",
         "mem": "2^38",
-        "refs": ["5"],
+        "refs": [
+          "5"
+        ],
         "events": [
-          { "year": 1990, "status": "g", "refs": ["22"], "summary": "No pre-image attack cheaper than brute force (comp * mem = 2^133 > 2^128)." }
+          {
+            "year": 1990,
+            "status": "g",
+            "refs": [
+              "22"
+            ],
+            "summary": "No pre-image attack cheaper than brute force (comp * mem = 2^133 > 2^128)."
+          }
         ]
       }
     },
@@ -357,16 +660,34 @@
       "bits": 128,
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["23"],
+      "design_refs": [
+        "23"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^18",
         "mem": "2^0",
-        "refs": ["36"],
+        "refs": [
+          "36"
+        ],
         "events": [
-          { "year": 1990, "status": "y", "refs": ["23"], "summary": "Published in RIPE-RACE 1040." },
-          { "year": 2004, "status": "r", "refs": ["7"], "summary": "Practical collisions by Wang et al. (2004, 2^18 comp in [36])." }
+          {
+            "year": 1990,
+            "status": "y",
+            "refs": [
+              "23"
+            ],
+            "summary": "Published in RIPE-RACE 1040."
+          },
+          {
+            "year": 2004,
+            "status": "r",
+            "refs": [
+              "7"
+            ],
+            "summary": "Practical collisions by Wang et al. (2004, 2^18 comp in [36])."
+          }
         ]
       },
       "preimage": {
@@ -375,7 +696,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1990, "status": "g", "refs": ["23"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 1990,
+            "status": "g",
+            "refs": [
+              "23"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -386,27 +714,55 @@
       "bits": 128,
       "bits_collision_risk": "o",
       "cpb": 5.1,
-      "design_refs": ["24"],
+      "design_refs": [
+        "24"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^24",
         "mem": "2^0",
-        "refs": ["9"],
+        "refs": [
+          "9"
+        ],
         "events": [
-          { "year": 1992, "status": "y", "refs": ["24"], "summary": "Published (RFC 1321)." },
-          { "year": 2004, "status": "r", "refs": ["7"], "summary": "Practical collisions by Wang et al. (2004); refined to 2^24 comp by Stevens (2007) and used in Rogue CA attack (2009)." }
+          {
+            "year": 1992,
+            "status": "y",
+            "refs": [
+              "24"
+            ],
+            "summary": "Published (RFC 1321)."
+          },
+          {
+            "year": 2004,
+            "status": "r",
+            "refs": [
+              "7"
+            ],
+            "summary": "Practical 2-block collisions by Wang et al. (2004); refined to 2^24.1 comp by Stevens (2007 [9]) and used in Rogue CA attack (2009 [18]). Single-block (64-byte) collisions required 2^49.8 comp (Xie & Feng 2010; Stevens 2012 [74])."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^123",
         "mem": "2^48",
-        "refs": ["8"],
+        "refs": [
+          "8"
+        ],
         "events": [
-          { "year": 1992, "status": "g", "refs": ["24"], "summary": "Best known pre-image attack (Sasaki 2009: 2^123 comp, 2^48 mem) has comp * mem = 2^171 > 2^128." }
+          {
+            "year": 1992,
+            "status": "g",
+            "refs": [
+              "24"
+            ],
+            "summary": "Best known pre-image attack (Sasaki & Aoki 2009 [8]: 2^123.4 comp, 2^45 × 11 words ≈ 2^48.5 words mem) has comp * mem ≈ 2^172 > 2^128."
+          }
         ]
-      }
+      },
+      "derived_from": "md4"
     },
     {
       "id": "haval-256-3",
@@ -415,25 +771,55 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["25"],
-      "fig3_name_refs": ["25"],
+      "design_refs": [
+        "25"
+      ],
+      "fig3_name_refs": [
+        "25"
+      ],
       "collision": {
         "safe": "r",
-        "comp": "2^29",
+        "comp": "2^7",
         "mem": "2^0",
-        "refs": ["11"],
+        "refs": [
+          "7",
+          "11"
+        ],
         "events": [
-          { "year": 1992, "status": "g", "refs": ["25"], "summary": "Published by Zheng et al. (1992)." },
-          { "year": 2003, "status": "r", "refs": ["11"], "summary": "Practical collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp)." }
+          {
+            "year": 1992,
+            "status": "g",
+            "refs": [
+              "25"
+            ],
+            "summary": "Published by Zheng et al. (1992)."
+          },
+          {
+            "year": 2003,
+            "status": "r",
+            "refs": [
+              "11"
+            ],
+            "summary": "Practical 1-block (1024-bit) collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp), improved to <2^7 comp by Wang et al. (2004 [7]). (4- and 5-pass HAVAL were later attacked by Yu et al. 2006 [12].)"
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^225",
         "mem": "2^68",
-        "refs": ["10"],
+        "refs": [
+          "10"
+        ],
         "events": [
-          { "year": 1992, "status": "g", "refs": ["25"], "summary": "Best known pre-image attack (Sasaki 2008: 2^225 comp, 2^68 mem) has comp * mem = 2^293 > 2^256." }
+          {
+            "year": 1992,
+            "status": "g",
+            "refs": [
+              "25"
+            ],
+            "summary": "Best known pre-image attack (Sasaki 2008: 2^225 comp, 2^68 mem) has comp * mem = 2^293 > 2^256."
+          }
         ]
       }
     },
@@ -444,26 +830,59 @@
       "bits": 160,
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["26"],
+      "design_refs": [
+        "26"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^34",
         "mem": "2^0",
-        "refs": ["13"],
+        "refs": [
+          "13"
+        ],
         "events": [
-          { "year": 1993, "status": "g", "refs": ["26"], "summary": "Published as FIPS PUB 180 (May 1993)." },
-          { "year": 1994, "status": "y", "refs": ["note:ddagger", "54"], "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55])." },
-          { "year": 2005, "status": "r", "refs": ["27"], "summary": "Practical collisions by Biham et al. (2005); improved to 2^34 comp by Manuel & Peyrin (2008)." }
+          {
+            "year": 1993,
+            "status": "g",
+            "refs": [
+              "26"
+            ],
+            "summary": "Published as FIPS PUB 180 (May 1993)."
+          },
+          {
+            "year": 1994,
+            "status": "y",
+            "refs": [
+              "note:ddagger",
+              "54"
+            ],
+            "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55])."
+          },
+          {
+            "year": 2005,
+            "status": "r",
+            "refs": [
+              "27"
+            ],
+            "summary": "Practical 4-block collisions by Biham et al. (announced CRYPTO 2004, EUROCRYPT 2005, 2^51); improved to 2-block 2^33.6 comp (~1 hour) by Manuel & Peyrin (FSE 2008 [13])."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
-        "comp": "2^189",
-        "mem": "2^8",
+        "comp": null,
+        "mem": null,
         "refs": [],
         "events": [
-          { "year": 1993, "status": "g", "refs": ["26"], "summary": "No pre-image attack cheaper than brute force." }
+          {
+            "year": 1993,
+            "status": "g",
+            "refs": [
+              "26"
+            ],
+            "summary": "No full-round pre-image attack faster than brute force (2^160) is known."
+          }
         ]
       }
     },
@@ -474,25 +893,52 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["28"],
+      "design_refs": [
+        "28"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "y",
         "comp": "2^105",
-        "mem": "2^0",
-        "refs": ["14"],
+        "mem": "2^70",
+        "refs": [
+          "14"
+        ],
         "events": [
-          { "year": 1994, "status": "g", "refs": ["28"], "summary": "Published as GOST 34.11-94." },
-          { "year": 2008, "status": "y", "refs": ["14"], "summary": "Theoretical collision attack (2^105 comp, 2^0 mem) by Mendel et al. (2008)." }
+          {
+            "year": 1994,
+            "status": "g",
+            "refs": [
+              "28"
+            ],
+            "summary": "Published as GOST 34.11-94."
+          },
+          {
+            "year": 2008,
+            "status": "y",
+            "refs": [
+              "14"
+            ],
+            "summary": "Theoretical 1,024-block collision attack by Mendel et al. (CRYPTO 2008): 2^105 comp and 2^70 bytes memory (note: comp * mem = 2^175 > 2^128)."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^192",
         "mem": "2^70",
-        "refs": ["14"],
+        "refs": [
+          "14"
+        ],
         "events": [
-          { "year": 1994, "status": "g", "refs": ["28"], "summary": "Best known pre-image attack (Mendel 2008: 2^192 comp, 2^70 mem) has comp * mem = 2^262 > 2^256." }
+          {
+            "year": 1994,
+            "status": "g",
+            "refs": [
+              "28"
+            ],
+            "summary": "Best known pre-image attack (Mendel 2008 [14]: 257-block, 2^192 comp, 2^70 bytes mem) has comp * mem = 2^262 > 2^256."
+          }
         ]
       }
     },
@@ -503,18 +949,59 @@
       "bits": 160,
       "bits_collision_risk": "o",
       "cpb": 18,
-      "design_refs": ["29"],
+      "design_refs": [
+        "29"
+      ],
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
         "comp": "2^63",
         "mem": "2^0",
-        "refs": ["53"],
+        "refs": [
+          "53",
+          "75"
+        ],
         "events": [
-          { "year": 1995, "status": "g", "refs": ["29"], "summary": "Published as FIPS PUB 180-1." },
-          { "year": 2005, "status": "r", "refs": ["15"], "summary": "Wang et al. (2005) collision attack on full SHA-1." },
-          { "year": 2013, "status": "r", "refs": ["51"], "summary": "Stevens (2013) improved optimal joint local-collision analysis." },
-          { "year": 2017, "status": "r", "refs": ["53"], "summary": "SHAttered (Stevens et al., Feb 2017): first full SHA-1 collision demonstrated in practice (~2^63 comp)." }
+          {
+            "year": 1995,
+            "status": "g",
+            "refs": [
+              "29"
+            ],
+            "summary": "Published as FIPS PUB 180-1."
+          },
+          {
+            "year": 2005,
+            "status": "r",
+            "refs": [
+              "15"
+            ],
+            "summary": "Wang, Yin & Yu (CRYPTO 2005): first 2-block collision attack on full 80-step SHA-1 (<2^69 comp)."
+          },
+          {
+            "year": 2013,
+            "status": "r",
+            "refs": [
+              "51"
+            ],
+            "summary": "Stevens (EUROCRYPT 2013): optimal joint local-collision analysis (~2^61 theoretical identical-prefix cost)."
+          },
+          {
+            "year": 2017,
+            "status": "r",
+            "refs": [
+              "53"
+            ],
+            "summary": "SHAttered (Stevens et al., Feb 2017): first practical 2-block SHA-1 collision demonstrated (~2^63.1 compressions)."
+          },
+          {
+            "year": 2020,
+            "status": "r",
+            "refs": [
+              "75"
+            ],
+            "summary": "SHA-1 is a Shambles (Leurent & Peyrin, USENIX Security 2020): first practical chosen-prefix collision (~2^63.4 comp, ~$45k GPU cost), forging a PGP/GnuPG signature."
+          }
         ]
       },
       "preimage": {
@@ -523,9 +1010,17 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1995, "status": "g", "refs": ["29"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 1995,
+            "status": "g",
+            "refs": [
+              "29"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
-      }
+      },
+      "derived_from": "sha-0"
     },
     {
       "id": "ripemd-160",
@@ -534,16 +1029,37 @@
       "bits": 160,
       "bits_collision_risk": "o",
       "cpb": 17,
-      "design_refs": ["30"],
-      "fig3_name_refs": ["30"],
+      "design_refs": [
+        "30"
+      ],
+      "fig3_name_refs": [
+        "30"
+      ],
       "collision": {
         "safe": "o",
         "comp": "2^80",
         "mem": "2^0",
-        "refs": ["note:sect"],
+        "refs": [
+          "note:sect"
+        ],
         "events": [
-          { "year": 1996, "status": "g", "refs": ["30"], "summary": "Published by Dobbertin, Bosselaers, and Preneel (1996)." },
-          { "year": 2010, "status": "o", "refs": ["note:sect", "47"], "summary": "No attack cheaper than brute force, but 160-bit output gives 2^80 collision work factor (see Note [§])." }
+          {
+            "year": 1996,
+            "status": "g",
+            "refs": [
+              "30"
+            ],
+            "summary": "Published by Dobbertin, Bosselaers, and Preneel (1996)."
+          },
+          {
+            "year": 2010,
+            "status": "o",
+            "refs": [
+              "note:sect",
+              "47"
+            ],
+            "summary": "No attack cheaper than brute force, but 160-bit output gives 2^80 collision work factor (see Note [§])."
+          }
         ]
       },
       "preimage": {
@@ -552,9 +1068,17 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1996, "status": "g", "refs": ["30"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 1996,
+            "status": "g",
+            "refs": [
+              "30"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
-      }
+      },
+      "derived_from": "ripemd"
     },
     {
       "id": "tiger",
@@ -563,24 +1087,44 @@
       "bits": 192,
       "bits_collision_risk": null,
       "cpb": 6.2,
-      "design_refs": ["31"],
-      "fig3_name_refs": ["31"],
+      "design_refs": [
+        "31"
+      ],
+      "fig3_name_refs": [
+        "31"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1996, "status": "g", "refs": ["31"], "summary": "Published by Anderson & Biham (1996); no full-round collision attack known." }
+          {
+            "year": 1996,
+            "status": "g",
+            "refs": [
+              "31"
+            ],
+            "summary": "Published by Anderson & Biham (1996); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
         "comp": "2^189",
         "mem": "2^8",
-        "refs": ["16"],
+        "refs": [
+          "16"
+        ],
         "events": [
-          { "year": 1996, "status": "g", "refs": ["31"], "summary": "Best known pre-image attack (Guo 2010: 2^189 comp, 2^8 mem) has comp * mem = 2^197 > 2^192." }
+          {
+            "year": 1996,
+            "status": "g",
+            "refs": [
+              "31"
+            ],
+            "summary": "Best known pre-image attack (Guo 2010: 2^189 comp, 2^8 mem) has comp * mem = 2^197 > 2^192."
+          }
         ]
       }
     },
@@ -594,16 +1138,36 @@
       "bits_label": "64b/128k",
       "bits_collision_risk": "o",
       "cpb": null,
-      "design_refs": ["71"],
-      "fig3_name_refs": ["71"],
+      "design_refs": [
+        "71"
+      ],
+      "fig3_name_refs": [
+        "71"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^32",
         "mem": "2^0",
-        "refs": ["56"],
+        "refs": [
+          "56"
+        ],
         "events": [
-          { "year": 1996, "status": "o", "refs": ["71"], "summary": "Adams (1996, RFC 2144): default OpenPGP/GnuPG cipher for ~20 years; 64-bit block size carries a 2^32 birthday collision bound." },
-          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers." }
+          {
+            "year": 1996,
+            "status": "o",
+            "refs": [
+              "71"
+            ],
+            "summary": "Adams (1996, RFC 2144): default OpenPGP/GnuPG cipher for ~20 years; 64-bit block size carries a 2^32 birthday collision bound."
+          },
+          {
+            "year": 2016,
+            "status": "r",
+            "refs": [
+              "56"
+            ],
+            "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks apply to all 64-bit block ciphers."
+          }
         ]
       },
       "preimage": {
@@ -612,7 +1176,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1996, "status": "g", "refs": ["71"], "summary": "Symmetric block cipher (16-round Feistel, 128-bit key): no practical full-round key-recovery attack known." }
+          {
+            "year": 1996,
+            "status": "g",
+            "refs": [
+              "71"
+            ],
+            "summary": "Symmetric block cipher (16-round Feistel, 128-bit key): no practical full-round key-recovery attack known."
+          }
         ]
       }
     },
@@ -620,20 +1191,47 @@
       "id": "panama",
       "name": "Panama",
       "year": 1998,
-      "bits": 512,
+      "bits": 256,
       "bits_collision_risk": null,
       "cpb": 2.5,
-      "design_refs": ["33"],
-      "fig3_name_refs": ["33"],
+      "design_refs": [
+        "33"
+      ],
+      "fig3_name_refs": [
+        "33"
+      ],
       "collision": {
         "safe": "r",
         "comp": "2^6",
         "mem": "2^0",
-        "refs": ["17"],
+        "refs": [
+          "17"
+        ],
         "events": [
-          { "year": 1998, "status": "g", "refs": ["33"], "summary": "Published by Daemen & Clapp (1998)." },
-          { "year": 2002, "status": "y", "refs": ["34"], "summary": "Theoretical collision attack by Rijmen et al. (2002)." },
-          { "year": 2007, "status": "r", "refs": ["35"], "summary": "Instantaneous practical collisions (2^6 comp) by Daemen & Van Assche (2007)." }
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "33"
+            ],
+            "summary": "Published by Daemen & Clapp (FSE 1998; 256-bit hash digest)."
+          },
+          {
+            "year": 2002,
+            "status": "y",
+            "refs": [
+              "34"
+            ],
+            "summary": "Theoretical multi-block collision attack (2^82 comp, negligible mem) by Rijmen et al. (FSE 2002)."
+          },
+          {
+            "year": 2007,
+            "status": "r",
+            "refs": [
+              "17"
+            ],
+            "summary": "Instantaneous practical 35-block collisions (2^6 state-update evaluations) by Daemen & Van Assche (FSE 2007)."
+          }
         ]
       },
       "preimage": {
@@ -642,7 +1240,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1998, "status": "g", "refs": ["33"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "33"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -656,24 +1261,44 @@
       "bits_label": "128b/256k",
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["58"],
-      "fig3_name_refs": ["58"],
+      "design_refs": [
+        "58"
+      ],
+      "fig3_name_refs": [
+        "58"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 1998, "status": "g", "refs": ["58"], "summary": "Symmetric block cipher (Rijndael 1998, FIPS 197 in 2001): 128-bit block size avoids 64-bit birthday collisions." }
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "58"
+            ],
+            "summary": "Symmetric block cipher (Rijndael 1998, FIPS 197 in 2001): 128-bit block size avoids 64-bit birthday collisions."
+          }
         ]
       },
       "preimage": {
         "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
+        "comp": "2^126",
+        "mem": "2^8",
+        "refs": [
+          "76"
+        ],
         "events": [
-          { "year": 1998, "status": "g", "refs": ["58"], "summary": "Symmetric cipher: no practical single-key recovery attack on full-round AES-128 or AES-256." }
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "58"
+            ],
+            "summary": "Symmetric cipher: best single-key full-round attack (Bogdanov–Khovratovich–Rechberger biclique, ASIACRYPT 2011 [76]: 2^126.1 comp, 2^8 mem on AES-128) has comp * mem = 2^134.1 > 2^128."
+          }
         ]
       }
     },
@@ -684,15 +1309,26 @@
       "bits": 512,
       "bits_collision_risk": null,
       "cpb": 50,
-      "design_refs": ["32"],
-      "fig3_name_refs": ["32"],
+      "design_refs": [
+        "32"
+      ],
+      "fig3_name_refs": [
+        "32"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2000, "status": "g", "refs": ["32"], "summary": "Published by Barreto & Rijmen (2000); no collision attack known." }
+          {
+            "year": 2000,
+            "status": "g",
+            "refs": [
+              "32"
+            ],
+            "summary": "Published by Barreto & Rijmen (2000); no collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -701,7 +1337,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2000, "status": "g", "refs": ["32"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2000,
+            "status": "g",
+            "refs": [
+              "32"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -712,15 +1355,27 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 19,
-      "design_refs": ["37"],
-      "fig3_name_refs": ["37", "52"],
+      "design_refs": [
+        "37"
+      ],
+      "fig3_name_refs": [
+        "37",
+        "52"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2001, "status": "g", "refs": ["37"], "summary": "Published in FIPS 180-2 (patent filed 2001 [52]); no full-round collision attack known." }
+          {
+            "year": 2001,
+            "status": "g",
+            "refs": [
+              "37"
+            ],
+            "summary": "Published in FIPS 180-2 (patent filed 2001 [52]); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -729,7 +1384,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2001, "status": "g", "refs": ["37"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2001,
+            "status": "g",
+            "refs": [
+              "37"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -743,15 +1405,26 @@
       "bits_label": "256k",
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["59"],
-      "fig3_name_refs": ["59"],
+      "design_refs": [
+        "59"
+      ],
+      "fig3_name_refs": [
+        "59"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2005, "status": "g", "refs": ["59"], "summary": "Symmetric ARX stream cipher (Bernstein 2005, eSTREAM portfolio); root of the Salsa20 → ChaCha20 → Blake → BLAKE2 design lineage." }
+          {
+            "year": 2005,
+            "status": "g",
+            "refs": [
+              "59"
+            ],
+            "summary": "Symmetric ARX stream cipher (Bernstein 2005, eSTREAM portfolio); root of the Salsa20 → ChaCha20 → Blake → BLAKE2 design lineage."
+          }
         ]
       },
       "preimage": {
@@ -760,7 +1433,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2005, "status": "g", "refs": ["59"], "summary": "Symmetric cipher: no attack on full 20-round Salsa20 (best published attacks reach 8 of 20 rounds)." }
+          {
+            "year": 2005,
+            "status": "g",
+            "refs": [
+              "59"
+            ],
+            "summary": "Symmetric cipher: no attack on full 20-round Salsa20 (best published attacks reach 8 of 20 rounds)."
+          }
         ]
       }
     },
@@ -771,15 +1451,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["38"],
-      "fig3_name_refs": ["38"],
+      "design_refs": [
+        "38"
+      ],
+      "fig3_name_refs": [
+        "38"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2006, "status": "g", "refs": ["38"], "summary": "Published by Bertoni et al. (2006); no collision attack known." }
+          {
+            "year": 2006,
+            "status": "g",
+            "refs": [
+              "38"
+            ],
+            "summary": "Published by Bertoni et al. (2006); no collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -788,9 +1479,17 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2006, "status": "g", "refs": ["38"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2006,
+            "status": "g",
+            "refs": [
+              "38"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
-      }
+      },
+      "derived_from": "panama"
     },
     {
       "id": "skein",
@@ -799,15 +1498,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 8.7,
-      "design_refs": ["39"],
-      "fig3_name_refs": ["39"],
+      "design_refs": [
+        "39"
+      ],
+      "fig3_name_refs": [
+        "39"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["39"], "summary": "SHA-3 finalist published by Ferguson et al. (2008); no full-round collision attack known." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "39"
+            ],
+            "summary": "SHA-3 finalist published by Ferguson et al. (2008); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -816,7 +1526,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["39"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "39"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -830,15 +1547,26 @@
       "bits_label": "256k",
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["60"],
-      "fig3_name_refs": ["60"],
+      "design_refs": [
+        "60"
+      ],
+      "fig3_name_refs": [
+        "60"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["60"], "summary": "Symmetric ARX stream cipher (Bernstein 2008), derived from Salsa20 with improved diffusion per round." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "60"
+            ],
+            "summary": "Symmetric ARX stream cipher (Bernstein 2008), derived from Salsa20 with improved diffusion per round."
+          }
         ]
       },
       "preimage": {
@@ -847,7 +1575,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["60"], "summary": "Symmetric cipher: no attack on full 20-round ChaCha20 (best published attacks reach 7–8 of 20 rounds)." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "60"
+            ],
+            "summary": "Symmetric cipher: no attack on full 20-round ChaCha20 (best published attacks reach 7–8 of 20 rounds)."
+          }
         ]
       }
     },
@@ -860,15 +1595,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 17,
-      "design_refs": ["40"],
-      "fig3_name_refs": ["40"],
+      "design_refs": [
+        "40"
+      ],
+      "fig3_name_refs": [
+        "40"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["40"], "summary": "SHA-3 finalist published by Aumasson et al. (2008), derived from ChaCha20's ARX quarter-round; no full-round collision attack known." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "40"
+            ],
+            "summary": "SHA-3 finalist published by Aumasson et al. (2008), derived from ChaCha20's ARX quarter-round; no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -877,7 +1623,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["40"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "40"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -888,15 +1641,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 24,
-      "design_refs": ["41"],
-      "fig3_name_refs": ["41"],
+      "design_refs": [
+        "41"
+      ],
+      "fig3_name_refs": [
+        "41"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["41"], "summary": "SHA-3 finalist published by Gauravaram et al. (2008); no full-round collision attack known." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "41"
+            ],
+            "summary": "SHA-3 finalist published by Gauravaram et al. (2008); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -905,7 +1669,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["41"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "41"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -916,15 +1687,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 16,
-      "design_refs": ["42"],
-      "fig3_name_refs": ["42"],
+      "design_refs": [
+        "42"
+      ],
+      "fig3_name_refs": [
+        "42"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["42"], "summary": "SHA-3 winner published by Bertoni et al. (2008); no full-round collision attack known." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "42"
+            ],
+            "summary": "SHA-3 winner published by Bertoni et al. (2008); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -933,9 +1715,17 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["42"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "42"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
-      }
+      },
+      "derived_from": "radiogatun"
     },
     {
       "id": "jh",
@@ -944,15 +1734,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 20,
-      "design_refs": ["43"],
-      "fig3_name_refs": ["43"],
+      "design_refs": [
+        "43"
+      ],
+      "fig3_name_refs": [
+        "43"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["43"], "summary": "SHA-3 finalist published by Wu (2008); no full-round collision attack known." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "43"
+            ],
+            "summary": "SHA-3 finalist published by Wu (2008); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -961,7 +1762,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2008, "status": "g", "refs": ["43"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "43"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -974,15 +1782,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": 5.7,
-      "design_refs": ["44"],
-      "fig3_name_refs": ["44"],
+      "design_refs": [
+        "44"
+      ],
+      "fig3_name_refs": [
+        "44"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2012, "status": "g", "refs": ["44"], "summary": "Published by Aumasson et al. (2012), derived from Blake; no full-round collision attack known." }
+          {
+            "year": 2012,
+            "status": "g",
+            "refs": [
+              "44"
+            ],
+            "summary": "Published by Aumasson et al. (2012), derived from Blake; no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -991,7 +1810,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2012, "status": "g", "refs": ["44"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2012,
+            "status": "g",
+            "refs": [
+              "44"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     },
@@ -1004,15 +1830,26 @@
       "bits": 256,
       "bits_collision_risk": null,
       "cpb": null,
-      "design_refs": ["72"],
-      "fig3_name_refs": ["72"],
+      "design_refs": [
+        "72"
+      ],
+      "fig3_name_refs": [
+        "72"
+      ],
       "collision": {
         "safe": "g",
         "comp": null,
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2020, "status": "g", "refs": ["72"], "summary": "Published by O'Connor, Aumasson, Neves, and Wilcox-O'Hearn (2020), derived from BLAKE2 (tree mode, 7-round compression); no full-round collision attack known." }
+          {
+            "year": 2020,
+            "status": "g",
+            "refs": [
+              "72"
+            ],
+            "summary": "Published by O'Connor, Aumasson, Neves, and Wilcox-O'Hearn (2020), derived from BLAKE2 (tree mode, 7-round compression); no full-round collision attack known."
+          }
         ]
       },
       "preimage": {
@@ -1021,7 +1858,14 @@
         "mem": null,
         "refs": [],
         "events": [
-          { "year": 2020, "status": "g", "refs": ["72"], "summary": "No known pre-image attack cheaper than brute force." }
+          {
+            "year": 2020,
+            "status": "g",
+            "refs": [
+              "72"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
         ]
       }
     }
@@ -1053,77 +1897,376 @@
     }
   ],
   "references": [
-    { "id": "1", "label": "Bernstein-2005", "url": "http://cr.yp.to/papers.html#bruteforce" },
-    { "id": "2", "label": "Knudsen-2007", "url": "http://www.springerlink.com/content/qn746388035614r1/" },
-    { "id": "3", "label": "Merkle-1990", "url": "http://www.springerlink.com/content/t10683l407363633/" },
-    { "id": "4", "label": "Biham-2008", "url": "http://www.springerlink.com/content/208q118x13181g32/" },
-    { "id": "5", "label": "Zhong-2010", "url": "http://eprint.iacr.org/2010/583" },
-    { "id": "6", "label": "Naito-2006", "url": "http://www.springerlink.com/content/v6526284mu858v37/" },
-    { "id": "7", "label": "Wang-2004 “Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD”", "url": "http://eprint.iacr.org/2004/199" },
-    { "id": "8", "label": "Sasaki-2009", "url": "http://www.springerlink.com/content/d7pm142n58853467/" },
-    { "id": "9", "label": "Stevens-2007", "url": "http://marc-stevens.nl/research/papers/MTh%20Marc%20Stevens%20-%20On%20Collisions%20for%20MD5.pdf" },
-    { "id": "10", "label": "Sasaki-2008", "url": "http://www.springerlink.com/content/d382324nl16251pp/" },
-    { "id": "11", "label": "Van-Rompay-2003", "url": "http://academic.research.microsoft.com/Publication/676305/cryptanalysis-of-3pass-haval" },
-    { "id": "12", "label": "Yu-2006", "url": "http://www.springerlink.com/content/0n9018738x721090/" },
-    { "id": "13", "label": "Manuel-2008", "url": "http://www.springerlink.com/content/3810jp9730369045/" },
-    { "id": "14", "label": "Mendel-2008", "url": "http://www.cosic.esat.kuleuven.be/publications/article-2091.pdf" },
-    { "id": "15", "label": "Wang-2005b “Finding Collisions in the Full SHA-1”", "url": "http://people.csail.mit.edu/yiqun/SHA1AttackProceedingVersion.pdf" },
-    { "id": "16", "label": "Guo-2010", "url": "http://eprint.iacr.org/2010/016" },
-    { "id": "17", "label": "Daemen-2007 “Producing Collisions for Panama, Instantaneously”", "url": "http://radiogatun.noekeon.org/panama/PanamaAttack.pdf" },
-    { "id": "18", "label": "Sotirov-2009", "url": "http://www.win.tue.nl/hashclash/rogue-ca/" },
-    { "id": "19", "label": "Biham-1991", "url": "http://link.springer.com/chapter/10.1007%2F3-540-46766-1_11" },
-    { "id": "20", "label": "Dobbertin-1995", "url": "http://repo.zenk-security.com/Cryptographie%20.%20Algorithmes%20.%20Steganographie/Cryptanalysis%20of%20MD4.pdf" },
-    { "id": "21", "label": "RFC 1115 (MD2)", "url": "https://tools.ietf.org/html/rfc1115" },
-    { "id": "22", "label": "RFC 1186 (MD4)", "url": "https://tools.ietf.org/html/rfc1186" },
-    { "id": "23", "label": "RIPE-RACE 1040 (RIPEMD)", "url": "http://books.google.com/books?id=9Zi0__jNRvEC&lpg=PA1&ots=NJoLlc8QRz&dq=%E2%80%9CIntegrity%20Primitives%20for%20Secure%20Information%20Systems.%20Final%20Report%20of%20RACE%20Integrity%20Primitives%20Evaluation%20(RIPE-RACE%201040)%2C%E2%80%9D&lr&pg=PA71#v=onepage&q=ripemd&f=false" },
-    { "id": "24", "label": "RFC 1321 (MD5)", "url": "https://tools.ietf.org/html/rfc1321" },
-    { "id": "25", "label": "Zheng-1992 “HAVAL – a one-way hashing algorithm with variable length of output”", "url": "http://labs.calyptix.com/files/haval-paper.pdf" },
-    { "id": "26", "label": "FIPS PUB 180 / Federal Information Processing Standards Publication 180 / 1993 MAY 11", "url": null },
-    { "id": "27", "label": "Biham-2005 “Collisions of SHA-0 and Reduced SHA-1”", "url": "http://link.springer.com/chapter/10.1007%2F11426639_3" },
-    { "id": "28", "label": "GOST 34.11-94, Information Technology Cryptographic Data Security Hashing Function (1994) (in Russian)", "url": null },
-    { "id": "29", "label": "SHA-1 (FIPS PUB 180-1)", "url": "http://itl.nist.gov/fipspubs/fip180-1.htm" },
-    { "id": "30", "label": "“RIPEMD-160: A Strengthened Version of RIPEMD”", "url": "http://link.springer.com/chapter/10.1007%2F3-540-60865-6_44" },
-    { "id": "31", "label": "Anderson-1996 “Tiger: A fast new hash function”", "url": "http://link.springer.com/chapter/10.1007/3-540-60865-6_46" },
-    { "id": "32", "label": "Barreto-2000 “The WHIRLPOOL Hashing Function”", "url": "http://cryptospecs.googlecode.com/svn/trunk/hash/specs/whirlpool.pdf" },
-    { "id": "33", "label": "Daemen-1998 “Fast Hashing and Stream Encryption with Panama”", "url": "http://link.springer.com/chapter/10.1007%2F3-540-69710-1_5" },
-    { "id": "34", "label": "Rijmen-2002 “Producing Collisions for PANAMA”", "url": "http://www.cosic.esat.kuleuven.be/publications/article-81.pdf" },
-    { "id": "35", "label": "Daemen-2007 “Producing Collisions for Panama, Instantaneously”", "url": "http://radiogatun.noekeon.org/panama/" },
-    { "id": "36", "label": "Wang-2005a “Cryptanalysis of the hash functions MD4 and RIPEMD”", "url": "http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.106.4759" },
-    { "id": "37", "label": "“FIPS Publication 180-2”", "url": "http://csrc.nist.gov/publications/fips/fips180-2/fips180-2.pdf" },
-    { "id": "38", "label": "Bertoni-2006 “The RadioGatún Hash Function Family”", "url": "http://radiogatun.noekeon.org/" },
-    { "id": "39", "label": "Ferguson-2008 “The Skein Hash Function Family”", "url": "http://www.skein-hash.info/sites/default/files/skein1.3.pdf" },
-    { "id": "40", "label": "Aumasson-2008 “SHA-3 proposal BLAKE”", "url": "https://131002.net/blake/" },
-    { "id": "41", "label": "Gauravaram-2008 “Grøstl – a SHA-3 candidate”", "url": "http://www.groestl.info/" },
-    { "id": "42", "label": "Bertoni-2008 “The Keccak sponge function family”", "url": "http://keccak.noekeon.org/" },
-    { "id": "43", "label": "Wu-2008 “The Hash Function JH”", "url": "http://www3.ntu.edu.sg/home/wuhj/research/jh/" },
-    { "id": "44", "label": "Aumasson-2012 “BLAKE2: simpler, smaller, fast as MD5”", "url": "https://blake2.net/" },
-    { "id": "45", "label": "Bitcoin Wiki: Difficulty", "url": "https://en.bitcoin.it/wiki/Difficulty" },
-    { "id": "46", "label": "Bitcoin hashrate statistics (bitcoin.sipa.be)", "url": "http://bitcoin.sipa.be/" },
-    { "id": "47", "label": "Keylength.com cryptographic key length recommendations", "url": "http://www.keylength.com/en/3/" },
-    { "id": "49", "label": "Smart-2012 “ECRYPT II Yearly Report on Algorithms and Keysizes (2011-2012)”", "url": "http://www.ecrypt.eu.org/documents/D.SPA.20.pdf" },
-    { "id": "50", "label": "Linus Torvalds email on SHA-1 and Git", "url": "http://www.mail-archive.com/cryptography@metzdowd.com/msg10800.html" },
-    { "id": "51", "label": "Stevens-2013 “New collision attacks on SHA-1 based on optimal joint local-collision analysis”", "url": "http://oai.cwi.nl/oai/asset/21208/21208B.pdf" },
-    { "id": "52", "label": "SHA-2 patent filed 2001 (US6829355)", "url": "https://www.google.com/patents/US6829355" },
-    { "id": "53", "label": "Stevens-2017 “The first collision for full SHA-1” (SHAttered)", "url": "http://shattered.io/static/shattered.pdf" },
-    { "id": "54", "label": "Polk-2011 “RFC 6194: Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms”", "url": "https://www.rfc-editor.org/rfc/rfc6194" },
-    { "id": "55", "label": "Chabaud-Joux-1998 “Differential Collisions in SHA-0”, CRYPTO ’98, Springer LNCS 1462, doi:10.1007/BFb0055720", "url": "https://doi.org/10.1007/BFb0055720" },
-    { "id": "56", "label": "Bhargavan & Leurent (2016) “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN” (Sweet32), ACM CCS 2016", "url": "https://sweet32.info/" },
-    { "id": "57", "label": "Tuchman (1979) / ANSI X9.52 (1998) / NIST SP 800-67: Triple Data Encryption Algorithm (3DES / TDEA)", "url": "https://csrc.nist.gov/pubs/sp/800/67/r2/upd1/final" },
-    { "id": "58", "label": "Daemen & Rijmen (1998/2001) “AES Proposal: Rijndael” / FIPS PUB 197 (Advanced Encryption Standard)", "url": "https://csrc.nist.gov/pubs/fips/197/final" },
-    { "id": "59", "label": "Bernstein (2005/2008) “The Salsa20 family of stream ciphers” (eSTREAM portfolio)", "url": "https://cr.yp.to/snuffle.html" },
-    { "id": "60", "label": "Bernstein (2008) “ChaCha, a variant of Salsa20”", "url": "https://cr.yp.to/chacha.html" },
-    { "id": "61", "label": "NBS FIPS PUB 46 (1977): Data Encryption Standard (DES)", "url": "https://csrc.nist.gov/pubs/fips/46-3/final" },
-    { "id": "62", "label": "Electronic Frontier Foundation (1998) “Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design” (EFF Deep Crack)", "url": "https://en.wikipedia.org/wiki/EFF_DES_cracker" },
-    { "id": "63", "label": "Matsui (1993) “Linear Cryptanalysis Method for DES Cipher”, EUROCRYPT ’93, Springer LNCS 765", "url": "https://doi.org/10.1007/3-540-48285-7_33" },
-    { "id": "64", "label": "Rivest (1987/1994) “The RC4 Encryption Algorithm” / Popov (2015) RFC 7465 “Prohibiting RC4 Cipher Suites”", "url": "https://www.rfc-editor.org/rfc/rfc7465" },
-    { "id": "65", "label": "Fluhrer, Mantin & Shamir (2001) “Weaknesses in the Key Scheduling Algorithm of RC4”, SAC 2001 (WEP break)", "url": "https://doi.org/10.1007/3-540-45537-X_1" },
-    { "id": "66", "label": "AlFardan, Bernstein, Paterson, Poettering & Schuldt (2013) “On the Security of RC4 in TLS and WPA” / Vanhoef & Piessens (2015)", "url": "https://www.rc4nomore.com/" },
-    { "id": "67", "label": "Briceno, Goldberg & Wagner (1999) “A pedagogical implementation of A5/1” (reverse-engineered GSM cipher)", "url": "https://en.wikipedia.org/wiki/A5/1" },
-    { "id": "68", "label": "Biryukov, Shamir & Wagner (2000) “Real Time Cryptanalysis of A5/1 on a PC”, FSE 2000", "url": "https://doi.org/10.1007/3-540-44706-7_1" },
-    { "id": "69", "label": "GOST 28147-89 (Magma) / RFC 5830 “GOST 28147-89: Encryption, Decryption, and Message Authentication Code (MAC) Algorithms”", "url": "https://www.rfc-editor.org/rfc/rfc5830" },
-    { "id": "70", "label": "Dinur, Dunkelman & Shamir (2012) “Improved Attacks on Full GOST”, FSE 2012, Springer LNCS 7549", "url": "https://doi.org/10.1007/978-3-642-34047-5_2" },
-    { "id": "71", "label": "Adams (1996/1997) RFC 2144 “The CAST-128 Encryption Algorithm” (CAST5)", "url": "https://www.rfc-editor.org/rfc/rfc2144" },
-    { "id": "72", "label": "O’Connor, Aumasson, Neves & Wilcox-O’Hearn (2020) “BLAKE3: One function, fast everywhere”", "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf" }
+    {
+      "id": "1",
+      "label": "Bernstein (2005) “Understanding brute force”",
+      "url": "https://cr.yp.to/snuffle/bruteforce-20050425.pdf"
+    },
+    {
+      "id": "2",
+      "label": "Knudsen, Mathiassen, Muller & Thomsen (2010) “Cryptanalysis of MD2”, J. Cryptol. 23:72–90 (ePrint 2008/089)",
+      "url": "https://doi.org/10.1007/s00145-009-9054-1"
+    },
+    {
+      "id": "3",
+      "label": "Merkle (1990) “A Fast Software One-Way Hash Function” (Snefru), J. Cryptol. 3:43–58",
+      "url": "https://doi.org/10.1007/BF00203968"
+    },
+    {
+      "id": "4",
+      "label": "Biham (2008) “New Techniques for Cryptanalysis of Hash Functions and Improved Attacks on Snefru”, FSE 2008",
+      "url": "https://doi.org/10.1007/978-3-540-71039-4_28"
+    },
+    {
+      "id": "5",
+      "label": "Zhong, Lai & Chen (2010) “Improved Preimage Attack on One-block MD4”, IACR ePrint 2010/583",
+      "url": "https://eprint.iacr.org/2010/583"
+    },
+    {
+      "id": "6",
+      "label": "Naito, Sasaki, Shimoyama & Kunihiro (2006) “Improved Collision Attack on MD4 with Probability Almost 1”, ICISC 2005 / LNCS 3935",
+      "url": "https://doi.org/10.1007/11734727_12"
+    },
+    {
+      "id": "7",
+      "label": "Wang, Feng, Lai & Yu (2004) “Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD”, IACR ePrint 2004/199",
+      "url": "https://eprint.iacr.org/2004/199"
+    },
+    {
+      "id": "8",
+      "label": "Sasaki & Aoki (2009) “Finding Preimages in Full MD5 Faster Than Exhaustive Search”, EUROCRYPT 2009",
+      "url": "https://doi.org/10.1007/978-3-642-01001-9_8"
+    },
+    {
+      "id": "9",
+      "label": "Stevens (2007) “On Collisions for MD5”, MSc Thesis, Eindhoven University of Technology",
+      "url": "https://ir.cwi.nl/pub/17537/17537B.pdf"
+    },
+    {
+      "id": "10",
+      "label": "Sasaki & Aoki (2008) “Preimage Attacks on 3, 4, and 5-Pass HAVAL”, ASIACRYPT 2008",
+      "url": "https://doi.org/10.1007/978-3-540-89255-7_16"
+    },
+    {
+      "id": "11",
+      "label": "Van Rompay, Biryukov, Preneel & Vandewalle (2003) “Cryptanalysis of 3-Pass HAVAL”, ASIACRYPT 2003",
+      "url": "https://doi.org/10.1007/978-3-540-40061-5_14"
+    },
+    {
+      "id": "12",
+      "label": "Yu, Wang, Yun & Park (2006) “Cryptanalysis of the Full HAVAL with 4 and 5 Passes”, FSE 2006",
+      "url": "https://doi.org/10.1007/11799313_7"
+    },
+    {
+      "id": "13",
+      "label": "Manuel & Peyrin (2008) “Collisions on SHA-0 in One Hour”, FSE 2008",
+      "url": "https://doi.org/10.1007/978-3-540-71039-4_2"
+    },
+    {
+      "id": "14",
+      "label": "Mendel, Pramstaller, Rechberger, Marcinowski & Rijmen (2008) “Cryptanalysis of the GOST Hash Function”, CRYPTO 2008",
+      "url": "https://doi.org/10.1007/978-3-540-85174-5_10"
+    },
+    {
+      "id": "15",
+      "label": "Wang, Yin & Yu (2005) “Finding Collisions in the Full SHA-1”, CRYPTO 2005",
+      "url": "https://doi.org/10.1007/11535218_2"
+    },
+    {
+      "id": "16",
+      "label": "Guo, Ling, Rechberger & Wang (2010) “Advanced Meet-in-the-Middle Preimage Attacks: First Results on Full Tiger, and Improved Results on MD4 and SHA-2”, ASIACRYPT 2010 (ePrint 2010/016)",
+      "url": "https://doi.org/10.1007/978-3-642-17373-8_4"
+    },
+    {
+      "id": "17",
+      "label": "Daemen & Van Assche (2007) “Producing Collisions for Panama, Instantaneously”, FSE 2007",
+      "url": "https://doi.org/10.1007/978-3-540-74619-5_1"
+    },
+    {
+      "id": "18",
+      "label": "Sotirov, Stevens, Appelbaum, Lenstra, Molnar, Osvik & de Weger (2008/2009) “MD5 considered harmful today” (Rogue CA)",
+      "url": "https://www.win.tue.nl/hashclash/rogue-ca/"
+    },
+    {
+      "id": "19",
+      "label": "Biham & Shamir (1991) “Differential Cryptanalysis of Snefru, Khafre, REDOC-II, LOKI and Lucifer”, CRYPTO ’91",
+      "url": "https://doi.org/10.1007/3-540-46766-1_11"
+    },
+    {
+      "id": "20",
+      "label": "Dobbertin (1996) “Cryptanalysis of MD4”, FSE ’96 (announced 1995)",
+      "url": "https://doi.org/10.1007/3-540-60865-6_43"
+    },
+    {
+      "id": "21",
+      "label": "RFC 1115 / RFC 1319 (MD2)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1319"
+    },
+    {
+      "id": "22",
+      "label": "RFC 1186 / RFC 1320 (MD4)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1320"
+    },
+    {
+      "id": "23",
+      "label": "RIPE-RACE 1040 (RIPEMD, 1992/1995)",
+      "url": "https://doi.org/10.1007/3-540-60640-8"
+    },
+    {
+      "id": "24",
+      "label": "RFC 1321 (MD5)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1321"
+    },
+    {
+      "id": "25",
+      "label": "Zheng, Pieprzyk & Seberry (1992) “HAVAL — A One-Way Hashing Algorithm with Variable Length of Output”, AUSCRYPT ’92",
+      "url": "https://doi.org/10.1007/3-540-57220-1_54"
+    },
+    {
+      "id": "26",
+      "label": "FIPS PUB 180 (SHA-0), May 11, 1993",
+      "url": "https://csrc.nist.gov/pubs/fips/180/final"
+    },
+    {
+      "id": "27",
+      "label": "Biham, Chen, Joux, Carribault, Lemuet & Jalby (2005) “Collisions of SHA-0 and Reduced SHA-1”, EUROCRYPT 2005",
+      "url": "https://doi.org/10.1007/11426639_3"
+    },
+    {
+      "id": "28",
+      "label": "GOST R 34.11-94 (1994) / RFC 5831 “GOST R 34.11-94: Hash Function Algorithm”",
+      "url": "https://www.rfc-editor.org/rfc/rfc5831"
+    },
+    {
+      "id": "29",
+      "label": "SHA-1 (FIPS PUB 180-1, 1995)",
+      "url": "https://csrc.nist.gov/pubs/fips/180-1/final"
+    },
+    {
+      "id": "30",
+      "label": "Dobbertin, Bosselaers & Preneel (1996) “RIPEMD-160: A Strengthened Version of RIPEMD”, FSE ’96",
+      "url": "https://doi.org/10.1007/3-540-60865-6_44"
+    },
+    {
+      "id": "31",
+      "label": "Anderson & Biham (1996) “Tiger: A Fast New Hash Function”, FSE ’96",
+      "url": "https://doi.org/10.1007/3-540-60865-6_46"
+    },
+    {
+      "id": "32",
+      "label": "Barreto & Rijmen (2000) “The WHIRLPOOL Hashing Function” (ISO/IEC 10118-3)",
+      "url": "https://en.wikipedia.org/wiki/Whirlpool_(hash_function)"
+    },
+    {
+      "id": "33",
+      "label": "Daemen & Clapp (1998) “Fast Hashing and Stream Encryption with PANAMA”, FSE ’98",
+      "url": "https://doi.org/10.1007/3-540-69710-1_5"
+    },
+    {
+      "id": "34",
+      "label": "Rijmen, Van Rompay, Preneel & Vandewalle (2002) “Producing Collisions for PANAMA”, FSE 2001 / LNCS 2355",
+      "url": "https://doi.org/10.1007/3-540-45473-X_4"
+    },
+    {
+      "id": "36",
+      "label": "Wang, Lai, Feng, Chen & Yu (2005) “Cryptanalysis of the Hash Functions MD4 and RIPEMD”, EUROCRYPT 2005",
+      "url": "https://doi.org/10.1007/11426639_1"
+    },
+    {
+      "id": "37",
+      "label": "FIPS Publication 180-2 (SHA-256, 2002)",
+      "url": "https://csrc.nist.gov/pubs/fips/180-2/final"
+    },
+    {
+      "id": "38",
+      "label": "Bertoni, Daemen, Peeters & Van Assche (2006) “The RadioGatún Hash Function Family”",
+      "url": "https://keccak.team/radiogatun.html"
+    },
+    {
+      "id": "39",
+      "label": "Ferguson, Lucks, Schneier, Whiting, Bellare, Kohno, Callas & Walker (2008/2010) “The Skein Hash Function Family”",
+      "url": "https://www.schneier.com/academic/skein/"
+    },
+    {
+      "id": "40",
+      "label": "Aumasson, Henzen, Meier & Phan (2008) “SHA-3 proposal BLAKE”",
+      "url": "https://131002.net/blake/"
+    },
+    {
+      "id": "41",
+      "label": "Gauravaram, Knudsen, Matusiewicz, Mendel, Rechberger, Schläffer & Thomsen (2008) “Grøstl – a SHA-3 candidate”",
+      "url": "https://www.groestl.info/"
+    },
+    {
+      "id": "42",
+      "label": "Bertoni, Daemen, Peeters & Van Assche (2008) “The Keccak sponge function family” (SHA-3 / FIPS 202)",
+      "url": "https://keccak.team/keccak.html"
+    },
+    {
+      "id": "43",
+      "label": "Wu (2008/2011) “The Hash Function JH”",
+      "url": "https://www3.ntu.edu.sg/home/wuhj/research/jh/jh_round3.pdf"
+    },
+    {
+      "id": "44",
+      "label": "Aumasson, Neves, Wilcox-O’Hearn & Winnerlein (2012) “BLAKE2: simpler, smaller, fast as MD5” (RFC 7693)",
+      "url": "https://www.blake2.net/"
+    },
+    {
+      "id": "45",
+      "label": "Bitcoin Wiki: Difficulty",
+      "url": "https://en.bitcoin.it/wiki/Difficulty"
+    },
+    {
+      "id": "46",
+      "label": "Bitcoin hashrate statistics (bitcoin.sipa.be)",
+      "url": "https://bitcoin.sipa.be/"
+    },
+    {
+      "id": "47",
+      "label": "Keylength.com cryptographic key length recommendations",
+      "url": "https://www.keylength.com/en/3/"
+    },
+    {
+      "id": "49",
+      "label": "Smart et al. (2012) “ECRYPT II Yearly Report on Algorithms and Keysizes (2011-2012)”",
+      "url": "https://www.ecrypt.eu.org/"
+    },
+    {
+      "id": "50",
+      "label": "Linus Torvalds email on SHA-1 and Git (2005)",
+      "url": "https://www.mail-archive.com/cryptography@metzdowd.com/msg10800.html"
+    },
+    {
+      "id": "51",
+      "label": "Stevens (2013) “New Collision Attacks on SHA-1 Based on Optimal Joint Local-Collision Analysis”, EUROCRYPT 2013",
+      "url": "https://ir.cwi.nl/pub/21208/21208B.pdf"
+    },
+    {
+      "id": "52",
+      "label": "SHA-2 patent filed 2001 (US6829355)",
+      "url": "https://patents.google.com/patent/US6829355B2/en"
+    },
+    {
+      "id": "53",
+      "label": "Stevens, Bursztein, Karpman, Albertini & Markov (2017) “The First Collision for Full SHA-1” (SHAttered), CRYPTO 2017 (ePrint 2017/190)",
+      "url": "https://eprint.iacr.org/2017/190"
+    },
+    {
+      "id": "54",
+      "label": "Polk, Chen, Turner & Hoffman (2011) “RFC 6194: Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms”",
+      "url": "https://www.rfc-editor.org/rfc/rfc6194"
+    },
+    {
+      "id": "55",
+      "label": "Chabaud & Joux (1998) “Differential Collisions in SHA-0”, CRYPTO ’98, Springer LNCS 1462",
+      "url": "https://doi.org/10.1007/BFb0055720"
+    },
+    {
+      "id": "56",
+      "label": "Bhargavan & Leurent (2016) “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN” (Sweet32), ACM CCS 2016",
+      "url": "https://sweet32.info/"
+    },
+    {
+      "id": "57",
+      "label": "Tuchman (1979) / ANSI X9.52 (1998) / NIST SP 800-67 Rev. 2: Triple Data Encryption Algorithm (3DES / TDEA)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/67/r2/final"
+    },
+    {
+      "id": "58",
+      "label": "Daemen & Rijmen (1998/2001) “AES Proposal: Rijndael” / FIPS PUB 197 (Advanced Encryption Standard)",
+      "url": "https://csrc.nist.gov/pubs/fips/197/final"
+    },
+    {
+      "id": "59",
+      "label": "Bernstein (2005/2008) “The Salsa20 family of stream ciphers” (eSTREAM portfolio)",
+      "url": "https://cr.yp.to/snuffle.html"
+    },
+    {
+      "id": "60",
+      "label": "Bernstein (2008) “ChaCha, a variant of Salsa20”",
+      "url": "https://cr.yp.to/chacha.html"
+    },
+    {
+      "id": "61",
+      "label": "NBS FIPS PUB 46 (1977): Data Encryption Standard (DES)",
+      "url": "https://csrc.nist.gov/pubs/fips/46-3/final"
+    },
+    {
+      "id": "62",
+      "label": "Electronic Frontier Foundation (1998) “Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design” (EFF Deep Crack)",
+      "url": "https://en.wikipedia.org/wiki/EFF_DES_cracker"
+    },
+    {
+      "id": "63",
+      "label": "Matsui (1993) “Linear Cryptanalysis Method for DES Cipher”, EUROCRYPT ’93, Springer LNCS 765 (2^47 known plaintexts)",
+      "url": "https://doi.org/10.1007/3-540-48285-7_33"
+    },
+    {
+      "id": "64",
+      "label": "Rivest (1987/1994) “The RC4 Encryption Algorithm” / Popov (2015) RFC 7465 “Prohibiting RC4 Cipher Suites”",
+      "url": "https://www.rfc-editor.org/rfc/rfc7465"
+    },
+    {
+      "id": "65",
+      "label": "Fluhrer, Mantin & Shamir (2001) “Weaknesses in the Key Scheduling Algorithm of RC4”, SAC 2001 (WEP break)",
+      "url": "https://doi.org/10.1007/3-540-45537-X_1"
+    },
+    {
+      "id": "66",
+      "label": "AlFardan, Bernstein, Paterson, Poettering & Schuldt (2013) “On the Security of RC4 in TLS” (USENIX Security ’13) / Vanhoef & Piessens (2015, USENIX Security ’15)",
+      "url": "https://www.rc4nomore.com/"
+    },
+    {
+      "id": "67",
+      "label": "Briceno, Goldberg & Wagner (1999) “A pedagogical implementation of A5/1” (reverse-engineered GSM cipher)",
+      "url": "https://en.wikipedia.org/wiki/A5/1"
+    },
+    {
+      "id": "68",
+      "label": "Biryukov, Shamir & Wagner (2000) “Real Time Cryptanalysis of A5/1 on a PC”, FSE 2000",
+      "url": "https://doi.org/10.1007/3-540-44706-7_1"
+    },
+    {
+      "id": "69",
+      "label": "GOST 28147-89 (Magma) / RFC 5830 “GOST 28147-89: Encryption, Decryption, and Message Authentication Code (MAC) Algorithms”",
+      "url": "https://www.rfc-editor.org/rfc/rfc5830"
+    },
+    {
+      "id": "70",
+      "label": "Dinur, Dunkelman & Shamir (2012) “Improved Attacks on Full GOST”, FSE 2012, Springer LNCS 7549",
+      "url": "https://doi.org/10.1007/978-3-642-34047-5_2"
+    },
+    {
+      "id": "71",
+      "label": "Adams (1996/1997) RFC 2144 “The CAST-128 Encryption Algorithm” (CAST5)",
+      "url": "https://www.rfc-editor.org/rfc/rfc2144"
+    },
+    {
+      "id": "72",
+      "label": "O’Connor, Aumasson, Neves & Wilcox-O’Hearn (2020) “BLAKE3: One function, fast everywhere”",
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf"
+    },
+    {
+      "id": "73",
+      "label": "Matsui (1994) “The First Experimental Cryptanalysis of the Data Encryption Standard”, CRYPTO ’94, Springer LNCS 839 (2^43 known plaintexts)",
+      "url": "https://doi.org/10.1007/3-540-48658-5_1"
+    },
+    {
+      "id": "74",
+      "label": "Xie & Feng (2010, ePrint 2010/643) / Stevens (2012) “Single-block collision attack on MD5”, IACR ePrint 2012/040 (2^49.8 comp)",
+      "url": "https://eprint.iacr.org/2012/040"
+    },
+    {
+      "id": "75",
+      "label": "Leurent & Peyrin (2020) “SHA-1 is a Shambles: First Chosen-Prefix Collision on SHA-1 and Application to the PGP Web of Trust”, USENIX Security 2020 (ePrint 2020/014)",
+      "url": "https://eprint.iacr.org/2020/014"
+    },
+    {
+      "id": "76",
+      "label": "Bogdanov, Khovratovich & Rechberger (2011) “Biclique Cryptanalysis of the Full AES”, ASIACRYPT 2011 (ePrint 2011/449)",
+      "url": "https://doi.org/10.1007/978-3-642-25385-0_19"
+    }
   ],
   "draft_appendix_notes": [
     "Preserved commented rows from the 2017 rST draft (not shown in main tables): Snefru-3 (coll: no, 2^29/2^0; preimg: no, 2^56/2^0), Snefru-4 (coll: no, >=2^45/2^0; preimg: maybe, >=2^88/2^0), HAVAL-256-4 (coll: no, 2^36/2^0 [12]; preimg: yes, 2^254/2^68), HAVAL-256-5 (coll: maybe, 2^123/2^0; preimg: yes, 2^255/2^68).",
