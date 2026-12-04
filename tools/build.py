@@ -21,10 +21,10 @@ SITE_DIR = ROOT / "site"
 BUILD_DIR = ROOT / "build"
 
 STATUS_META = {
-    "g": {"label": "yes", "sig": "safe", "word": "Safe", "hex": "#16a34a", "bg": "#dcfce7", "ink": "#14532d", "cell": "#22c55e"},
-    "y": {"label": "maybe", "sig": "maybe", "word": "Theoretical / warning", "hex": "#ca8a04", "bg": "#fef9c3", "ink": "#713f12", "cell": "#facc15"},
-    "o": {"label": "maybe", "sig": "maybe", "word": "Small output width", "hex": "#ea580c", "bg": "#ffedd5", "ink": "#7c2d12", "cell": "#fb923c"},
-    "r": {"label": "no", "sig": "unsafe", "word": "Broken", "hex": "#dc2626", "bg": "#fee2e2", "ink": "#7f1d1d", "cell": "#ef4444"},
+    "g": {"label": "yes", "sig": "safe", "word": "Safe", "hex": "#5f7d58", "bg": "#dfe6dc", "ink": "#273824", "cell": "#dfe6dc"},
+    "o": {"label": "maybe", "sig": "maybe", "word": "Small output width", "hex": "#b88a44", "bg": "#f4e4c7", "ink": "#4d3510", "cell": "#edd3a7"},
+    "y": {"label": "maybe", "sig": "maybe", "word": "Theoretical / warning", "hex": "#a86424", "bg": "#efd2b4", "ink": "#4a2709", "cell": "#d4914a"},
+    "r": {"label": "no", "sig": "unsafe", "word": "Broken", "hex": "#9e2a2b", "bg": "#f3d4d4", "ink": "#681617", "cell": "#9e2a2b"},
 }
 
 NOTE_SYM_TO_ID = {"*": "star", "†": "dagger", "‡": "ddagger", "§": "sect"}
@@ -41,7 +41,7 @@ def slugify(text: str) -> str:
 
 def fmt_cpb(cpb: float | int | None) -> str:
     if cpb is None:
-        return "?"
+        return "–"
     if isinstance(cpb, float) and cpb.is_integer():
         return str(int(cpb))
     return str(cpb)
@@ -164,7 +164,7 @@ def _inline_to_typst(text: str) -> str:
         elif m.group(8) is not None:
             sym = m.group(8)
             nid = NOTE_SYM_TO_ID[sym]
-            out.append(f'#link(<note-{nid}>)[#text(fill: rgb("#7c3aed"), size: 8.5pt)[\\[{_typst_escape(sym)}\\]]]')
+            out.append(f'#link(<note-{nid}>)[#text(fill: rgb("#57534e"), size: 8.5pt)[\\[{_typst_escape(sym)}\\]]]')
         i = m.end()
     if i < n:
         out.append(_typst_escape(text[i:]))
@@ -286,15 +286,20 @@ def render_html_figure0(data: dict[str, Any]) -> str:
 
 
 def render_html_timeline_shell(data: dict[str, Any]) -> str:
-    cues = {"r": "×", "y": "?", "o": "!", "g": "✓"}
-    legend = "".join(
-        f'<div class="legend-card">'
-        f'<span class="swatch swatch-{item["code"]}" aria-hidden="true">{cues[item["code"]]}</span>'
-        f'<div><strong>{html.escape(item["label"])}</strong> '
-        f'<span class="legend-short">({html.escape(item["short"])})</span> — '
-        f'{html.escape(item["description"])}</div>'
-        f'</div>'
-        for item in data["legend_hash"]
+    # Monotonic severity order: safe (lightest) -> small width -> theoretical -> broken (darkest)
+    leg_by_code = {item["code"]: item for item in data["legend_hash"]}
+    ordered_leg = [leg_by_code[c] for c in ("g", "o", "y", "r") if c in leg_by_code]
+    legend_inline = "".join(
+        f'<span class="tufte-key-item" title="{html.escape(item["description"], quote=True)}">'
+        f'<span class="swatch swatch-{item["code"]}" aria-hidden="true"></span>'
+        f'<strong>{html.escape(item["label"])}</strong> '
+        f'<span class="muted">({html.escape(item["short"])})</span>'
+        f'</span>'
+        for item in ordered_leg
+    )
+    legend_details = "".join(
+        f'<div><strong>{html.escape(item["label"])} ({html.escape(item["short"])}):</strong> {html.escape(item["description"])}</div>'
+        for item in ordered_leg
     )
     by_id = {h["id"]: h for h in data["hashes"]}
     lineage_cards = []
@@ -302,30 +307,28 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         nodes = []
         for idx, cid in enumerate(lin["chain"]):
             h = by_id[cid]
-            k = h.get("kind", "hash")
             yr = h.get("display_year", str(h["year"]))
             if idx > 0:
                 nodes.append('<span class="lin-arrow" aria-hidden="true">→</span>')
             nodes.append(
                 f'<button type="button" class="lin-node" data-lin-id="{html.escape(cid)}">'
-                f'<strong>{html.escape(h["name"])}</strong>'
-                f'<span class="lin-meta">{html.escape(yr)} · {html.escape(k)}</span>'
+                f'{html.escape(h["name"])} <span class="lin-meta">{html.escape(yr)}</span>'
                 f'</button>'
             )
         lineage_cards.append(
-            f'<div class="lineage-banner">'
-            f'<div class="lineage-head"><span class="lin-tag">Lineage</span> <strong>{html.escape(lin["title"])}</strong></div>'
-            f'<div class="lineage-chain">{"".join(nodes)}</div>'
-            f'<div class="lineage-desc">{html.escape(lin["description"])}</div>'
+            f'<div class="lineage-strip">'
+            f'<span class="lin-kicker">ARX lineage:</span> '
+            f'<span class="lineage-chain">{"".join(nodes)}</span>'
+            f'<span class="lineage-desc">{html.escape(lin["description"])}</span>'
             f'</div>'
         )
     cipher_count = sum(1 for h in data["hashes"] if h.get("kind") == "cipher")
+    hash_count = len(data["hashes"]) - cipher_count
     cipher_note = (
         '<div class="cipher-note">'
-        '<span class="kind-badge kind-cipher">cipher</span> '
-        'Symmetric ciphers (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are placed on the same two axes for design lineage and historical comparison: '
-        '<strong>Figure 1</strong> tracks whether real-world use is broken (<em>collisions</em> for hashes; <em>confidentiality, distinguisher, or block-birthday breaks</em> for ciphers), while '
-        '<strong>Figure 2</strong> tracks full inversion (<em>(second-)pre-images</em> for hashes; <em>single-key recovery</em> for ciphers).'
+        'Primitives are grouped into <strong>Symmetric Ciphers</strong> and <strong>Hash Functions</strong> on two shared axes: '
+        '<strong>Figure 1</strong> tracks practical breaks (<em>collisions</em> for hashes; <em>confidentiality, distinguisher, or block-birthday breaks</em> for ciphers); '
+        '<strong>Figure 2</strong> tracks inversion (<em>(second-)pre-images</em> for hashes; <em>single-key recovery</em> for ciphers).'
         '</div>'
     )
     t_start = data["meta"]["timeline_start"]
@@ -334,9 +337,12 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
 <figure class="card figure-block" id="interactive-timeline">
   <figcaption class="fig-head">
     <span class="fig-num">Figures 1 &amp; 2</span>
-    <span class="fig-title">Interactive chronological history of attacks ({t_start}–{t_end})</span>
+    <span class="fig-title">Chronological history of cryptographic attacks ({t_start}–{t_end})</span>
   </figcaption>
-  <div class="legend-grid">{legend}</div>
+  <div class="tufte-legend">
+    <div class="tufte-key-row">{legend_inline}</div>
+    <details class="legend-details"><summary>Definitions</summary><div class="legend-defs">{legend_details}</div></details>
+  </div>
   {"".join(lineage_cards)}
   {cipher_note}
 
@@ -350,8 +356,9 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     <div class="filter-row">
       <div class="chip-group" role="group" aria-label="Filter primitives">
         <button type="button" class="chip active" data-filter="all">All ({len(data["hashes"])})</button>
-        <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE3</button>
+        <button type="button" class="chip" data-filter="hash">Hashes ({hash_count})</button>
         <button type="button" class="chip" data-filter="cipher">Ciphers ({cipher_count})</button>
+        <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE3</button>
         <button type="button" class="chip" data-filter="broken">Broken</button>
         <button type="button" class="chip" data-filter="maybe">Maybe</button>
         <button type="button" class="chip" data-filter="safe">Safe</button>
@@ -389,7 +396,11 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
     for h in data["hashes"]:
         name_refs = _html_ref_tokens(h["fig3_name_refs"], refs, notes)
         kind = h.get("kind", "hash")
-        kind_badge = ' <span class="kind-badge kind-cipher">cipher</span>' if kind == "cipher" else ""
+        kind_badge = (
+            ' <span class="kind-badge kind-cipher">cipher</span>'
+            if kind == "cipher"
+            else ' <span class="kind-badge kind-hash">hash</span>'
+        )
         parent_id = h.get("derived_from")
         if parent_id:
             parent_name = html.escape(by_id[parent_id]["name"])
@@ -410,7 +421,12 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
         cpb_sort = h["cpb"] if h["cpb"] is not None else 1e9
         c_refs_html = _html_ref_tokens(c["refs"], refs, notes) or '<span class="muted">—</span>'
         p_refs_html = _html_ref_tokens(p["refs"], refs, notes) or '<span class="muted">—</span>'
-        row_cls = ' class="lineage-row"' if h["id"] in lineage_ids else ""
+        cls_list = []
+        if h["id"] in lineage_ids:
+            cls_list.append("lineage-row")
+        if kind == "cipher":
+            cls_list.append("cipher-row")
+        row_cls = f' class="{" ".join(cls_list)}"' if cls_list else ""
         year_disp = html.escape(h.get("display_year", str(h["year"])))
         bits_disp = html.escape(h.get("bits_label", str(h["bits"])))
         rows_html.append(
@@ -589,23 +605,28 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       --bg: #f8f8f5;
       --surface: #ffffff;
       --surface-alt: #f3f4f6;
-      --ink: #18181b;
-      --ink-muted: #52525b;
-      --border: #e4e4e7;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --border: #e5e5e0;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --green: #16a34a;
-      --green-bg: #dcfce7;
-      --green-ink: #14532d;
-      --yellow: #ca8a04;
-      --yellow-bg: #fef9c3;
-      --yellow-ink: #713f12;
-      --orange: #ea580c;
-      --orange-bg: #ffedd5;
-      --orange-ink: #7c2d12;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
-      --red-ink: #7f1d1d;
+      --lineage: #3b3b8f;
+      --safe: #dfe6dc;
+      --width: #edd3a7;
+      --theory: #d4914a;
+      --broken: #9e2a2b;
+      --green: #5f7d58;
+      --green-bg: #e5ede2;
+      --green-ink: #273824;
+      --orange: #b88a44;
+      --orange-bg: #f4e4c7;
+      --orange-ink: #4d3510;
+      --yellow: #a86424;
+      --yellow-bg: #efd2b4;
+      --yellow-ink: #4a2709;
+      --red: #9e2a2b;
+      --red-bg: #f5dada;
+      --red-ink: #681617;
       --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -636,7 +657,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       border-bottom: 1px solid var(--border);
     }}
     .topbar-inner {{
-      max-width: 1320px;
+      max-width: 1460px;
       margin: 0 auto;
       padding: 0.65rem 1.25rem;
       display: flex;
@@ -694,12 +715,12 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
     /* Layout */
     .layout {{
-      max-width: 1320px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+      padding: 1.75rem 1.25rem 4rem;
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 2.25rem;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 1.75rem;
       align-items: start;
     }}
     .sidebar {{
@@ -799,15 +820,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}
     .cite {{
       font-family: var(--font-mono);
-      font-size: 0.84em;
+      font-size: 0.8em;
       font-weight: 600;
-      padding: 0.08rem 0.3rem;
-      border-radius: 4px;
-      background: var(--accent-soft);
+      padding: 0 0.14rem;
       color: var(--accent);
       white-space: nowrap;
     }}
-    .cite-note {{ background: #f3e8ff; color: #6d28d9; }}
+    .cite-note {{ color: #57534e; }}
 
     /* Cards & Figures */
     .card {{
@@ -850,10 +869,10 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       line-height: 1.35;
       white-space: nowrap;
     }}
-    .pill-g {{ background: var(--green-bg); color: var(--green-ink); border: 1px solid #86efac; }}
-    .pill-y {{ background: var(--yellow-bg); color: var(--yellow-ink); border: 1px solid #fde047; }}
-    .pill-o {{ background: var(--orange-bg); color: var(--orange-ink); border: 1px solid #fdba74; }}
-    .pill-r {{ background: var(--red-bg); color: var(--red-ink); border: 1px solid #fca5a5; }}
+    .pill-g {{ background: var(--green-bg); color: var(--green-ink); border: 1px solid #c2d1bc; }}
+    .pill-y {{ background: var(--yellow-bg); color: var(--yellow-ink); border: 1px solid #e2ca82; }}
+    .pill-o {{ background: var(--orange-bg); color: var(--orange-ink); border: 1px solid #deb089; }}
+    .pill-r {{ background: var(--red-bg); color: var(--red-ink); border: 1px solid #dfa6a6; }}
 
     .legend-row {{
       display: flex;
@@ -867,84 +886,136 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}
     .legend-item {{ display: inline-flex; align-items: center; gap: 0.45rem; }}
 
-    .legend-grid {{
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.7rem 1rem;
-      padding: 0.9rem 1.1rem;
+    .tufte-legend {{
+      padding: 0.65rem 1.1rem;
       background: #fcfcfb;
       border-bottom: 1px solid var(--border);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      flex-wrap: wrap;
+    }}
+    .tufte-key-row {{
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }}
+    .tufte-key-item {{
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      color: var(--ink);
+    }}
+    .legend-details summary {{
+      cursor: pointer;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      user-select: none;
+    }}
+    .legend-defs {{
+      margin-top: 0.45rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.35rem 1rem;
+      font-size: 0.77rem;
       line-height: 1.45;
       color: var(--ink-muted);
     }}
-    @media (max-width: 720px) {{
-      .legend-grid {{ grid-template-columns: 1fr; }}
-    }}
-    .legend-card {{ display: flex; align-items: flex-start; gap: 0.55rem; }}
-    .legend-short {{ color: var(--ink); font-weight: 600; }}
     .swatch {{
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      flex: 0 0 18px;
-      margin-top: 1px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      line-height: 1;
+      width: 14px;
+      height: 12px;
+      border-radius: 2px;
+      flex: 0 0 14px;
+      display: inline-block;
     }}
-    .swatch-g {{ background: #22c55e; border: 1px solid #15803d; color: #052e16; }}
-    .swatch-y {{ background: #facc15; border: 1px solid #a16207; color: #422006; }}
-    .swatch-o {{ background: #fb923c; border: 1px solid #c2410c; color: #431407; }}
-    .swatch-r {{ background: #dc2626; border: 1px solid #991b1b; color: #ffffff; }}
+    .swatch-g {{ background: var(--safe); border: 1px solid #b8c7b3; }}
+    .swatch-y {{ background: var(--theory); border: 1px solid #cba749; }}
+    .swatch-o {{ background: var(--width); border: 1px solid #b36e36; }}
+    .swatch-r {{ background: var(--broken); border: 1px solid #7d1f20; }}
 
-    /* Lineage banner & badges */
-    .lineage-banner {{
-      padding: 0.8rem 1.1rem;
-      background: #eef2ff;
-      border-bottom: 1px solid #c7d2fe;
+    /* Quiet Tufte lineage strip & structural group headers */
+    .lineage-strip {{
+      padding: 0.55rem 1.1rem;
+      background: #fafafe;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid var(--lineage);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
       display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
+      align-items: baseline;
+      gap: 0.45rem 0.7rem;
+      flex-wrap: wrap;
     }}
-    .lineage-head {{ font-size: 0.86rem; color: #312e81; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }}
-    .lin-tag {{
-      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-      background: #4f46e5; color: #ffffff; padding: 0.1rem 0.42rem; border-radius: 4px;
+    .lin-kicker {{
+      font-variant: all-small-caps;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--lineage);
     }}
-    .lineage-chain {{ display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }}
+    .lineage-chain {{ display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }}
     .lin-node {{
-      display: inline-flex; flex-direction: column; align-items: flex-start;
-      background: #ffffff; border: 1.5px solid #818cf8; border-radius: 8px;
-      padding: 0.3rem 0.65rem; cursor: pointer; color: #1e1b4b;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      border: none;
+      background: transparent;
+      color: var(--lineage);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.08rem 0.28rem;
+      border-radius: 4px;
+      cursor: pointer;
     }}
-    .lin-node:hover {{ background: #e0e7ff; border-color: #4f46e5; transform: translateY(-1px); }}
-    .lin-node.active {{ background: #4f46e5; color: #ffffff; border-color: #3730a3; }}
-    .lin-node.active .lin-meta {{ color: #e0e7ff; }}
-    .lin-meta {{ font-size: 0.7rem; color: #4338ca; font-family: var(--font-mono); }}
-    .lin-arrow {{ font-size: 1.05rem; font-weight: 800; color: #4f46e5; }}
-    .lineage-desc {{ font-size: 0.78rem; color: #3730a3; line-height: 1.4; }}
+    .lin-node:hover {{ background: #ededf9; text-decoration: underline; }}
+    .lin-node.active {{ background: var(--lineage); color: #ffffff; }}
+    .lin-node.active .lin-meta {{ color: #d8d8f5; }}
+    .lin-meta {{ font-size: 0.7rem; font-weight: 400; color: var(--ink-muted); font-family: var(--font-mono); }}
+    .lin-arrow {{ font-size: 0.85rem; color: #8c8cc4; }}
+    .lineage-desc {{ font-size: 0.76rem; color: var(--ink-muted); }}
     .cipher-note {{
-      padding: 0.55rem 1.1rem; background: #f8fafc; border-bottom: 1px solid var(--border);
-      font-size: 0.79rem; color: var(--ink-muted);
+      padding: 0.5rem 1.1rem; background: #fcfcfb; border-bottom: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--ink-muted);
     }}
     .kind-badge {{
-      display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; padding: 0.06rem 0.34rem; border-radius: 4px; vertical-align: middle;
+      display: inline-block; font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 0.04rem 0.3rem; border-radius: 3px; vertical-align: middle;
     }}
-    .kind-cipher {{ background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }}
+    .kind-cipher {{ background: #f3f4f6; color: #3f3f46; border: 1px solid #d4d4d8; }}
+    .kind-hash {{ display: none; }}
     .derived-tag {{
-      font-size: 0.7rem; font-weight: 600; color: #4338ca; margin-top: 1px; line-height: 1.15;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.67rem;
+      font-weight: 400;
+      color: #78716c;
+      margin-left: 0.25rem;
     }}
-    tr.lineage-row td:first-child {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
-    .tl-row.lineage-row td.row-name {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
-    .tl-table th.col-hash {{ width: 158px; text-align: left; padding-left: 0.65rem; }}
-    .tl-table.compare-mode th.col-hash {{ width: 184px; }}
-    .tl-table th.col-bits {{ width: 54px; }}
+    tr.lineage-row td:first-child {{ border-left: 2.5px solid var(--lineage); color: var(--lineage); }}
+    .tl-row.lineage-row td.row-name {{ border-left: 2.5px solid var(--lineage); color: var(--lineage); }}
+    tr.tl-group-row td {{
+      background: #ffffff !important;
+      font-family: var(--font-serif);
+      font-variant: all-small-caps;
+      letter-spacing: 0.09em;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #57534e;
+      padding: 0.85rem 0 0.25rem 0.65rem !important;
+      height: auto !important;
+      border-bottom: 1px solid #d6d3d1 !important;
+      text-align: left !important;
+    }}
+    .tl-table.compare-mode tr.tl-group-row {{
+      background: transparent !important;
+      box-shadow: none !important;
+    }}
+    .tl-table.compare-mode tr.tl-group-row td {{
+      background: transparent !important;
+    }}
+    .tl-table th.col-hash {{ width: 162px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table.compare-mode th.col-hash {{ width: 162px; }}
+    .tl-table th.col-bits {{ width: 64px; text-align: right; padding: 0 0.45rem; }}
 
     /* Interactive Controls */
     .controls-bar {{
@@ -1041,46 +1112,53 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table {{
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       table-layout: fixed;
-      min-width: 1460px;
+      min-width: 960px;
     }}
     .tl-table th, .tl-table td {{
-      border-bottom: 1px solid #e4e4e7;
+      border-bottom: 1px solid #efefe9;
       padding: 0;
-      height: 31px;
+      height: 23px;
       vertical-align: middle;
     }}
     .tl-table thead th {{
       background: #fafafa;
       color: var(--ink-muted);
-      font-weight: 700;
-      font-size: 0.71rem;
-      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.64rem;
+      border-bottom: 1px solid #d6d3d1;
       text-align: center;
+    }}
+    .tl-table thead th.col-hash, .tl-table thead th.col-bits, .tl-table thead th.col-cpb {{
+      font-variant: all-small-caps;
+      letter-spacing: 0.05em;
+      font-size: 0.7rem;
     }}
     .tl-table th.col-hash, .tl-table td.row-name {{
       position: sticky;
       left: 0;
       z-index: 3;
       background: #ffffff;
-      box-shadow: 1px 0 0 #e4e4e7;
     }}
     .tl-table thead th.col-hash {{ background: #fafafa; z-index: 4; }}
-    .tl-table th.col-cpb {{ width: 34px; }}
-    .tl-table th.yr-hdr {{ cursor: pointer; transition: background 0.1s; }}
+    .tl-table th.col-cpb {{ width: 46px; text-align: right; padding-right: 1rem; }}
+    .tl-table th.yr-hdr {{ cursor: pointer; transition: background 0.1s; color: #c7c3be; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
+    .tl-table th.yr-hdr.yr-major {{ color: var(--ink); font-weight: 700; }}
     .tl-table th.yr-hdr:hover {{ background: var(--accent-soft); color: var(--accent); }}
     .tl-table thead th.yr-hdr.yr-selected {{
-      background: var(--ink);
-      color: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: inset 0 -2px 0 var(--ink);
     }}
     .tl-table thead th.yr-hdr.yr-selected:hover {{
-      background: #27272a;
-      color: #ffffff;
+      background: var(--accent-soft);
+      color: var(--accent);
     }}
     .tl-table td.row-name {{
-      padding: 0 0.35rem 0 0.65rem;
+      padding: 0 0.35rem 0 0.6rem;
       font-weight: 600;
+      font-size: 0.74rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1088,55 +1166,65 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}
     .tl-table td.row-name:hover {{ color: var(--accent); }}
     .tl-table td.row-bits {{
-      text-align: center;
+      text-align: right;
+      padding: 0 0.45rem;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
-    }}
-    .tl-table td.row-bits.bits-o {{ background: var(--orange-bg); color: var(--orange-ink); font-weight: 700; }}
-    .tl-table td.row-cpb {{
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.69rem;
       color: var(--ink-muted);
+      white-space: nowrap;
+    }}
+    .tl-table td.row-cpb {{
+      text-align: right;
+      padding-right: 1rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.69rem;
+      color: #78716c;
     }}
     .tl-cell {{
       position: relative;
       text-align: center;
-      border-left: 1px solid rgba(255, 255, 255, 0.35);
+      border-left: none;
       cursor: pointer;
       transition: filter 0.1s;
     }}
-    .tl-cell:hover {{ filter: brightness(0.92); }}
-    .tl-cell.st-g {{ background: #22c55e; color: #052e16; }}
-    .tl-cell.st-y {{ background: #facc15; color: #422006; }}
-    .tl-cell.st-o {{ background: #fb923c; color: #431407; }}
-    .tl-cell.st-r {{ background: #dc2626; color: #ffffff; }}
-    .tl-cell.st-empty {{ background: #f9fafb; cursor: default; }}
-    .tl-cell.after-cursor.st-g, .tl-cell.after-cursor .cmp-st-g {{ background: #bbf7d0; color: #14532d; }}
-    .tl-cell.after-cursor.st-y, .tl-cell.after-cursor .cmp-st-y {{ background: #fef08a; color: #713f12; }}
-    .tl-cell.after-cursor.st-o, .tl-cell.after-cursor .cmp-st-o {{ background: #fed7aa; color: #7c2d12; }}
-    .tl-cell.after-cursor.st-r, .tl-cell.after-cursor .cmp-st-r {{ background: #fecaca; color: #991b1b; }}
-    .tl-cell.at-cursor {{ box-shadow: inset 0 0 0 2px #111827; z-index: 2; }}
-    .tl-cue {{ font-size: 0.68rem; font-weight: 800; opacity: 0.85; }}
+    .tl-cell.st-empty.yr-tick {{ border-left: 1px solid rgba(28, 25, 23, 0.08); }}
+    .tl-cell.is-trans {{ box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.75); }}
+    .tl-cell:hover {{ filter: brightness(0.94); }}
+    .tl-cell.st-g {{ background: var(--safe); color: #273824; }}
+    .tl-cell.st-o {{ background: var(--width); color: #4d3510; }}
+    .tl-cell.st-y {{ background: var(--theory); color: #381e06; }}
+    .tl-cell.st-r {{ background: var(--broken); color: #ffffff; }}
+    .tl-cell.st-empty {{ background: #ffffff; cursor: default; }}
+    .tl-cell.after-cursor.st-g, .tl-cell.after-cursor .cmp-st-g {{ opacity: 0.35; }}
+    .tl-cell.after-cursor.st-y, .tl-cell.after-cursor .cmp-st-y {{ opacity: 0.35; }}
+    .tl-cell.after-cursor.st-o, .tl-cell.after-cursor .cmp-st-o {{ opacity: 0.35; }}
+    .tl-cell.after-cursor.st-r, .tl-cell.after-cursor .cmp-st-r {{ opacity: 0.35; }}
+    .tl-cell.at-cursor {{ box-shadow: inset 0 0 0 1.5px #1c1917; z-index: 2; }}
+    .tl-cue {{ font-size: 0.6rem; font-weight: 700; opacity: 0.85; }}
     .tl-ev-dot {{
       display: inline-block;
-      border: 1px solid rgba(15, 23, 42, 0.18);
+      border: none;
+      background: transparent;
       font-family: var(--font-mono);
-      font-size: 0.64rem;
+      font-size: 0.6rem;
       font-weight: 700;
-      line-height: 1.05;
-      padding: 1px 3px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #111827;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.16);
+      line-height: 1;
+      padding: 2px 1px;
+      border-radius: 2px;
+      color: inherit;
       cursor: pointer;
-      transition: transform 0.1s, background 0.1s, box-shadow 0.1s;
+      text-decoration: underline;
+      text-decoration-color: currentColor;
+      text-underline-offset: 1px;
+      transition: transform 0.1s, background 0.1s;
     }}
     .tl-ev-dot:hover, .tl-ev-dot:focus-visible {{
-      transform: scale(1.14);
-      background: #ffffff;
-      box-shadow: 0 0 0 2px #1d4ed8, 0 2px 4px rgba(0,0,0,0.22);
+      transform: scale(1.18);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1c1917;
+      box-shadow: 0 0 0 1.5px var(--accent);
       outline: none;
       position: relative;
       z-index: 5;
@@ -1227,115 +1315,56 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       gap: 0.5rem;
     }}
 
-    /* Side-by-side comparison dual strip — distinct shapes + whitespace between schemes */
+    /* Stacked Comparison — Tufte unified object per scheme (12px C + 1px gap + 4px P rail, 10px between schemes) */
     .tl-table.compare-mode {{
       border-collapse: separate;
-      border-spacing: 0 7px;
-      background: #f8fafc;
+      border-spacing: 0 10px;
+      background: #ffffff;
     }}
     .tl-table.compare-mode thead th {{
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1px solid #d6d3d1;
       background: #fafafa;
     }}
     .tl-table.compare-mode tbody tr.tl-row {{
       background: #ffffff;
-      box-shadow: 0 1px 0 #cbd5e1, 0 -1px 0 #e2e8f0;
     }}
-    .tl-table.compare-mode tbody tr.tl-row:hover {{
-      box-shadow: 0 0 0 1.5px #3b82f6;
+    .tl-table.compare-mode tbody tr.tl-row:hover td.row-name {{
+      color: var(--accent);
     }}
     .tl-table.compare-mode tbody td {{
       border-bottom: none;
-      height: 32px;
+      height: 22px;
       padding: 0;
     }}
     .tl-table.compare-mode td.row-name {{
-      padding: 0 0.25rem 0 0.65rem;
+      padding: 0 0.4rem 0 0.65rem;
     }}
-    .cmp-name-flex {{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.3rem;
-      height: 32px;
-    }}
-    .cmp-name-main {{
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }}
-    .cmp-key-stack {{
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 0 0 auto;
-      height: 28px;
-      font-family: var(--font-mono);
-      font-size: 0.56rem;
-      font-weight: 800;
-      line-height: 1;
-      text-align: center;
-    }}
-    .cmp-key-c {{
-      height: 16px;
-      width: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-      border-radius: 3px 3px 0 0;
-    }}
-    .cmp-key-p {{
-      height: 11px;
-      width: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f0fdf4;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-      border-radius: 0 0 3px 3px;
-    }}
-    .cmp-cell {{ padding: 2px 0 !important; background: #ffffff; border-left: 1px solid rgba(226, 232, 240, 0.7); }}
+    .tl-table.compare-mode td.row-bits {{ padding: 0 0.45rem !important; }}
+    .tl-table.compare-mode td.row-cpb {{ padding-right: 1rem !important; }}
+    .cmp-cell {{ padding: 2px 0 !important; background: #ffffff; border-left: none; }}
+    .cmp-cell.cmp-empty.yr-tick {{ border-left: 1px solid rgba(28, 25, 23, 0.08); }}
     .cmp-stack {{
       display: flex;
       flex-direction: column;
-      height: 28px;
+      justify-content: center;
+      height: 18px;
       gap: 1px;
     }}
     .cmp-top {{
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
-      line-height: 1;
+      height: 12px;
     }}
     .cmp-bot {{
-      height: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.56rem;
-      font-weight: 800;
-      line-height: 1;
-      box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.08);
+      height: 4px;
     }}
-    .cmp-top.cmp-cap-l {{ border-top-left-radius: 4px; }}
-    .cmp-bot.cmp-cap-l {{ border-bottom-left-radius: 4px; }}
-    .cmp-top.cmp-cap-r {{ border-top-right-radius: 4px; }}
-    .cmp-bot.cmp-cap-r {{ border-bottom-right-radius: 4px; }}
-    .cmp-st-g {{ background: #22c55e; color: #052e16; }}
-    .cmp-st-y {{ background: #facc15; color: #422006; }}
-    .cmp-st-o {{ background: #fb923c; color: #431407; }}
-    .cmp-st-r {{ background: #dc2626; color: #ffffff; }}
-    .cmp-bot.cmp-st-g {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 2px, transparent 2px 5px); }}
-    .cmp-bot.cmp-st-y {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 5px); }}
-    .cmp-bot.cmp-st-o {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0 2px, transparent 2px 5px); }}
-    .cmp-bot.cmp-st-r {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0 2px, transparent 2px 5px); }}
+    .cmp-top.cmp-cap-l {{ border-top-left-radius: 2px; }}
+    .cmp-bot.cmp-cap-l {{ border-bottom-left-radius: 2px; }}
+    .cmp-top.cmp-cap-r {{ border-top-right-radius: 2px; }}
+    .cmp-bot.cmp-cap-r {{ border-bottom-right-radius: 2px; }}
+    .cmp-st-g {{ background: var(--safe); }}
+    .cmp-st-y {{ background: var(--theory); }}
+    .cmp-st-o {{ background: var(--width); }}
+    .cmp-st-r {{ background: var(--broken); }}
+    .cmp-bot.cmp-st-g {{ background: #cfd9cb; }}
     .cmp-st-empty {{ background: transparent; }}
 
     /* Inspector panel */
@@ -1438,7 +1467,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       padding: 0.75rem 0.95rem;
       background: #fafaf9;
       border: 1px solid var(--border);
-      border-left: 3px solid #7c3aed;
+      border-left: 3px solid #78716c;
       border-radius: 7px;
       font-size: 0.88rem;
       scroll-margin-top: 5rem;
@@ -1446,7 +1475,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .note-badge {{
       font-family: var(--font-mono);
       font-weight: 700;
-      color: #6d28d9;
+      color: #57534e;
       flex: 0 0 auto;
     }}
     .refs-list {{
@@ -1626,8 +1655,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       if (state.search && !h.name.toLowerCase().includes(state.search)) return false;
       const kind = state.mode === 'preimage' ? 'preimage' : 'collision';
       const st = h[kind].safe;
-      if (state.filter === 'lineage') return LINEAGE_SET.has(h.id);
+      if (state.filter === 'hash') return h.kind !== 'cipher';
       if (state.filter === 'cipher') return h.kind === 'cipher';
+      if (state.filter === 'lineage') return LINEAGE_SET.has(h.id);
       if (state.filter === 'broken') return st === 'r';
       if (state.filter === 'maybe') return st === 'y' || st === 'o';
       if (state.filter === 'safe') return st === 'g';
@@ -1714,87 +1744,101 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     function renderTimeline() {{
       const mount = document.getElementById('timeline-mount');
       const visible = RESOLVED.filter(matchesFilter);
-      const yrHeaders = YEARS.map(y =>
-        `<th class="yr-hdr ${{y === state.year ? 'yr-selected' : ''}}" data-year="${{y}}" title="Set snapshot year to ${{y}}">'${{String(y).slice(2)}}</th>`
-      ).join('');
+      const yrHeaders = YEARS.map(y => {{
+        const major = (y === T_START || y % 5 === 0 || y === T_END) ? 'yr-major' : '';
+        const sel = (state.year < T_END && y === state.year) ? 'yr-selected' : '';
+        const lbl = (y === T_START || y === 2000) ? `'${{String(y).slice(2)}}` : String(y).slice(2);
+        return `<th class="yr-hdr ${{major}} ${{sel}}" data-year="${{y}}" title="Set snapshot year to ${{y}}">${{lbl}}</th>`;
+      }}).join('');
 
-      const rowsHtml = visible.map(item => {{
+      function renderRow(item) {{
         const h = item.h;
         const selClass = state.selectedId === h.id ? 'selected-row' : '';
         const linClass = LINEAGE_SET.has(h.id) ? 'lineage-row' : '';
-        const bitsClass = (state.mode !== 'preimage' && h.bits_collision_risk === 'o') ? 'bits-o' : '';
         const parent = h.derived_from ? BY_ID[h.derived_from] : null;
-        const kBadge = h.kind === 'cipher' ? ' <span class="kind-badge kind-cipher">cipher</span>' : '';
         const linSub = parent
-          ? `<div class="derived-tag">↳ from ${{esc(parent.name)}}</div>`
-          : (LINEAGE_SET.has(h.id) ? '<div class="derived-tag">● lineage root</div>' : '');
+          ? `<span class="derived-tag">(${{esc(parent.name)}})</span>`
+          : '';
         const bitsTxt = h.bits_label || h.bits;
         let cellsHtml = '';
         if (state.mode === 'compare') {{
-          const SYM = {{ g: '✓', y: '?', o: '!', r: '×' }};
           cellsHtml = YEARS.map((y, idx) => {{
             const c = item.collision[y];
             const p = item.preimage[y];
             const prevY = idx > 0 ? YEARS[idx - 1] : null;
             const nextY = idx + 1 < YEARS.length ? YEARS[idx + 1] : null;
+            const prevC = prevY ? item.collision[prevY] : null;
+            const prevP = prevY ? item.preimage[prevY] : null;
             const after = y > state.year ? 'after-cursor' : '';
-            const at = y === state.year ? 'at-cursor' : '';
+            const at = (state.year < T_END && y === state.year) ? 'at-cursor' : '';
+            const tick = (y % 5 === 0) ? 'yr-tick' : '';
+            const emptyCls = (!c && !p) ? 'cmp-empty' : '';
             const cCls = c ? 'cmp-st-' + c.status : 'cmp-st-empty';
             const pCls = p ? 'cmp-st-' + p.status : 'cmp-st-empty';
-            const cCapL = c && (!prevY || !item.collision[prevY]) ? 'cmp-cap-l' : '';
-            const pCapL = p && (!prevY || !item.preimage[prevY]) ? 'cmp-cap-l' : '';
+            const cCapL = c && !prevC ? 'cmp-cap-l' : '';
+            const pCapL = p && !prevP ? 'cmp-cap-l' : '';
             const cCapR = c && (!nextY || !item.collision[nextY]) ? 'cmp-cap-r' : '';
             const pCapR = p && (!nextY || !item.preimage[nextY]) ? 'cmp-cap-r' : '';
-            const cMark = c ? SYM[c.status] : '';
-            const pMark = p ? SYM[p.status] : '';
-            const title = c ? `${{h.name}} (${{y}}) — Top (Collisions/Confidentiality): ${{STATUS_WORD[c.status]}}; Bottom (Pre-images/Key Recovery): ${{STATUS_WORD[p.status]}}` : `${{h.name}} not yet published in ${{y}}`;
-            return `<td class="tl-cell cmp-cell ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(title)}}"><div class="cmp-stack"><div class="cmp-top ${{cCls}} ${{cCapL}} ${{cCapR}}">${{cMark}}</div><div class="cmp-bot ${{pCls}} ${{pCapL}} ${{pCapR}}">${{pMark}}</div></div></td>`;
+            const title = c ? `${{h.name}} (${{y}}) — Upper bar: ${{STATUS_WORD[c.status]}}; Lower rail: ${{STATUS_WORD[p.status]}}` : `${{h.name}} not yet published in ${{y}}`;
+            return `<td class="tl-cell cmp-cell ${{emptyCls}} ${{tick}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(title)}}"><div class="cmp-stack"><div class="cmp-top ${{cCls}} ${{cCapL}} ${{cCapR}}"></div><div class="cmp-bot ${{pCls}} ${{pCapL}} ${{pCapR}}"></div></div></td>`;
           }}).join('');
         }} else {{
-          const SYM = {{ g: '✓', y: '?', o: '!', r: '×' }};
           const map = state.mode === 'preimage' ? item.preimage : item.collision;
-          cellsHtml = YEARS.map(y => {{
+          cellsHtml = YEARS.map((y, idx) => {{
             const cell = map[y];
+            const prevY = idx > 0 ? YEARS[idx - 1] : null;
+            const prevCell = prevY ? map[prevY] : null;
             const after = y > state.year ? 'after-cursor' : '';
-            const at = y === state.year ? 'at-cursor' : '';
+            const at = (state.year < T_END && y === state.year) ? 'at-cursor' : '';
+            const tick = (y % 5 === 0) ? 'yr-tick' : '';
             if (!cell) {{
-              return `<td class="tl-cell st-empty ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"></td>`;
+              return `<td class="tl-cell st-empty ${{tick}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"></td>`;
             }}
             const ev = cell.event;
+            const isTrans = prevCell && prevCell.status !== cell.status ? 'is-trans' : '';
             let badge = '';
             if (ev && ev.refs && ev.refs.length) {{
               const first = ev.refs[0];
               const lbl = first.startsWith('note:') ? (NOTE_SYM[first.slice(5)] || '*') : first;
               badge = `<button type="button" class="tl-ev-dot" data-pop-event="1" data-id="${{esc(h.id)}}" data-year="${{y}}" data-kind="${{state.mode}}" aria-label="${{esc(h.name)}} ${{y}} citation [${{esc(lbl)}}]">${{esc(lbl)}}</button>`;
-            }} else if (SYM[cell.status]) {{
-              badge = `<span class="tl-cue">${{SYM[cell.status]}}</span>`;
+            }} else if (cell.status === 'r' && (!prevCell || prevCell.status !== 'r')) {{
+              badge = `<span class="tl-cue">×</span>`;
             }}
             const cellTitle = (ev && ev.refs && ev.refs.length)
               ? ''
               : ` title="${{esc(`${{h.name}} (${{y}}): ${{STATUS_WORD[cell.status]}}` + (ev ? ` — ${{ev.summary}}` : ''))}}"`;
-            return `<td class="tl-cell st-${{cell.status}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
+            return `<td class="tl-cell st-${{cell.status}} ${{tick}} ${{isTrans}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
           }}).join('');
         }}
-        const nameInner = state.mode === 'compare'
-          ? `<div class="cmp-name-flex"><div class="cmp-name-main">${{esc(h.name)}}${{kBadge}}${{linSub}}</div><div class="cmp-key-stack" aria-hidden="true"><span class="cmp-key-c" title="Top bar: Collisions / Confidentiality">C</span><span class="cmp-key-p" title="Bottom rail: Pre-images / Key Recovery">P</span></div></div>`
-          : `${{esc(h.name)}}${{kBadge}}${{linSub}}`;
         return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
-          `<td class="row-name" data-id="${{esc(h.id)}}">${{nameInner}}</td>` +
-          `<td class="row-bits ${{bitsClass}}">${{esc(bitsTxt)}}</td>` +
-          `<td class="row-cpb">${{h.cpb === null ? '?' : h.cpb}}</td>` +
+          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}${{linSub}}</td>` +
+          `<td class="row-bits">${{esc(bitsTxt)}}</td>` +
+          `<td class="row-cpb">${{h.cpb === null ? '–' : h.cpb}}</td>` +
           cellsHtml +
           `</tr>`;
-      }}).join('');
+      }}
+
+      // Group structurally into Symmetric Ciphers vs Hash Functions (unless filtered to one class)
+      const ciphers = visible.filter(it => it.h.kind === 'cipher');
+      const hashes = visible.filter(it => it.h.kind !== 'cipher');
+      const colSpanAll = YEARS.length + 3;
+      let rowsHtml = '';
+      if (ciphers.length && hashes.length) {{
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}">Symmetric Ciphers (${{ciphers.length}})</td></tr>` + ciphers.map(renderRow).join('');
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}">Hash Functions (${{hashes.length}})</td></tr>` + hashes.map(renderRow).join('');
+      }} else {{
+        rowsHtml = visible.map(renderRow).join('');
+      }}
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.48rem 0.85rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each separated band is one scheme: <strong>C (taller solid top bar)</strong> = Collisions / Confidentiality, <strong>P (slimmer striped bottom rail)</strong> = (Second-)Pre-images / Single-Key Recovery.</div>'
-        : '<div style="padding:0.4rem 0.8rem;font-size:0.76rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Hover or click any numbered citation icon inside the timeline (or inline) for a citation &amp; context pop-up. Scroll horizontally to view all years from <strong>' + T_START + '</strong> to <strong>' + T_END + '</strong>.</div>';
+        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Each band is one primitive: <strong>thick upper bar</strong> = Collisions / Confidentiality (Figure 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Figure 2; quiet pale-sage when safe, lighting up in ochre/sienna/oxblood only when broken).</div>'
+        : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover or click any citation number on the bars (or inline) for context &amp; source links. Indigo names trace the <strong>Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3</strong> family.</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
       mount.innerHTML = subNote +
         `<table class="${{tblCls}}"><thead><tr>` +
         `<th class="col-hash">Primitive</th><th class="col-bits">Bits</th><th class="col-cpb">cpb</th>${{yrHeaders}}` +
-        `</tr></thead><tbody>${{rowsHtml || `<tr><td colspan="${{YEARS.length + 3}}" style="padding:1rem;text-align:center;color:#71717a;">No primitives match the current filter.</td></tr>`}}</tbody></table>`;
+        `</tr></thead><tbody>${{rowsHtml || `<tr><td colspan="${{colSpanAll}}" style="padding:1rem;text-align:center;color:#78716c;">No primitives match the current filter.</td></tr>`}}</tbody></table>`;
 
       renderStats();
     }}
@@ -2188,7 +2232,7 @@ def _typst_ref_tokens(tokens: list[str]) -> str:
         if tok.startswith("note:"):
             nid = tok.split(":", 1)[1]
             sym = NOTE_ID_TO_SYM[nid]
-            parts.append(f'#link(<note-{nid}>)[#text(fill: rgb("#6d28d9"), size: 7.5pt)[\\[{_typst_escape(sym)}\\]]]')
+            parts.append(f'#link(<note-{nid}>)[#text(fill: rgb("#57534e"), size: 7.5pt)[\\[{_typst_escape(sym)}\\]]]')
         else:
             parts.append(f'#link(<ref-{tok}>)[#text(fill: rgb("#1d4ed8"), size: 7.5pt)[\\[{tok}\\]]]')
     return " ".join(parts)
@@ -2260,28 +2304,22 @@ def render_typst_lineage_box(data: dict[str, Any]) -> str:
         for idx, cid in enumerate(lin["chain"]):
             h = by_id[cid]
             yr = h.get("display_year", str(h["year"]))
-            k = h.get("kind", "hash")
             if idx > 0:
-                parts.append('#h(4pt)#text(weight: "bold", size: 9pt, fill: rgb("#4f46e5"))[→]#h(4pt)')
+                parts.append('#text(fill: rgb("#8c8cc4"))[ → ]')
             parts.append(
-                f'#box(fill: white, stroke: 0.7pt + rgb("#818cf8"), inset: (x: 5pt, y: 2.5pt), radius: 3pt)['
-                f'#text(size: 7.4pt, weight: "bold", fill: rgb("#1e1b4b"))[{_typst_escape(h["name"])}] '
-                f'#text(size: 6.4pt, fill: rgb("#4338ca"))[({_typst_escape(yr)}, {_typst_escape(k)})]]'
+                f'#text(size: 7.4pt, weight: "bold", fill: rgb("#3b3b8f"))[{_typst_escape(h["name"])}]'
+                f'#text(size: 6.5pt, fill: rgb("#57534e"))[ ({_typst_escape(yr)})]'
             )
         blocks.append(
-            f'#block(breakable: false, fill: rgb("#eef2ff"), stroke: 0.6pt + rgb("#818cf8"), inset: 6pt, radius: 4pt, width: 100%, spacing: 5pt)[\n'
-            f'  #text(size: 7.8pt, weight: "bold", fill: rgb("#312e81"))[{_typst_escape(lin["title"])}]\n'
-            f'  #v(2pt)\n'
-            f'  {"".join(parts)}\n'
-            f'  #v(2pt)\n'
-            f'  #text(size: 7pt, fill: rgb("#3730a3"))[{_typst_escape(lin["description"])}]\n'
+            f'#block(breakable: false, inset: (left: 6pt, y: 2pt), stroke: (left: 1.8pt + rgb("#3b3b8f")), width: 100%, spacing: 4pt)[\n'
+            f'  #text(size: 7.2pt, weight: "bold", fill: rgb("#3b3b8f"))[#smallcaps[ARX lineage:]] {"".join(parts)} #h(6pt) #text(size: 6.8pt, fill: rgb("#57534e"))[{_typst_escape(lin["description"])}]\n'
             f']\n'
         )
     return "".join(blocks)
 
 
 def _typst_timeline_columns(data: dict[str, Any]) -> list[tuple[str, int, int]]:
-    """Build PDF year columns, collapsing contiguous >=4-year stretches with zero events into one labeled bridge."""
+    """Build PDF year columns, collapsing interior contiguous >=4-year stretches with zero events into one labeled bridge."""
     t_start = data["meta"]["timeline_start"]
     t_end = data["meta"]["timeline_end"]
     active_years: set[int] = set()
@@ -2309,88 +2347,109 @@ def _typst_timeline_columns(data: dict[str, Any]) -> list[tuple[str, int, int]]:
     return cols
 
 
-def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title: str) -> str:
+def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title: str, show_legend: bool = False) -> str:
     t_start = data["meta"]["timeline_start"]
     t_end = data["meta"]["timeline_end"]
     cols = _typst_timeline_columns(data)
     by_id = {h["id"]: h for h in data["hashes"]}
     lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
-    status_cue = {"g": "✓", "y": "?", "o": "!", "r": "×"}
-    status_ink = {"g": "#14532d", "y": "#422006", "o": "#7c2d12", "r": "#ffffff"}
-    status_fill = {"g": "#22c55e", "y": "#facc15", "o": "#fb923c", "r": "#dc2626"}
+    status_ink = {"g": "#273824", "o": "#4d3510", "y": "#381e06", "r": "#ffffff"}
+    status_fill = {"g": "#dfe6dc", "o": "#edd3a7", "y": "#d4914a", "r": "#9e2a2b"}
+    major_years = {1977, 1978, 1987, 1989, t_end}
 
-    hdr_cells = ["[*Primitive*]", "[*Bits*]", "[*cpb*]"]
-    col_widths: list[str] = ["114pt", "32pt", "17pt"]
+    hdr_cells = [
+        'table.cell(align: left)[#text(size: 6.4pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Primitive]]]',
+        'table.cell(align: right)[#text(size: 6.2pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Bits]]]',
+        'table.cell(align: right, inset: (right: 5pt))[#text(size: 6.2pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[cpb]]]',
+    ]
+    col_widths: list[str] = ["118pt", "34pt", "20pt"]
     for lbl, y0, y1 in cols:
         if y1 > y0:
-            hdr_cells.append(f'table.cell(fill: rgb("#e4e4e7"))[#text(size: 4.5pt, weight: "bold", fill: rgb("#52525b"))[{_typst_escape(lbl)}]]')
-            col_widths.append("1.45fr")
+            hdr_cells.append(f'table.cell(fill: rgb("#f0f0ea"))[#text(size: 4.8pt, weight: "bold", fill: rgb("#57534e"))[{_typst_escape(lbl)}]]')
+            col_widths.append("1.6fr")
         else:
-            hdr_cells.append(f'[#text(size: 5.0pt, weight: "bold")[{_typst_escape(lbl)}]]')
+            is_maj = (y0 % 5 == 0) or (y0 in major_years)
+            c_ink = '#1c1917' if is_maj else '#a8a29e'
+            wt = '"bold"' if is_maj else '"regular"'
+            hdr_cells.append(f'[#text(size: 5.2pt, weight: {wt}, fill: rgb("{c_ink}"))[{_typst_escape(lbl)}]]')
             col_widths.append("1fr")
 
-    rows: list[str] = []
-    for h in data["hashes"]:
+    def emit_row(h: dict[str, Any]) -> str:
         resolved = resolve_timeline(h[kind]["events"], t_start, t_end)
-        bits_fill = 'rgb("#ffedd5")' if (kind == "collision" and h.get("bits_collision_risk") == "o") else "white"
         in_lin = h["id"] in lineage_ids
         parent_id = h.get("derived_from")
-        k_tag = ' #text(size: 4.6pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
         if parent_id:
             p_name = _typst_escape(by_id[parent_id]["name"])
-            lin_sub = f' #text(size: 4.8pt, fill: rgb("#4338ca"))[(from {p_name})]'
-        elif in_lin:
-            lin_sub = ' #text(size: 4.8pt, fill: rgb("#4338ca"))[(lineage root)]'
+            lin_sub = f' #text(size: 5.2pt, style: "italic", fill: rgb("#78716c"))[({p_name})]'
         else:
             lin_sub = ""
-        name_fill = 'rgb("#eef2ff")' if in_lin else "white"
-        name_stroke = '(left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8"))' if in_lin else '0.35pt + rgb("#d4d4d8")'
+        name_ink = '#3b3b8f' if in_lin else '#1c1917'
+        name_stroke = '(left: 1.8pt + rgb("#3b3b8f"), bottom: 0.35pt + rgb("#ecece6"), top: none, right: none)' if in_lin else '(bottom: 0.35pt + rgb("#ecece6"), x: none, top: none)'
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
         row_cells = [
-            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 2.8pt, y: 0.9pt))[#text(size: 5.9pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
-            f'table.cell(fill: {bits_fill})[#text(size: 5.4pt)[{bits_disp}]]',
-            f'[#text(size: 5.4pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
+            f'table.cell(align: left, fill: white, stroke: {name_stroke}, inset: (x: 3.5pt, y: 1.6pt))[#text(size: 6.4pt, weight: "bold", fill: rgb("{name_ink}"))[{_typst_escape(h["name"])}]{lin_sub}]',
+            f'table.cell(align: right, fill: white, stroke: (bottom: 0.35pt + rgb("#ecece6"), x: none, top: none), inset: (right: 3.5pt))[#text(size: 5.8pt, fill: rgb("#57534e"))[{bits_disp}]]',
+            f'table.cell(align: right, fill: white, stroke: (bottom: 0.35pt + rgb("#ecece6"), x: none, top: none), inset: (right: 5pt))[#text(size: 5.8pt, fill: rgb("#78716c"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
         ]
+        prev_status: str | None = None
         for _lbl, y0, y1 in cols:
             entry = resolved.get(y0)
+            is_tick = (y0 % 5 == 0) or (y1 > y0)
             if entry is None:
-                fill_empty = 'rgb("#f4f4f5")' if y1 > y0 else 'rgb("#fafafa")'
-                row_cells.append(f'table.cell(fill: {fill_empty})[]')
+                fill_empty = 'rgb("#f4f4ef")' if y1 > y0 else 'white'
+                st_str = '(left: 0.35pt + rgb("#e5e5e0"), bottom: 0.35pt + rgb("#efefe9"), right: none, top: none)' if is_tick else '(bottom: 0.35pt + rgb("#efefe9"), x: none, top: none)'
+                row_cells.append(f'table.cell(fill: {fill_empty}, stroke: {st_str})[]')
             elif y1 > y0:
                 st = entry["status"]
                 col = status_fill[st]
                 ink = status_ink[st]
-                row_cells.append(f'table.cell(fill: rgb("{col}"))[#text(size: 5.2pt, weight: "bold", fill: rgb("{ink}"))[···]]')
+                row_cells.append(f'table.cell(fill: rgb("{col}"), stroke: (left: 0.6pt + white, right: 0.6pt + white, bottom: 1.2pt + white, top: none))[#text(size: 5.2pt, weight: "bold", fill: rgb("{ink}"))[\\/\\/]]')
+                prev_status = st
             else:
                 st = entry["status"]
                 col = status_fill[st]
+                ink = status_ink[st]
                 ev = entry["event"]
+                is_trans = (prev_status is not None and prev_status != st)
+                left_b = '0.6pt + white' if is_trans else 'none'
+                cell_stroke = f'(left: {left_b}, bottom: 1.2pt + white, right: none, top: none)'
+                mark = ""
                 if ev and ev.get("refs"):
                     first = ev["refs"][0]
                     lbl = NOTE_ID_TO_SYM[first.split(":", 1)[1]] if first.startswith("note:") else first
-                    cue = status_cue[st]
-                    txt = f"{cue}{lbl}"
-                    mark = (
-                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 0.8pt, y: 0.35pt), radius: 1.2pt)['
-                        f'#text(size: 4.5pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
-                    )
-                else:
-                    ink = status_ink[st]
-                    mark = f'#text(size: 5.3pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
-                row_cells.append(f'table.cell(fill: rgb("{col}"))[{mark}]')
-        rows.append("    " + ", ".join(row_cells) + ",")
+                    mark = f'#text(size: 5.1pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(lbl)}]'
+                elif st == "r" and prev_status != "r":
+                    mark = f'#text(size: 5.6pt, weight: "bold", fill: rgb("{ink}"))[×]'
+                row_cells.append(f'table.cell(fill: rgb("{col}"), stroke: {cell_stroke})[{mark}]')
+                prev_status = st
+        return "    " + ", ".join(row_cells) + ","
 
+    ciphers = [h for h in data["hashes"] if h.get("kind") == "cipher"]
+    hashes = [h for h in data["hashes"] if h.get("kind") != "cipher"]
+    ncols = len(col_widths)
+    rows: list[str] = []
+    rows.append(
+        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 4pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Symmetric Ciphers ({len(ciphers)})]]],'
+    )
+    rows.extend(emit_row(h) for h in ciphers)
+    rows.append(
+        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 6pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Hash Functions ({len(hashes)})]]],'
+    )
+    rows.extend(emit_row(h) for h in hashes)
+
+    legend_block = (render_typst_timeline_legend(data) + "\n  #v(2pt)\n") if show_legend else ""
     col_spec = "(" + ", ".join(col_widths) + ")"
     return f"""
 #block(breakable: false, spacing: 4pt)[
-  #text(weight: "bold", size: 8.5pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
-  #v(1.5pt)
-  #table(
+  #text(weight: "bold", size: 9.2pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
+  #v(2pt)
+  {legend_block}#table(
     columns: {col_spec},
+    rows: (14pt, 14pt, ..((12.4pt,) * {len(ciphers)}), 16pt, ..((12.4pt,) * {len(hashes)})),
     align: center + horizon,
-    inset: (x: 0.4pt, y: 0.75pt),
-    stroke: 0.35pt + rgb("#d4d4d8"),
-    fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else {{ white }},
+    inset: (x: 0.35pt, y: 0pt),
+    stroke: none,
+    fill: (x, y) => if y == 0 {{ rgb("#fafaf8") }} else {{ white }},
     table.header(
       {", ".join(hdr_cells)}
     ),
@@ -2401,17 +2460,19 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
 
 
 def render_typst_timeline_legend(data: dict[str, Any]) -> str:
-    cues = {"r": "×", "y": "?", "o": "!", "g": "✓"}
-    cells = []
-    for item in data["legend_hash"]:
-        c = item["code"]
-        pill = _typst_pill(c, f'{cues[c]} {item["label"]} ({item["short"]})')
-        cells.append(f"[{pill} #text(size: 7.5pt, fill: rgb(\"#3f3f46\"))[{_typst_escape(item['description'])}]]")
+    fills = {"g": "#dfe6dc", "o": "#edd3a7", "y": "#d4914a", "r": "#9e2a2b"}
+    by_code = {item["code"]: item for item in data["legend_hash"]}
+    items = []
+    for c in ("g", "o", "y", "r"):
+        item = by_code[c]
+        items.append(
+            f'#box(width: 8pt, height: 6pt, fill: rgb("{fills[c]}"), radius: 1pt) #h(2pt)'
+            f'#text(size: 7.2pt, weight: "bold")[{_typst_escape(item["label"])}] '
+            f'#text(size: 6.9pt, fill: rgb("#57534e"))[({_typst_escape(item["short"])})]'
+        )
     return (
-        "#block(breakable: false, spacing: 6pt)[\n"
-        "  #grid(columns: (1fr, 1fr), column-gutter: 12pt, row-gutter: 4pt,\n"
-        "    " + ",\n    ".join(cells) + "\n"
-        "  )\n"
+        "#block(breakable: false, spacing: 2pt)[\n"
+        "  " + " #h(10pt) ".join(items) + ' #h(12pt) #text(size: 6.6pt, fill: rgb("#78716c"))[\\/\\/ = compressed zero-event span (1979–1986)]\n'
         "]\n"
     )
 
@@ -2419,29 +2480,22 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
 def render_typst_figure3(data: dict[str, Any]) -> str:
     by_id = {h["id"]: h for h in data["hashes"]}
     lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
-    rows = []
-    for h in data["hashes"]:
+
+    def emit_f3_row(h: dict[str, Any]) -> str:
         c = h["collision"]
         p = h["preimage"]
         nrefs = _typst_ref_tokens(h["fig3_name_refs"])
         in_lin = h["id"] in lineage_ids
-        k_tag = ' #text(size: 6pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
         parent_id = h.get("derived_from")
-        if parent_id:
-            lin_sub = f' #text(size: 6pt, fill: rgb("#4338ca"))[(from {_typst_escape(by_id[parent_id]["name"])})]'
-        elif in_lin:
-            lin_sub = ' #text(size: 6pt, fill: rgb("#4338ca"))[(lineage root)]'
-        else:
-            lin_sub = ""
-        name_cell = f'*{_typst_escape(h["name"])}*{k_tag}' + (f" {nrefs}" if nrefs else "") + lin_sub
-        c_trefs = _typst_ref_tokens(c["refs"]) or '#text(fill: rgb("#52525b"))[—]'
-        p_trefs = _typst_ref_tokens(p["refs"]) or '#text(fill: rgb("#52525b"))[—]'
+        lin_sub = f' #text(size: 5.8pt, style: "italic", fill: rgb("#78716c"))[(from {_typst_escape(by_id[parent_id]["name"])})]' if parent_id else ""
+        n_ink = '#3b3b8f' if in_lin else '#1c1917'
+        name_cell = f'#text(weight: "bold", fill: rgb("{n_ink}"))[{_typst_escape(h["name"])}]' + (f" {nrefs}" if nrefs else "") + lin_sub
+        c_trefs = _typst_ref_tokens(c["refs"]) or '#text(fill: rgb("#78716c"))[–]'
+        p_trefs = _typst_ref_tokens(p["refs"]) or '#text(fill: rgb("#78716c"))[–]'
         yr_disp = _typst_escape(h.get("display_year", str(h["year"])))
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
-        name_td = (
-            f'table.cell(fill: rgb("#eef2ff"), stroke: (left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8")))[{name_cell}]'
-            if in_lin else f"[{name_cell}]"
-        )
+        n_stroke = '(left: 1.8pt + rgb("#3b3b8f"), rest: 0.35pt + rgb("#e5e5e0"))' if in_lin else '0.35pt + rgb("#e5e5e0")'
+        name_td = f'table.cell(fill: white, stroke: {n_stroke})[{name_cell}]'
         cells = [
             name_td,
             f"[{yr_disp}]",
@@ -2456,23 +2510,34 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
             f"[{_typst_comp(p['mem'])}]",
             f"[{p_trefs}]",
         ]
-        rows.append("    " + ", ".join(cells) + ",")
+        return "    " + ", ".join(cells) + ","
+
+    ciphers = [h for h in data["hashes"] if h.get("kind") == "cipher"]
+    hashes = [h for h in data["hashes"] if h.get("kind") != "cipher"]
+    rows = [
+        f'    table.cell(colspan: 12, align: left, fill: rgb("#fafaf8"), stroke: (bottom: 0.5pt + rgb("#a8a29e"), top: 0.35pt + rgb("#e5e5e0"), x: none))[#text(size: 6.5pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Symmetric Ciphers ({len(ciphers)})]]],'
+    ]
+    rows.extend(emit_f3_row(h) for h in ciphers)
+    rows.append(
+        f'    table.cell(colspan: 12, align: left, fill: rgb("#fafaf8"), stroke: (bottom: 0.5pt + rgb("#a8a29e"), top: 0.35pt + rgb("#e5e5e0"), x: none))[#text(size: 6.5pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Hash Functions ({len(hashes)})]]],'
+    )
+    rows.extend(emit_f3_row(h) for h in hashes)
 
     return f"""
 #block(spacing: 8pt)[
-  #text(weight: "bold", size: 9.5pt)[Figure 3: Survey of the best known attacks on secure hash functions and reference ciphers]
+  #text(weight: "bold", size: 9.5pt)[Figure 3: Survey of the best known attacks on symmetric ciphers and hash functions]
   #v(4pt)
   #set text(size: 7.2pt)
   #table(
     columns: (2.25fr, 0.54fr, 0.68fr, 0.45fr, 0.72fr, 0.62fr, 0.48fr, 0.58fr, 0.72fr, 0.62fr, 0.48fr, 0.52fr),
     align: (left, right, right, right, center, right, right, center, center, right, right, center),
-    inset: 2.8pt,
-    stroke: 0.35pt + rgb("#d4d4d8"),
-    fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else if y == 1 {{ rgb("#fafafa") }} else {{ white }},
+    inset: 2.6pt,
+    stroke: 0.35pt + rgb("#e5e5e0"),
+    fill: (x, y) => if y == 0 {{ rgb("#f5f5f0") }} else if y == 1 {{ rgb("#fafaf8") }} else {{ white }},
     table.header(
       table.cell(colspan: 4, align: center)[*Primitive*],
-      table.cell(colspan: 4, align: center, fill: rgb("#fef2f2"))[*Collisions / Confidentiality*],
-      table.cell(colspan: 4, align: center, fill: rgb("#f0fdf4"))[*Pre-images / Key Recovery*],
+      table.cell(colspan: 4, align: center, fill: rgb("#f7ecec"))[*Collisions / Confidentiality*],
+      table.cell(colspan: 4, align: center, fill: rgb("#eef3ec"))[*Pre-images / Key Recovery*],
       [*Name*], [*Year*], [*Bits*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
@@ -2480,8 +2545,8 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
 {chr(10).join(rows)}
   )
   #v(3pt)
-  #text(size: 7.4pt, fill: rgb("#52525b"))[
-    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* design lineage.
+  #text(size: 7.4pt, fill: rgb("#57534e"))[
+    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo names trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.
   ]
 ]
 """
@@ -2491,8 +2556,8 @@ def render_typst_notes(data: dict[str, Any]) -> str:
     parts = ["=== Notes <notes>"]
     for n in data["notes"]:
         parts.append(
-            f'#block(inset: (left: 8pt, y: 3pt), stroke: (left: 2pt + rgb("#7c3aed")))[\n'
-            f'  #text(size: 8.5pt)[#text(weight: "bold", fill: rgb("#6d28d9"))[\\[{_typst_escape(n["symbol"])}\\]] '
+            f'#block(inset: (left: 8pt, y: 3pt), stroke: (left: 2pt + rgb("#a8a29e")))[\n'
+            f'  #text(size: 8.5pt)[#text(weight: "bold", fill: rgb("#57534e"))[\\[{_typst_escape(n["symbol"])}\\]] '
             f'*{_typst_escape(n["label"])}:* {_inline_to_typst(n["text"])}] <note-{n["id"]}>\n'
             f']'
         )
@@ -2553,14 +2618,14 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
                 body.append(render_typst_figure0(data))
             elif ph == "{{TIMELINE}}":
                 body.append(
-                    "\n#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
+                    "\n#page(flipped: true, margin: (x: 0.34in, y: 0.34in))[\n"
+                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collisions (hashes) & confidentiality / distinguisher / birthday attacks (ciphers)", show_legend=True)
+                    + "\n#v(3pt)\n"
                     + render_typst_lineage_box(data)
-                    + render_typst_timeline_legend(data)
-                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collisions (hashes) & confidentiality / distinguisher / birthday attacks (ciphers)")
                     + "\n]\n"
-                    + "#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
-                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-images (hashes) & single-key recovery attacks (ciphers)")
-                    + '\n#v(3pt)\n#text(size: 7.2pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are placed on the same two axes for design lineage and historical comparison: *Figure 1* tracks whether real-world use is broken (collisions for hashes; confidentiality, keystream-distinguisher, or block-birthday breaks for ciphers), while *Figure 2* tracks full inversion ((second-)pre-images for hashes; single-key recovery for ciphers). Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.]\n'
+                    + "#page(flipped: true, margin: (x: 0.34in, y: 0.34in))[\n"
+                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-images (hashes) & single-key recovery attacks (ciphers)", show_legend=True)
+                    + '\n#v(3pt)\n#text(size: 7.0pt, fill: rgb("#57534e"))[*Shared axes:* Symmetric ciphers and hash functions are grouped separately on two axes — *Figure 1* tracks practical breaks (collisions for hashes; confidentiality, distinguisher, or block-birthday breaks for ciphers), while *Figure 2* tracks inversion (second\u2011pre\u2011images and pre\u2011images for hashes; single\u2011key recovery for ciphers). Indigo names mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* ARX lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":
