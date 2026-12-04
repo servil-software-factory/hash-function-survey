@@ -323,6 +323,68 @@
       "pub_date": "1978-06"
     },
     {
+      "id": "merkle-1979",
+      "name": "Merkle (CBC-DES)",
+      "year": 1979,
+      "pub_date": "1979-06",
+      "bits": 64,
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "derived_from": "rabin-hash",
+      "design_refs": [
+        "90"
+      ],
+      "fig3_name_refs": [
+        "90"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": [
+          "89",
+          "91"
+        ],
+        "events": [
+          {
+            "year": 1979,
+            "status": "r",
+            "refs": [
+              "90",
+              "89"
+            ],
+            "summary": "Ralph Merkle's 1979 PhD thesis (also Davies–Price '84; analyzed in PGV CRYPTO '93 [91] Sec. 6): CBC-prefixed DES patch to Rabin's 64-bit hash to block backward MitM; still 64-bit output, so Yuval's 2^32 birthday collision attack [89] applies immediately."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^32",
+        "refs": [
+          "91"
+        ],
+        "events": [
+          {
+            "year": 1979,
+            "status": "o",
+            "refs": [
+              "90"
+            ],
+            "summary": "Merkle (1979 PhD thesis [90]): encrypts message blocks in CBC/CFB mode before Rabin's DES hash to block simple backward decryption (still 64-bit output)."
+          },
+          {
+            "year": 1993,
+            "status": "r",
+            "refs": [
+              "91"
+            ],
+            "summary": "Preneel, Govaerts & Vandewalle (CRYPTO '93 [91] Sec. 6): decoupled CBC prefix/suffix meet-in-the-middle finds pre-images in O(2^32) encryptions and O(2^32) memory (~32 GB, practical)."
+          }
+        ]
+      }
+    },
+    {
       "id": "rc4",
       "name": "RC4",
       "kind": "cipher",
@@ -608,7 +670,7 @@
     },
     {
       "id": "merkle-hash",
-      "name": "Merkle (DES)",
+      "name": "Merkle (DM-DES)",
       "year": 1989,
       "pub_date": "1989-08b",
       "bits": 112,
@@ -659,10 +721,11 @@
             "refs": [
               "90"
             ],
-            "summary": "112-bit double-call Davies–Meyer DES (CRYPTO '89 [90]): feed-forward blocks backward MitM, DES complementation only swaps halves (~1-bit speedup), and single-call keys prevent Matsui's 2^43 linear attack. No practical first- or short-message second-pre-image attack is known (~2^111 DES calls; multi-block prefix eTCR is still weak at 2^56 due to 112-bit width)."
+            "summary": "112-bit double-call Davies–Meyer DES (CRYPTO '89 [90]): feed-forward blocks backward MitM, DES complementation only swaps halves (~1-bit speedup), and single-call keys prevent Matsui's 2^43 linear attack. No practical first-pre-image, short-message second-pre-image, or single-target eTCR attack is known (~2^111–2^112 DES calls)."
           }
         ]
-      }
+      },
+      "derived_from": "merkle-1979"
     },
     {
       "id": "snefru-2",
