@@ -296,6 +296,12 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         f'<span class="muted">({html.escape(item["short"])})</span>'
         f'</span>'
         for item in ordered_leg
+    ) + (
+        '<span class="tufte-key-item" title="Practical (red) attack succeeding on a 1-message-block input; 1B* = fits inside a single padded compression call (MD4 only). All other red hash bars require >= 2 blocks.">'
+        '<span class="sb-tag sb-tag-key">1B</span> '
+        '<strong>1-block practical</strong> '
+        '<span class="muted">(1B* = 1 compression call; all other red hashes require ≥2 blocks)</span>'
+        '</span>'
     )
     legend_details = "".join(
         f'<div><strong>{html.escape(item["label"])} ({html.escape(item["short"])}):</strong> {html.escape(item["description"])}</div>'
@@ -1013,8 +1019,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table.compare-mode tr.tl-group-row td {{
       background: transparent !important;
     }}
-    .tl-table th.col-hash {{ width: 162px; text-align: left; padding-left: 0.65rem; }}
-    .tl-table.compare-mode th.col-hash {{ width: 162px; }}
+    .tl-table th.col-hash {{ width: 184px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table.compare-mode th.col-hash {{ width: 184px; }}
     .tl-table th.col-bits {{ width: 64px; text-align: right; padding: 0 0.45rem; }}
 
     /* Interactive Controls */
@@ -1230,6 +1236,22 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-cell.st-o {{ background: var(--width); color: #4d3510; }}
     .tl-cell.st-y {{ background: var(--theory); color: #381e06; }}
     .tl-cell.st-r {{ background: var(--broken); color: #ffffff; }}
+    .tl-cell.is-sb {{ box-shadow: inset 0 0 0 1.6px #fde68a; }}
+    .sb-tag {{
+      display: inline-block;
+      margin-left: 0.28rem;
+      padding: 0 0.24rem;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #9e2a2b;
+      background: #fef9c3;
+      border: 1px solid #d97706;
+      border-radius: 2px;
+      vertical-align: 1px;
+    }}
+    .sb-tag-key {{ margin-left: 0; vertical-align: middle; }}
     .tl-cell.st-empty {{ background: #ffffff; cursor: default; }}
     .tl-cell.after-cursor.st-g, .tl-cell.after-cursor .cmp-st-g {{ opacity: 0.35; }}
     .tl-cell.after-cursor.st-y, .tl-cell.after-cursor .cmp-st-y {{ opacity: 0.35; }}
@@ -1793,6 +1815,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         const linSub = parent
           ? `<span class="derived-tag">(${{esc(parent.name)}})</span>`
           : '';
+        const modeEvents = state.mode === 'preimage'
+          ? (h.preimage.events || [])
+          : (h.collision.events || []);
+        const sbEv = modeEvents.find(e => e.single_block && e.status === 'r');
+        const sbTag = (state.mode !== 'compare' && sbEv)
+          ? `<span class="sb-tag" title="${{sbEv.single_call ? 'Practical 1-block attack fitting inside 1 single padded compression call (<56 bytes)' : 'Practical 1-message-block attack (padded hashing still takes 2 compression calls)'}}">${{sbEv.single_call ? '1B*' : '1B'}}</span>`
+          : '';
         const bitsTxt = h.bits_label || h.bits;
         let cellsHtml = '';
         if (state.mode === 'compare') {{
@@ -1830,6 +1859,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             }}
             const ev = cell.event;
             const isTrans = prevCell && prevCell.status !== cell.status ? 'is-trans' : '';
+            const isSb = (ev && ev.single_block && ev.status === 'r') ? 'is-sb' : '';
             let badge = '';
             if (ev && ev.refs && ev.refs.length) {{
               const first = ev.refs[0];
@@ -1841,11 +1871,11 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             const cellTitle = (ev && ev.refs && ev.refs.length)
               ? ''
               : ` title="${{esc(`${{h.name}} (${{y}}): ${{STATUS_WORD[cell.status]}}` + (ev ? ` — ${{ev.summary}}` : ''))}}"`;
-            return `<td class="tl-cell st-${{cell.status}} ${{tick}} ${{isTrans}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
+            return `<td class="tl-cell st-${{cell.status}} ${{tick}} ${{isTrans}} ${{isSb}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
           }}).join('');
         }}
         return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
-          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}${{linSub}}</td>` +
+          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}${{sbTag}}${{linSub}}</td>` +
           `<td class="row-bits">${{esc(bitsTxt)}}</td>` +
           `<td class="row-cpb">${{h.cpb === null ? '–' : h.cpb}}</td>` +
           cellsHtml +
@@ -2136,11 +2166,15 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         ? (h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-image')
         : (h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collision');
       const cards = (ev.refs || []).map(renderRefCard).join('');
+      const sbBadge = ev.single_block
+        ? `<span class="sb-tag">${{ev.single_call ? '1B* · 1 compression call' : '1B · 1 message block'}}</span>`
+        : '';
       const body = `
         <div class="pop-head">
           <div class="pop-title">
             <span>${{esc(h.name)}} &middot; ${{yr}}</span>
             <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span>
+            ${{sbBadge}}
           </div>
           <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
         </div>
@@ -2474,11 +2508,17 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             lin_sub = f' #text(size: 5.2pt, style: "italic", fill: rgb("#78716c"))[({p_name})]'
         else:
             lin_sub = ""
+        sb_ev = next((e for e in h[kind]["events"] if e.get("single_block") and e.get("status") == "r"), None)
+        if sb_ev:
+            sb_lbl = r"1B\*" if sb_ev.get("single_call") else "1B"
+            sb_mark = f' #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#9e2a2b"))[{sb_lbl}]]'
+        else:
+            sb_mark = ""
         name_ink = '#3b3b8f' if in_lin else '#1c1917'
         name_stroke = '(left: 1.8pt + rgb("#3b3b8f"), bottom: 0.35pt + rgb("#ecece6"), top: none, right: none)' if in_lin else '(bottom: 0.35pt + rgb("#ecece6"), x: none, top: none)'
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
         row_cells = [
-            f'table.cell(align: left, fill: white, stroke: {name_stroke}, inset: (x: 3.5pt, y: 1.6pt))[#text(size: 6.4pt, weight: "bold", fill: rgb("{name_ink}"))[{_typst_escape(h["name"])}]{lin_sub}]',
+            f'table.cell(align: left, fill: white, stroke: {name_stroke}, inset: (x: 3.5pt, y: 1.6pt))[#text(size: 6.4pt, weight: "bold", fill: rgb("{name_ink}"))[{_typst_escape(h["name"])}]{sb_mark}{lin_sub}]',
             f'table.cell(align: right, fill: white, stroke: (bottom: 0.35pt + rgb("#ecece6"), x: none, top: none), inset: (right: 3.5pt))[#text(size: 5.8pt, fill: rgb("#57534e"))[{bits_disp}]]',
             f'table.cell(align: right, fill: white, stroke: (bottom: 0.35pt + rgb("#ecece6"), x: none, top: none), inset: (right: 5pt))[#text(size: 5.8pt, fill: rgb("#78716c"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
         ]
@@ -2501,9 +2541,13 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
                 col = status_fill[st]
                 ink = status_ink[st]
                 ev = entry["event"]
+                is_sb = bool(ev and ev.get("single_block") and ev.get("status") == "r")
                 is_trans = (prev_status is not None and prev_status != st)
-                left_b = '0.6pt + white' if is_trans else 'none'
-                cell_stroke = f'(left: {left_b}, bottom: 1.2pt + white, right: none, top: none)'
+                if is_sb:
+                    cell_stroke = '1.05pt + rgb("#fde68a")'
+                else:
+                    left_b = '0.6pt + white' if is_trans else 'none'
+                    cell_stroke = f'(left: {left_b}, bottom: 1.2pt + white, right: none, top: none)'
                 mark = ""
                 if ev and ev.get("refs"):
                     first = ev["refs"][0]
@@ -2641,7 +2685,9 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
         )
     return (
         "#block(breakable: false, spacing: 2pt)[\n"
-        "  " + " #h(10pt) ".join(items) + ' #h(12pt) #text(size: 6.6pt, fill: rgb("#78716c"))[\\/\\/ = compressed zero-event span (1979–1986)]\n'
+        "  " + " #h(7pt) ".join(items)
+        + ' #h(8pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block practical (1B\\* = 1 call; other red ≥2 blk)]'
+        + ' #h(7pt) #text(size: 6.2pt, fill: rgb("#78716c"))[\\/\\/ 1979–86]\n'
         "]\n"
     )
 

@@ -176,6 +176,46 @@ Or maybe this is just a 15-year-long hiatus, and in the future we'll
 discover how to perform collision attacks against the "modern" secure
 hash functions. Looking in the rearview mirror can't answer that for us.
 
+### Practical single-block vs. multi-block attacks
+
+A third structural pattern emerges when we classify every *practical*
+(red) hash-function attack in Figures 1 and 2 by how many message blocks
+the attacker needs. Cells outlined in pale gold and rows tagged **`1B`**
+on the timelines mark practical attacks that succeed on a single message
+block:
+
+- **Five early designs (1990–1992) fell to practical 1-message-block
+  attacks:** Snefru-2 (`2^12.5` collision and `2^24` second-pre-image on
+  48-byte blocks [19]), MD4 (`< 2^2` collision on 64-byte blocks
+  [20] [7] [6]), RIPEMD (`2^18` collision on 64-byte blocks [7] [36]),
+  HAVAL-256-3 (`< 2^7` collision on 128-byte blocks [11] [7]), and MD5
+  (`2^49.8` collision on 64-byte blocks [74]).
+- **Only one hash function in history (`MD4`, marked `1B*`) has ever
+  fallen inside a single padded compression call.** Wang et al.'s MD4
+  differential leaves the trailing padding and length words untouched,
+  yielding `< 56`-byte single-call collisions. In Snefru-2, RIPEMD,
+  HAVAL-256-3, and single-block MD5, the differential consumes the full
+  block or alters the length word, so padded hashing still requires a
+  second compression call—no `< 56`-byte single-call MD5 collision is
+  known.
+- **Even on MD5, restricting inputs to one block multiplied collision
+  cost by `~54,000,000×` (`2^25.7`):** practical 2-block MD5 collisions
+  cost `2^24.1` [9], whereas 1-block 64-byte collisions took eight more
+  years to achieve and cost `2^49.8` [74].
+- **Every practical attack on a post-1992 hash function required
+  multi-block messages:** SHA-0 (2–4 blocks [27] [13]), SHA-1
+  (2-block SHAttered [53] and multi-block chosen-prefix SHAmbles [75];
+  zero 1-block SHA-1 collisions exist), Panama (35 blocks [17]), and all
+  chosen-prefix certificate/signature forgeries (MD5 Rogue CA [18],
+  SHA-1 SHAmbles [75]).
+
+For protocols that can keep hash inputs within a single compression call
+(such as single-block tweaked compression calls in hash-based signature
+schemes like BLINCS), eliminating multi-block message freedom removes
+the entire class of multi-block differential, chosen-prefix, and
+expandable-message attacks that account for every post-1992 real-world
+hash break.
+
 ## Acknowledgments
 
 Thanks to Daira Hopwood, Andreas Hülsing, and Samuel Neves for comments on this note.
