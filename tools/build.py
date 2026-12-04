@@ -319,11 +319,12 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
             f'<div class="lineage-desc">{html.escape(lin["description"])}</div>'
             f'</div>'
         )
+    cipher_count = sum(1 for h in data["hashes"] if h.get("kind") == "cipher")
     cipher_note = (
         '<div class="cipher-note">'
         '<span class="kind-badge kind-cipher">cipher</span> '
-        'Symmetric ciphers (3DES, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
-        'Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 3DES’s 64-bit block); Figure 2 shows practical key-recovery breaks.'
+        'Symmetric ciphers (DES, 3DES, RC5, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
+        'Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 64-bit blocks); Figure 2 shows key-recovery breaks.'
         '</div>'
     )
     t_start = data["meta"]["timeline_start"]
@@ -349,7 +350,7 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
       <div class="chip-group" role="group" aria-label="Filter primitives">
         <button type="button" class="chip active" data-filter="all">All ({len(data["hashes"])})</button>
         <button type="button" class="chip" data-filter="lineage">Salsa20 → BLAKE2</button>
-        <button type="button" class="chip" data-filter="cipher">Ciphers (4)</button>
+        <button type="button" class="chip" data-filter="cipher">Ciphers ({cipher_count})</button>
         <button type="button" class="chip" data-filter="broken">Broken</button>
         <button type="button" class="chip" data-filter="maybe">Maybe</button>
         <button type="button" class="chip" data-filter="safe">Safe</button>
@@ -1985,7 +1986,7 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
   )
   #v(3pt)
   #text(size: 7.4pt, fill: rgb("#52525b"))[
-    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2* design lineage. *3DES* dates to 1978 (Tuchman; ANSI X9.52 in 1998).
+    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2* design lineage. *DES* (1977) and *3DES* (1978, Tuchman) predate the 1989 timeline start.
   ]
 ]
 """
@@ -2064,7 +2065,7 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
                     + "\n]\n"
                     + "#page(flipped: true, margin: (x: 0.42in, y: 0.42in))[\n"
                     + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-image / key-recovery attacks")
-                    + '\n#v(4pt)\n#text(size: 7.5pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (3DES, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 3DES’s 64-bit block) and Figure 2 shows practical key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2* lineage.]\n'
+                    + '\n#v(4pt)\n#text(size: 7.5pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC5, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision breaks (e.g. Sweet32 on 64-bit blocks) and Figure 2 shows key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2* lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":

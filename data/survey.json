@@ -95,10 +95,46 @@
   ],
   "hashes": [
     {
+      "id": "des",
+      "name": "DES",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1989,
+      "display_year": "1977*",
+      "bits": 64,
+      "bits_label": "64b/56k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["61"],
+      "fig3_name_refs": ["61"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": ["62"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): 56-bit key and 64-bit block size were already narrow against exhaustive search and block collisions." },
+          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis recovers a DES key with 2^43 known plaintexts." },
+          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical exhaustive 56-bit DES key recovery in 56 hours (also vulnerable to 2^32 64-bit block birthday collisions)." }
+        ]
+      },
+      "preimage": {
+        "safe": "r",
+        "comp": "2^56",
+        "mem": "2^0",
+        "refs": ["62"],
+        "events": [
+          { "year": 1989, "status": "o", "refs": ["61"], "summary": "Symmetric cipher (1977): 56-bit key size was vulnerable to dedicated brute-force hardware." },
+          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis key recovery in 2^43 known plaintexts." },
+          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical 56-bit key recovery demonstrated in 56 hours." }
+        ]
+      }
+    },
+    {
       "id": "3des",
       "name": "3DES",
       "kind": "cipher",
-      "derived_from": null,
+      "derived_from": "des",
       "year": 1989,
       "display_year": "1978*",
       "bits": 64,
@@ -358,6 +394,40 @@
         "refs": ["14"],
         "events": [
           { "year": 1994, "status": "g", "refs": ["28"], "summary": "Best known pre-image attack (Mendel 2008: 2^192 comp, 2^70 mem) has comp * mem = 2^262 > 2^256." }
+        ]
+      }
+    },
+    {
+      "id": "rc5",
+      "name": "RC5 (32/12)",
+      "kind": "cipher",
+      "derived_from": null,
+      "year": 1994,
+      "bits": 64,
+      "bits_label": "64b/128k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": ["64"],
+      "fig3_name_refs": ["64"],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": ["56"],
+        "events": [
+          { "year": 1994, "status": "o", "refs": ["64"], "summary": "Rivest (1994): nominal RC5-32/12/16 uses a 64-bit block (2^32 birthday bound) and 12 rounds." },
+          { "year": 1998, "status": "y", "refs": ["65"], "summary": "Biryukov & Kushilevitz (1998): differential cryptanalysis breaks full 12-round RC5-32/12 in 2^44 chosen plaintexts." },
+          { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (2016): practical 64-bit block birthday collision attacks make 64-bit block ciphers unsafe for large volumes." }
+        ]
+      },
+      "preimage": {
+        "safe": "y",
+        "comp": "2^44",
+        "mem": "2^0",
+        "refs": ["65"],
+        "events": [
+          { "year": 1994, "status": "g", "refs": ["64"], "summary": "Symmetric ARX block cipher (Rivest 1994); nominal 12-round RC5-32/12/16 has a 128-bit key." },
+          { "year": 1998, "status": "y", "refs": ["65"], "summary": "Biryukov & Kushilevitz (1998): differential key recovery on full 12-round RC5-32/12 in 2^44 chosen plaintexts (16+ rounds or 128-bit block RC5-64 resist this attack)." }
         ]
       }
     },
@@ -914,7 +984,12 @@
     { "id": "57", "label": "Tuchman (1979) / ANSI X9.52 (1998) / NIST SP 800-67: Triple Data Encryption Algorithm (3DES / TDEA)", "url": "https://csrc.nist.gov/pubs/sp/800/67/r2/upd1/final" },
     { "id": "58", "label": "Daemen & Rijmen (1998/2001) “AES Proposal: Rijndael” / FIPS PUB 197 (Advanced Encryption Standard)", "url": "https://csrc.nist.gov/pubs/fips/197/final" },
     { "id": "59", "label": "Bernstein (2005/2008) “The Salsa20 family of stream ciphers” (eSTREAM portfolio)", "url": "https://cr.yp.to/snuffle.html" },
-    { "id": "60", "label": "Bernstein (2008) “ChaCha, a variant of Salsa20”", "url": "https://cr.yp.to/chacha.html" }
+    { "id": "60", "label": "Bernstein (2008) “ChaCha, a variant of Salsa20”", "url": "https://cr.yp.to/chacha.html" },
+    { "id": "61", "label": "NBS FIPS PUB 46 (1977): Data Encryption Standard (DES)", "url": "https://csrc.nist.gov/pubs/fips/46-3/final" },
+    { "id": "62", "label": "Electronic Frontier Foundation (1998) “Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design” (EFF Deep Crack)", "url": "https://en.wikipedia.org/wiki/EFF_DES_cracker" },
+    { "id": "63", "label": "Matsui (1993) “Linear Cryptanalysis Method for DES Cipher”, EUROCRYPT ’93, Springer LNCS 765", "url": "https://doi.org/10.1007/3-540-48285-7_33" },
+    { "id": "64", "label": "Rivest (1994) “The RC5 Encryption Algorithm”, FSE ’94, Springer LNCS 1008", "url": "https://people.csail.mit.edu/rivest/Rivest-rc5rev.pdf" },
+    { "id": "65", "label": "Biryukov & Kushilevitz (1998) “Improved Cryptanalysis of RC5”, EUROCRYPT ’98, Springer LNCS 1403", "url": "https://doi.org/10.1007/BFb0054119" }
   ],
   "draft_appendix_notes": [
     "Preserved commented rows from the 2017 rST draft (not shown in main tables): Snefru-3 (coll: no, 2^29/2^0; preimg: no, 2^56/2^0), Snefru-4 (coll: no, >=2^45/2^0; preimg: maybe, >=2^88/2^0), HAVAL-256-4 (coll: no, 2^36/2^0 [12]; preimg: yes, 2^254/2^68), HAVAL-256-5 (coll: maybe, 2^123/2^0; preimg: yes, 2^255/2^68).",
