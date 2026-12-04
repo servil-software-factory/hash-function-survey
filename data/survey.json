@@ -110,11 +110,11 @@
         "safe": "r",
         "comp": "2^32",
         "mem": "2^0",
-        "refs": ["62"],
+        "refs": ["62", "56"],
         "events": [
-          { "year": 1977, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): 56-bit key and 64-bit block size were already narrow against exhaustive search and block collisions." },
-          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis recovers a DES key with 2^43 known plaintexts." },
-          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical exhaustive 56-bit DES key recovery in 56 hours (also vulnerable to 2^32 64-bit block birthday collisions)." }
+          { "year": 1977, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): both its 64-bit block size (2^32 birthday bound) and 56-bit key were already narrow against practical confidentiality attacks." },
+          { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis distinguishes DES and recovers keys with 2^43 known plaintexts." },
+          { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical 56-bit key exhaustion broke DES confidentiality in 56 hours (64-bit block birthday collisions also apply at 2^32 blocks [56])." }
         ]
       },
       "preimage": {
@@ -181,19 +181,18 @@
         "events": [
           { "year": 1987, "status": "g", "refs": ["64"], "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH." },
           { "year": 1995, "status": "y", "refs": ["65"], "summary": "Roos (1995) and Finney (1994) discovered keystream biases and weak key classes." },
-          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV key recovery broke WEP in minutes." },
-          { "year": 2013, "status": "r", "refs": ["66"], "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical plaintext recovery against RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465." }
+          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV attack broke RC4 confidentiality and recovered keys in WEP." },
+          { "year": 2013, "status": "r", "refs": ["66"], "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical keystream-bias plaintext recovery against standalone RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465." }
         ]
       },
       "preimage": {
-        "safe": "r",
-        "comp": "2^24",
-        "mem": "2^0",
-        "refs": ["66"],
+        "safe": "y",
+        "comp": null,
+        "mem": null,
+        "refs": ["65"],
         "events": [
           { "year": 1987, "status": "g", "refs": ["64"], "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)." },
-          { "year": 1995, "status": "y", "refs": ["65"], "summary": "Early keystream bias and state-correlation weaknesses identified." },
-          { "year": 2001, "status": "r", "refs": ["65"], "summary": "Practical key recovery on WEP (FMS 2001) followed by practical TLS plaintext recovery (2013–2015) [66]." }
+          { "year": 2001, "status": "y", "refs": ["65"], "summary": "Practical key recovery under WEP's flawed IV||key concatenation (FMS 2001) and key-schedule biases; standalone RC4 with independent 128-bit keys has no practical single-key recovery (the 2013–2015 TLS breaks recover plaintext via keystream bias, not the secret key)." }
         ]
       }
     },
@@ -216,7 +215,7 @@
         "refs": ["68"],
         "events": [
           { "year": 1987, "status": "o", "refs": ["67"], "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state." },
-          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Biryukov–Shamir–Wagner (2000) real-time trade-off attack, later demonstrated in seconds with public rainbow tables (Nohl & Paget 2009)." }
+          { "year": 2000, "status": "r", "refs": ["68"], "summary": "Biryukov–Shamir–Wagner (2000) real-time trade-off broke GSM call confidentiality (via state/key recovery), later demonstrated in seconds with public rainbow tables (Nohl & Paget 2009)." }
         ]
       },
       "preimage": {

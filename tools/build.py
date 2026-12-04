@@ -323,8 +323,9 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     cipher_note = (
         '<div class="cipher-note">'
         '<span class="kind-badge kind-cipher">cipher</span> '
-        'Symmetric ciphers (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are included for design lineage and historical comparison: '
-        'Figure 1 shows block-birthday/collision or practical stream breaks; Figure 2 shows key-recovery breaks.'
+        'Symmetric ciphers (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are placed on the same two axes for design lineage and historical comparison: '
+        '<strong>Figure 1</strong> tracks whether real-world use is broken (<em>collisions</em> for hashes; <em>confidentiality, distinguisher, or block-birthday breaks</em> for ciphers), while '
+        '<strong>Figure 2</strong> tracks full inversion (<em>(second-)pre-images</em> for hashes; <em>single-key recovery</em> for ciphers).'
         '</div>'
     )
     t_start = data["meta"]["timeline_start"]
@@ -341,8 +342,8 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
 
   <div class="controls-bar" role="region" aria-label="Timeline controls">
     <div class="seg-group" role="tablist" aria-label="Attack class view">
-      <button type="button" class="seg-btn active" data-mode="collision" role="tab" aria-selected="true">Figure 1: Collisions</button>
-      <button type="button" class="seg-btn" data-mode="preimage" role="tab" aria-selected="false">Figure 2: (Second-)Pre-images</button>
+      <button type="button" class="seg-btn active" data-mode="collision" role="tab" aria-selected="true">Figure 1: Collisions &amp; Confidentiality</button>
+      <button type="button" class="seg-btn" data-mode="preimage" role="tab" aria-selected="false">Figure 2: (Second-)Pre-images &amp; Key Recovery</button>
       <button type="button" class="seg-btn" data-mode="compare" role="tab" aria-selected="false">Stacked Comparison</button>
     </div>
 
@@ -448,12 +449,12 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
     <table class="data-table survey-table" id="survey-table">
       <thead>
         <tr class="group-header">
-          <th colspan="4">Hash Function</th>
-          <th colspan="4" class="group-coll">Collision Attacks</th>
-          <th colspan="4" class="group-pre"> (Second-)Pre-image Attacks</th>
+          <th colspan="4">Primitive</th>
+          <th colspan="4" class="group-coll">Collisions / Confidentiality</th>
+          <th colspan="4" class="group-pre">(Second-)Pre-images / Key Recovery</th>
         </tr>
         <tr>
-          <th class="sortable" data-sort="name" data-type="str">Hash <span class="sort-ind"></span></th>
+          <th class="sortable" data-sort="name" data-type="str">Primitive <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="year" data-type="num">Year <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="bits" data-type="num">Bits <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="cpb" data-type="num">cpb <a class="cite cite-note" href="#note-star" data-cite="note-star" title="Note [*]: Cycles per byte">[*]</a> <span class="sort-ind"></span></th>
@@ -1570,18 +1571,18 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
       const el = document.getElementById('year-stats');
       el.innerHTML =
-        `<span><strong>${{total}}</strong> hashes designed by ${{y}}:</span>` +
-        `<span class="stat-chip pill-r">Collisions broken: ${{cR}}</span>` +
+        `<span><strong>${{total}}</strong> primitives designed by ${{y}}:</span>` +
+        `<span class="stat-chip pill-r">Fig. 1 broken: ${{cR}}</span>` +
         `<span class="stat-chip pill-y">Maybe: ${{cM}}</span>` +
         `<span class="stat-chip pill-g">Safe: ${{cG}}</span>` +
-        `<span class="stat-chip pill-g">Pre-image safe: ${{pG}}/${{total}}</span>`;
+        `<span class="stat-chip pill-g">Fig. 2 safe: ${{pG}}/${{total}}</span>`;
     }}
 
     function renderInspector(hashId) {{
       const box = document.getElementById('inspector');
       const item = RESOLVED.find(x => x.h.id === hashId);
       if (!item) {{
-        box.innerHTML = '<div class="inspector-hint">Click any hash function or colored cell above to inspect its attack timeline, complexity, and citations.</div>';
+        box.innerHTML = '<div class="inspector-hint">Click any primitive or colored cell above to inspect its attack timeline, complexity, and citations.</div>';
         return;
       }}
       const h = item.h;
@@ -1590,6 +1591,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const parent = h.derived_from ? BY_ID[h.derived_from] : null;
       const linInfo = parent ? ` &middot; Derived from <strong>${{esc(parent.name)}}</strong>` : (LINEAGE_SET.has(h.id) ? ' &middot; <strong>Salsa20 → BLAKE3 lineage root</strong>' : '');
       const kindLabel = h.kind === 'cipher' ? 'Symmetric cipher' : 'Hash function';
+      const fig1Heading = h.kind === 'cipher' ? 'Confidentiality / Birthday / Distinguisher' : 'Collision Resistance';
+      const fig2Heading = h.kind === 'cipher' ? 'Single-Key Recovery Resistance' : '(Second-)Pre-image Resistance';
       const yrDisp = h.display_year || h.year;
       const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
       const renderEvList = (evs) => evs.map(ev =>
@@ -1603,12 +1606,12 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         </div>
         <div class="insp-cols">
           <div class="insp-box">
-            <h4>Collision Resistance <span class="pill pill-${{c.safe}}">${{esc(STATUS_WORD[c.safe])}}</span></h4>
+            <h4>${{fig1Heading}} <span class="pill pill-${{c.safe}}">${{esc(STATUS_WORD[c.safe])}}</span></h4>
             <div>Best known: <strong>comp ${{fmtComp(c.comp)}}</strong>, <strong>mem ${{fmtComp(c.mem)}}</strong> ${{refLinks(c.refs)}}</div>
             <ul class="insp-events">${{renderEvList(c.events)}}</ul>
           </div>
           <div class="insp-box">
-            <h4>(Second-)Pre-image Resistance <span class="pill pill-${{p.safe}}">${{esc(STATUS_WORD[p.safe])}}</span></h4>
+            <h4>${{fig2Heading}} <span class="pill pill-${{p.safe}}">${{esc(STATUS_WORD[p.safe])}}</span></h4>
             <div>Best known: <strong>comp ${{fmtComp(p.comp)}}</strong>, <strong>mem ${{fmtComp(p.mem)}}</strong> ${{refLinks(p.refs)}}</div>
             <ul class="insp-events">${{renderEvList(p.events)}}</ul>
           </div>
@@ -1683,7 +1686,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}).join('');
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.8rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each row shows two stacked strips: <strong>top half = Collision attacks</strong>, <strong>bottom half = (Second-)Pre-image attacks</strong> (status cues: <strong>✓</strong> safe, <strong>?</strong> theoretical, <strong>!</strong> narrow width, <strong>×</strong> broken).</div>'
+        ? '<div style="padding:0.45rem 0.8rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each row shows two stacked strips: <strong>top half = Collisions / Confidentiality</strong>, <strong>bottom half = (Second-)Pre-images / Single-Key Recovery</strong> (status cues: <strong>✓</strong> safe, <strong>?</strong> theoretical, <strong>!</strong> narrow width, <strong>×</strong> broken).</div>'
         : '<div style="padding:0.4rem 0.8rem;font-size:0.76rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Hover or click any numbered citation icon inside the timeline (or inline) for a citation &amp; context pop-up. Scroll horizontally to view all years from <strong>' + T_START + '</strong> to <strong>' + T_END + '</strong>.</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
@@ -1895,8 +1898,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const ev = (h[kind].events || []).find(e => e.year === yr);
       if (!ev) return;
       const kindTitle = kind === 'preimage'
-        ? (h.kind === 'cipher' ? 'Key recovery' : 'Pre-image')
-        : (h.kind === 'cipher' ? 'Block / stream attack' : 'Collision');
+        ? (h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-image')
+        : (h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collision');
       const cards = (ev.refs || []).map(renderRefCard).join('');
       const body = `
         <div class="pop-head">
@@ -2367,8 +2370,8 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else if y == 1 {{ rgb("#fafafa") }} else {{ white }},
     table.header(
       table.cell(colspan: 4, align: center)[*Primitive*],
-      table.cell(colspan: 4, align: center, fill: rgb("#fef2f2"))[*Collision / Birthday Attacks*],
-      table.cell(colspan: 4, align: center, fill: rgb("#f0fdf4"))[*Pre-image / Key-Recovery Attacks*],
+      table.cell(colspan: 4, align: center, fill: rgb("#fef2f2"))[*Collisions / Confidentiality*],
+      table.cell(colspan: 4, align: center, fill: rgb("#f0fdf4"))[*Pre-images / Key Recovery*],
       [*Name*], [*Year*], [*Bits*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
       [*Safe?*], [*comp*], [*mem*], [*ref*],
@@ -2452,11 +2455,11 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
                     "\n#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
                     + render_typst_lineage_box(data)
                     + render_typst_timeline_legend(data)
-                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collision / block-birthday / stream attacks")
+                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collisions (hashes) & confidentiality / distinguisher / birthday attacks (ciphers)")
                     + "\n]\n"
                     + "#page(flipped: true, margin: (x: 0.34in, y: 0.36in))[\n"
-                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-image / key-recovery attacks")
-                    + '\n#v(3pt)\n#text(size: 7.2pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are symmetric ciphers included for design lineage and historical comparison; Figure 1 shows block-birthday/collision or practical stream breaks and Figure 2 shows key-recovery breaks. Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.]\n'
+                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-images (hashes) & single-key recovery attacks (ciphers)")
+                    + '\n#v(3pt)\n#text(size: 7.2pt, fill: rgb("#52525b"))[*Note on ciphers:* Entries marked *\\[cipher\\]* (DES, 3DES, RC4, A5/1, GOST 28147-89, CAST5, AES, Salsa20, ChaCha20) are placed on the same two axes for design lineage and historical comparison: *Figure 1* tracks whether real-world use is broken (collisions for hashes; confidentiality, keystream-distinguisher, or block-birthday breaks for ciphers), while *Figure 2* tracks full inversion ((second-)pre-images for hashes; single-key recovery for ciphers). Indigo-highlighted rows mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":
