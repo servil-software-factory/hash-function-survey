@@ -64,8 +64,9 @@ def validate(data_path: Path = DATA_PATH, essay_path: Path = ESSAY_PATH) -> list
     sigs = data.get("signatures", [])
     _check(len(sigs) >= 1, "signatures must be non-empty", errors)
     for i, s in enumerate(sigs):
-        for col in ("today", "quantum", "asymmetric_break", "hash_collisions", "hash_preimages"):
+        for col in ("today", "quantum", "asymmetric_break", "hash_preimages"):
             _check(s.get(col) in VALID_SIG_STATUSES, f"signatures[{i}].{col} invalid: {s.get(col)!r}", errors)
+        _check("hash_collisions" not in s, f"signatures[{i}] must not include obsolete hash_collisions column", errors)
 
     # Validate hashes
     hashes = data.get("hashes", [])

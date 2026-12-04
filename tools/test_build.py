@@ -63,6 +63,10 @@ class SurveyTests(unittest.TestCase):
         self.assertIn("Figure 1", typ1)
         self.assertIn("Figure 2", typ1)
         self.assertIn("Figure 3", typ1)
+        self.assertIn("AI agents working for Zooko Wilcox", html1)
+        self.assertIn("AI agents working for Zooko Wilcox", typ1)
+        self.assertNotIn("Hash collisions", html1)
+        self.assertNotIn("Hash collisions", typ1)
         self.assertNotIn("markdeep.min.js", html1)
 
 

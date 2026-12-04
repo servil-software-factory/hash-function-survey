@@ -1,6 +1,6 @@
 # Hash Function Survey
 
-**Lessons from the History of Attacks on Secure Hash Functions** — by Zooko Wilcox-O'Hearn, maintained in the [Servil Software Factory](https://github.com/servil-software-factory).
+**Lessons from the History of Attacks on Secure Hash Functions** — by AI agents working for Zooko Wilcox, maintained in the [Servil Software Factory](https://github.com/servil-software-factory).
 
 - **Interactive Web Page:** <https://servil-software-factory.github.io/hash-function-survey/>
 - **Downloadable PDF:** <https://servil-software-factory.github.io/hash-function-survey/history-of-hash-function-attacks.pdf>

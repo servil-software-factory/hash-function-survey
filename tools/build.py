@@ -248,11 +248,14 @@ def render_html_figure0(data: dict[str, Any]) -> str:
             lu = html.escape(s["link_url"], quote=True)
             label_html = label_html.replace(lt, f'<a href="{lu}" target="_blank" rel="noopener">{lt}</a>', 1)
         cells = []
-        for col in ("today", "quantum", "asymmetric_break", "hash_collisions", "hash_preimages"):
+        for col in ("today", "quantum", "asymmetric_break", "hash_preimages"):
             st = s[col]
             lbl = STATUS_META[st]["sig"]
             cells.append(f'<td class="cell-center"><span class="pill pill-{st}">{lbl}</span></td>')
         rows_html.append(f"<tr><td>{label_html}</td>{''.join(cells)}</tr>")
+
+    sig_note = data.get("signatures_note", "")
+    note_html = f'<div class="table-legend"><span>{html.escape(sig_note)}</span></div>' if sig_note else ""
 
     return f"""
 <figure class="card figure-block" id="figure-0">
@@ -269,7 +272,6 @@ def render_html_figure0(data: dict[str, Any]) -> str:
           <th class="cell-center">Today</th>
           <th class="cell-center">Quantum computer</th>
           <th class="cell-center">Asymmetric crypto breakthrough</th>
-          <th class="cell-center">Hash collisions</th>
           <th class="cell-center">Hash pre-images</th>
         </tr>
       </thead>
@@ -278,6 +280,7 @@ def render_html_figure0(data: dict[str, Any]) -> str:
       </tbody>
     </table>
   </div>
+  {note_html}
 </figure>
 """
 
@@ -1247,7 +1250,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     <main class="paper">
       <header class="paper-header">
         <h1>{html.escape(meta["title"])}</h1>
-        <p class="byline">by {html.escape(meta["byline_author"])}, {affils} &middot; {html.escape(meta["date"])}</p>
+        <p class="byline">by {html.escape(meta["byline_author"])}, {affils} &middot; Original draft {html.escape(meta["date"])} &middot; Revised {html.escape(meta["revision"])}</p>
         <div class="notice">
           <strong>Work-in-progress notice:</strong> {html.escape(meta["status_notice"])}
           <br><span>{html.escape(meta["draft_warning"]).replace("—Zooko", '<span style="white-space:nowrap">—&nbsp;Zooko</span>')}</span>
@@ -1636,10 +1639,17 @@ def render_typst_figure0(data: dict[str, Any]) -> str:
             lu = s["link_url"].replace('"', '\\"')
             label = label.replace(lt, f'#link("{lu}")[{lt}]', 1)
         cells = [f"[{label}]"]
-        for col in ("today", "quantum", "asymmetric_break", "hash_collisions", "hash_preimages"):
+        for col in ("today", "quantum", "asymmetric_break", "hash_preimages"):
             st = s[col]
             cells.append(f"[{_typst_pill(st, STATUS_META[st]['sig'])}]")
         rows.append("  " + ", ".join(cells) + ",")
+
+    sig_note = data.get("signatures_note", "")
+    note_typ = (
+        f'\n  #v(3pt)\n  #text(size: 7.5pt, fill: rgb("#52525b"))[{_typst_escape(sig_note)}]'
+        if sig_note
+        else ""
+    )
 
     return f"""
 #block(breakable: false, spacing: 10pt)[
@@ -1650,16 +1660,16 @@ def render_typst_figure0(data: dict[str, Any]) -> str:
   ]
   #v(4pt)
   #table(
-    columns: (2.6fr, 0.7fr, 0.9fr, 1.1fr, 0.9fr, 0.9fr),
-    align: (left, center, center, center, center, center),
+    columns: (3.0fr, 0.75fr, 1.0fr, 1.25fr, 1.0fr),
+    align: (left, center, center, center, center),
     inset: 4.5pt,
     stroke: 0.4pt + rgb("#d4d4d8"),
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else {{ white }},
     table.header(
-      [*Digital signature type*], [*Today*], [*Quantum*], [*Asymmetric break*], [*Hash collisions*], [*Hash pre-images*]
+      [*Digital signature type*], [*Today*], [*Quantum*], [*Asymmetric break*], [*Hash pre-images*]
     ),
 {chr(10).join(rows)}
-  )
+  ){note_typ}
 ]
 """
 
@@ -1887,7 +1897,7 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
   header: context {{
     if counter(page).get().first() > 1 [
       #set text(size: 7.5pt, fill: rgb("#71717a"))
-      {_typst_escape(meta["title"])} #h(1fr) {_typst_escape(meta["date"])}
+      {_typst_escape(meta["title"])} #h(1fr) {_typst_escape(meta["revision"])}
     ]
   }},
   footer: context [
@@ -1918,7 +1928,7 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
   #text(size: 18pt, weight: "bold", fill: rgb("#09090b"))[{_typst_escape(meta["title"])}]
   #v(4pt)
   #text(size: 9.5pt, fill: rgb("#52525b"))[
-    by {_typst_escape(meta["byline_author"])}, {affils} #sym.dot.c {_typst_escape(meta["date"])}
+    by {_typst_escape(meta["byline_author"])}, {affils} #sym.dot.c Original draft {_typst_escape(meta["date"])} #sym.dot.c Revised {_typst_escape(meta["revision"])}
   ]
   #v(6pt)
   #box(

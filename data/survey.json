@@ -2,15 +2,14 @@
   "meta": {
     "title": "Lessons from the History of Attacks on Secure Hash Functions",
     "subtitle": "Collision resistance vs. (second-)pre-image resistance across widely studied cryptographic hash functions",
-    "author": "Zooko Wilcox-O'Hearn",
-    "byline_author": "Zooko Wilcox",
+    "author": "AI agents working for Zooko Wilcox",
+    "byline_author": "AI agents working for Zooko Wilcox",
     "affiliations": [
-      { "name": "Zcash", "url": "https://z.cash" },
-      { "name": "LeastAuthority", "url": "https://LeastAuthority.com" }
+      { "name": "Servil Software Factory", "url": "https://github.com/servil-software-factory" }
     ],
     "contact": "zooko@z.cash",
     "date": "2017-02-24",
-    "revision": "2017-02-24",
+    "revision": "2026-12-04",
     "status_notice": "This document is a work-in-progress. Please contact the author if you see errors or omissions.",
     "draft_warning": "INCOMPLETE! This draft may contain errors and omissions that the final version will not. Do not read this and believe anything it says. —Zooko",
     "license": {
@@ -60,31 +59,29 @@
       "description": "There is no known attack cheaper than brute force, and to pay for a brute force attack is far, far beyond the bounds of possibility for the forseeable future. There is no reason to believe that relying on this will make you vulnerable to exploitation."
     }
   ],
+  "signatures_note": "Collision resistance is intentionally omitted as a column: modern signature schemes can avoid relying on hash collision resistance by randomizing or salting the message hash (e.g. randomized hashing / per-signature nonces). Historical schemes already broken classically (such as Rainbow, broken in 2022, and NTRUsign) and encryption/KEM schemes (such as McEliece) are omitted from the 'safe today' post-quantum row.",
   "signatures": [
     {
-      "type": "preimage-resistant-hash-based (SPHINCS)",
-      "link_text": "SPHINCS",
-      "link_url": "https://sphincs.cr.yp.to/",
+      "type": "Hash-based (SLH-DSA / SPHINCS+, XMSS, LMS)",
+      "link_text": "SPHINCS+",
+      "link_url": "https://sphincs.org/",
       "today": "g",
       "quantum": "g",
       "asymmetric_break": "g",
-      "hash_collisions": "g",
       "hash_preimages": "r"
     },
     {
-      "type": "all other post-quantum (McEliece, NTRUsign, LWE, Ring-LWE, Lattice-based signatures, code-based signatures, Rainbow, multivariate-quadratic, etc.)",
+      "type": "Other post-quantum (lattice: ML-DSA / Dilithium, FN-DSA / Falcon; code-based: CROSS, LESS; multivariate-quadratic: UOV, MAYO; isogeny: SQIsign)",
       "today": "g",
       "quantum": "g",
       "asymmetric_break": "r",
-      "hash_collisions": "r",
       "hash_preimages": "r"
     },
     {
-      "type": "all others (RSA, DSA, ECDSA, Ed25519, etc.)",
+      "type": "Classical public-key (RSA, ECDSA, Ed25519, Schnorr, etc.)",
       "today": "g",
       "quantum": "r",
       "asymmetric_break": "r",
-      "hash_collisions": "r",
       "hash_preimages": "r"
     }
   ],
