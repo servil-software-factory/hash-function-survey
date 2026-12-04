@@ -1115,7 +1115,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
     /* Timeline Table & Dotted Ancestor-Descendant Connectors */
     .table-wrap {{ overflow-x: auto; }}
-    .tl-canvas {{ position: relative; }}
+    .tl-canvas {{ position: relative; padding-top: 22px; }}
     .lineage-svg {{
       position: absolute;
       top: 0;
@@ -1194,6 +1194,47 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table thead th.yr-hdr.yr-selected:hover {{
       background: var(--accent-soft);
       color: var(--accent);
+    }}
+    .tl-table thead th.yr-hdr {{ position: relative; }}
+    .tl-table thead th.yr-hdr.col-hover {{
+      background: #1c1917 !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      z-index: 6;
+    }}
+    .tl-table thead th.yr-hdr.col-hover::after {{
+      content: attr(data-year);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 2px);
+      transform: translateX(-50%);
+      background: #1c1917;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0.2rem 0.36rem;
+      border-radius: 3px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      pointer-events: none;
+    }}
+    .tl-table td.tl-cell.col-hover:not(.st-empty):not(.cmp-empty) {{
+      box-shadow: inset 1.2px 0 0 rgba(28, 25, 23, 0.32), inset -1.2px 0 0 rgba(28, 25, 23, 0.32);
+    }}
+    .tl-table td.tl-cell.st-empty.col-hover,
+    .tl-table td.tl-cell.cmp-empty.col-hover {{
+      background: rgba(28, 25, 23, 0.055) !important;
+      box-shadow: inset 1px 0 0 rgba(28, 25, 23, 0.16), inset -1px 0 0 rgba(28, 25, 23, 0.16);
+    }}
+    .tl-table td.tl-cell.cell-active {{
+      box-shadow: inset 0 0 0 1.8px #1c1917 !important;
+      z-index: 4;
+    }}
+    .tl-table tr.row-hover td.row-name {{
+      background: #f3f2ec !important;
+      color: #1c1917;
     }}
     .tl-table td.row-name {{
       padding: 0 0.35rem 0 0.6rem;
@@ -1681,7 +1722,11 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
     function fmtComp(v) {{
       if (!v) return '—';
-      return esc(v).replace(/2\\^(\\d+)/g, '2<sup>$1</sup>');
+      return esc(v).replace(/2\\^(\\d+(?:\\.\\d+)?)/g, '2<sup>$1</sup>');
+    }}
+
+    function fmtRich(s) {{
+      return esc(s).replace(/2\\^(\\d+(?:\\.\\d+)?)/g, '2<sup>$1</sup>');
     }}
 
     function resolveRow(events) {{
@@ -2038,13 +2083,35 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const evBtn = e.target.closest('button.tl-ev-dot');
       if (evBtn) {{
         e.stopPropagation();
+        const td = evBtn.closest('td.tl-cell');
         state.selectedId = evBtn.dataset.id;
+        document.querySelectorAll('.tl-table tr.selected').forEach(r => r.classList.remove('selected'));
+        const tr = evBtn.closest('tr');
+        if (tr) tr.classList.add('selected');
         renderInspector(state.selectedId);
+        if (td) setCrosshair(td);
         openPopoverForEvent(evBtn, true);
         return;
       }}
       const hdr = e.target.closest('th.yr-hdr');
       if (hdr) {{ stopPlay(); setYear(hdr.dataset.year); return; }}
+      const cellTd = e.target.closest('td.tl-cell');
+      if (cellTd) {{
+        e.stopPropagation();
+        state.selectedId = cellTd.dataset.id;
+        document.querySelectorAll('.tl-table tr.selected').forEach(r => r.classList.remove('selected'));
+        const tr = cellTd.closest('tr');
+        if (tr) tr.classList.add('selected');
+        renderInspector(state.selectedId);
+        if (cellTd.dataset.popCell === '1') {{
+          if (popPinned && popAnchor === cellTd) {{ closePopover(); }}
+          else {{ setCrosshair(cellTd); openPopoverForCell(cellTd, true); }}
+        }} else {{
+          if (popPinned) closePopover();
+          setCrosshair(cellTd);
+        }}
+        return;
+      }}
       const target = e.target.closest('[data-id]');
       if (target) {{
         state.selectedId = target.dataset.id;
@@ -2099,6 +2166,52 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       popPinned = false;
       popAnchor = null;
       popover.classList.remove('open', 'pinned');
+      clearCrosshair();
+    }}
+
+    let activeColYear = null;
+    let activeRowId = null;
+    let activeCellEl = null;
+
+    function clearCrosshair() {{
+      if (activeColYear !== null) {{
+        document.querySelectorAll('.tl-table .col-hover').forEach(el => el.classList.remove('col-hover'));
+        activeColYear = null;
+      }}
+      if (activeRowId !== null) {{
+        document.querySelectorAll('.tl-table tr.row-hover').forEach(el => el.classList.remove('row-hover'));
+        activeRowId = null;
+      }}
+      if (activeCellEl) {{
+        activeCellEl.classList.remove('cell-active');
+        activeCellEl = null;
+      }}
+    }}
+
+    function setCrosshair(td) {{
+      if (!td) {{ clearCrosshair(); return; }}
+      const yr = td.dataset.year;
+      const id = td.dataset.id;
+      if (activeColYear !== yr) {{
+        document.querySelectorAll('.tl-table .col-hover').forEach(el => el.classList.remove('col-hover'));
+        if (yr) {{
+          document.querySelectorAll(`.tl-table [data-year="${{yr}}"]`).forEach(el => el.classList.add('col-hover'));
+        }}
+        activeColYear = yr;
+      }}
+      if (activeRowId !== id) {{
+        document.querySelectorAll('.tl-table tr.row-hover').forEach(el => el.classList.remove('row-hover'));
+        if (id) {{
+          const tr = document.querySelector(`.tl-table tr[data-id="${{id}}"]`);
+          if (tr) tr.classList.add('row-hover');
+        }}
+        activeRowId = id;
+      }}
+      if (activeCellEl !== td) {{
+        if (activeCellEl) activeCellEl.classList.remove('cell-active');
+        td.classList.add('cell-active');
+        activeCellEl = td;
+      }}
     }}
 
     function positionPopover(anchor) {{
@@ -2111,13 +2224,38 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const pad = 12;
+      let minLeft = pad;
+      let maxRight = vw - pad;
+      let theadFloor = pad;
+      const tlCard = anchor.closest('#timeline-mount');
+      if (tlCard) {{
+        const cr = tlCard.getBoundingClientRect();
+        minLeft = Math.max(pad, cr.left + 8);
+        maxRight = Math.min(vw - pad, cr.right - 8);
+        const thead = tlCard.querySelector('.tl-table thead');
+        if (thead) theadFloor = Math.max(pad, thead.getBoundingClientRect().bottom + 6);
+      }}
+
       let left = rect.left + rect.width / 2 - pw / 2;
-      left = Math.max(pad, Math.min(vw - pw - pad, left));
-      let top = rect.bottom + 8;
-      if (top + ph > vh - pad && rect.top - ph - 8 >= pad) {{
-        top = rect.top - ph - 8;
+      let top = rect.bottom + 10;
+
+      if (top + ph <= vh - pad) {{
+        // Fits cleanly below the cell without covering the year header
+        left = Math.max(minLeft, Math.min(maxRight - pw, left));
+      }} else if (rect.top - ph - 10 >= theadFloor) {{
+        // Fits above the cell WITHOUT covering the sticky year header band
+        top = rect.top - ph - 10;
+        left = Math.max(minLeft, Math.min(maxRight - pw, left));
       }} else {{
-        top = Math.max(pad, Math.min(vh - ph - pad, top));
+        // Place beside the hovered cell (left or right of the active column) so year header + vertical guide stay unobstructed!
+        if (rect.left - pw - 14 >= minLeft) {{
+          left = rect.left - pw - 14;
+        }} else if (rect.right + 14 + pw <= maxRight) {{
+          left = rect.right + 14;
+        }} else {{
+          left = Math.max(minLeft, Math.min(maxRight - pw, left));
+        }}
+        top = Math.max(theadFloor, Math.min(vh - ph - pad, rect.top - 16));
       }}
       popover.style.left = `${{Math.round(left)}}px`;
       popover.style.top = `${{Math.round(top)}}px`;
@@ -2180,7 +2318,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
           const since = cCell.sinceEvent;
           const when = since ? (since.year === yr ? `in ${{yr}}` : `since ${{since.year}}`) : '';
           parts.push(
-            `<p class="pop-context"><span class="pill pill-${{cCell.status}}">${{esc(STATUS_WORD[cCell.status])}}</span> <strong>${{esc(cLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{esc(ev ? ev.summary : '')}}</p>`
+            `<p class="pop-context"><span class="pill pill-${{cCell.status}}">${{esc(STATUS_WORD[cCell.status])}}</span> <strong>${{esc(cLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{fmtRich(ev ? ev.summary : '')}}</p>`
           );
           if (ev && ev.refs) for (const r of ev.refs) if (!refToks.includes(r)) refToks.push(r);
         }}
@@ -2189,7 +2327,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
           const since = pCell.sinceEvent;
           const when = since ? (since.year === yr ? `in ${{yr}}` : `since ${{since.year}}`) : '';
           parts.push(
-            `<p class="pop-context"><span class="pill pill-${{pCell.status}}">${{esc(STATUS_WORD[pCell.status])}}</span> <strong>${{esc(pLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{esc(ev ? ev.summary : '')}}</p>`
+            `<p class="pop-context"><span class="pill pill-${{pCell.status}}">${{esc(STATUS_WORD[pCell.status])}}</span> <strong>${{esc(pLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{fmtRich(ev ? ev.summary : '')}}</p>`
           );
           if (ev && ev.refs) for (const r of ev.refs) if (!refToks.includes(r)) refToks.push(r);
         }}
@@ -2242,7 +2380,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         ? `<span class="sb-tag">${{sbEv.single_call ? '1B* · 1 compression call' : '1B · 1 message block'}}</span>`
         : '';
       const sinceExtra = (since && since !== ev && !cell.event)
-        ? `<p class="pop-context" style="margin-top:0.35rem;font-size:0.74rem;color:#57534e;"><strong>First turned ${{esc(STATUS_WORD[cell.status])}} in ${{since.year}}:</strong> ${{esc(since.summary)}}</p>`
+        ? `<p class="pop-context" style="margin-top:0.35rem;font-size:0.74rem;color:#57534e;"><strong>First turned ${{esc(STATUS_WORD[cell.status])}} in ${{since.year}}:</strong> ${{fmtRich(since.summary)}}</p>`
         : '';
       const body = `
         <div class="pop-head">
@@ -2253,7 +2391,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
           </div>
           <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
         </div>
-        <p class="pop-context"><strong>${{esc(whyLabel)}}:</strong> ${{esc(ev.summary)}}</p>
+        <p class="pop-context"><strong>${{esc(whyLabel)}}:</strong> ${{fmtRich(ev.summary)}}</p>
         ${{sinceExtra}}
         <div class="pop-refs">${{cards}}</div>
         <div class="pop-foot">
@@ -2306,17 +2444,28 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
     document.addEventListener('mouseover', e => {{
       if (popPinned) return;
+      const anyCell = e.target.closest('td.tl-cell');
+      if (anyCell) setCrosshair(anyCell);
       const evBtn = e.target.closest('button.tl-ev-dot');
       if (evBtn) {{ openPopoverForEvent(evBtn, false); return; }}
       const cellTd = e.target.closest('td[data-pop-cell="1"]');
       if (cellTd) {{ openPopoverForCell(cellTd, false); return; }}
+      if (anyCell) {{ schedulePopHide(); return; }}
       const cite = e.target.closest('a.cite');
-      if (cite && !popover.contains(cite)) {{ openPopoverForCite(cite, false); return; }}
+      if (cite && !popover.contains(cite)) {{ clearCrosshair(); openPopoverForCite(cite, false); return; }}
     }});
 
     document.addEventListener('mouseout', e => {{
       if (popPinned) return;
-      const from = e.target.closest('button.tl-ev-dot, td[data-pop-cell="1"], a.cite');
+      const fromCell = e.target.closest('td.tl-cell');
+      if (fromCell) {{
+        const to = e.relatedTarget;
+        if (to && (popover.contains(to) || to.closest && to.closest('td.tl-cell'))) return;
+        clearCrosshair();
+        schedulePopHide();
+        return;
+      }}
+      const from = e.target.closest('button.tl-ev-dot, a.cite');
       if (from) {{
         const to = e.relatedTarget;
         if (to && (popover.contains(to) || from.contains(to))) return;
@@ -2324,16 +2473,24 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
     }});
 
+    document.addEventListener('touchstart', e => {{
+      const anyCell = e.target.closest('td.tl-cell');
+      if (anyCell) setCrosshair(anyCell);
+    }}, {{ passive: true }});
+
     document.addEventListener('focusin', e => {{
       if (popPinned) return;
       const evBtn = e.target.closest('button.tl-ev-dot');
-      if (evBtn) {{ openPopoverForEvent(evBtn, false); return; }}
+      if (evBtn) {{ setCrosshair(evBtn.closest('td.tl-cell')); openPopoverForEvent(evBtn, false); return; }}
       const cite = e.target.closest('a.cite');
       if (cite && !popover.contains(cite)) {{ openPopoverForCite(cite, false); return; }}
     }});
 
     popover.addEventListener('mouseenter', cancelPopHide);
-    popover.addEventListener('mouseleave', schedulePopHide);
+    popover.addEventListener('mouseleave', () => {{
+      if (!popPinned) clearCrosshair();
+      schedulePopHide();
+    }});
 
     popover.addEventListener('click', e => {{
       if (e.target.closest('.pop-close')) {{ closePopover(); return; }}
@@ -2355,17 +2512,31 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       if (cite) {{
         e.preventDefault();
         if (popPinned && popAnchor === cite) {{ closePopover(); }}
-        else {{ openPopoverForCite(cite, true); }}
+        else {{ clearCrosshair(); openPopoverForCite(cite, true); }}
+        return;
+      }}
+      const evBtn = e.target.closest('button.tl-ev-dot');
+      if (evBtn) {{
+        const td = evBtn.closest('td.tl-cell');
+        if (td) setCrosshair(td);
         return;
       }}
       const cellTd = e.target.closest('td[data-pop-cell="1"]');
-      if (cellTd && !e.target.closest('button.tl-ev-dot')) {{
+      if (cellTd) {{
         if (popPinned && popAnchor === cellTd) {{ closePopover(); }}
-        else {{ openPopoverForCell(cellTd, true); }}
+        else {{ setCrosshair(cellTd); openPopoverForCell(cellTd, true); }}
         return;
       }}
-      if (popPinned && !e.target.closest('button.tl-ev-dot, td[data-pop-cell="1"]')) {{
+      const emptyCell = e.target.closest('td.tl-cell');
+      if (emptyCell) {{
+        if (popPinned) closePopover();
+        setCrosshair(emptyCell);
+        return;
+      }}
+      if (popPinned) {{
         closePopover();
+      }} else {{
+        clearCrosshair();
       }}
     }});
 

@@ -187,7 +187,8 @@
             "summary": "EFF Deep Crack (1998): practical 56-bit key recovery demonstrated in 56 hours."
           }
         ]
-      }
+      },
+      "pub_date": "1977-01"
     },
     {
       "id": "3des",
@@ -249,7 +250,8 @@
             "summary": "Published (1978, Tuchman; 3-key 3DES nominal 168-bit key). Meet-in-the-middle (Merkle & Hellman 1981 [86]) takes 2^112 time and 2^56 memory (effective 112-bit key strength per NIST SP 800-67 [57]); no practical single-key recovery attack."
           }
         ]
-      }
+      },
+      "pub_date": "1978-06"
     },
     {
       "id": "rc4",
@@ -334,7 +336,8 @@
             "summary": "Practical key recovery under WEP's flawed IV||key concatenation (FMS 2001) and key-schedule biases; standalone RC4 with independent 128-bit keys has no practical single-key recovery (the 2013–2015 TLS breaks recover plaintext via keystream bias, not the secret key)."
           }
         ]
-      }
+      },
+      "pub_date": "1987-01"
     },
     {
       "id": "a5-1",
@@ -403,7 +406,8 @@
             "summary": "Practical real-time key recovery against GSM calls (Biryukov–Shamir–Wagner 2000: 2^42 preprocessing + ~2^38 B tables, 1 s online; Barkan–Biham–Keller 2003; Nohl–Paget 2009)."
           }
         ]
-      }
+      },
+      "pub_date": "1987-06"
     },
     {
       "id": "gost-28147",
@@ -472,7 +476,8 @@
             "summary": "Dinur–Dunkelman–Shamir (FSE 2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory using 2^64 known plaintexts (or 2^236 time, 2^19 memory using 2^32 plaintexts; comp * mem < 2^256 in both cases)."
           }
         ]
-      }
+      },
+      "pub_date": "1989-06"
     },
     {
       "id": "md2",
@@ -529,7 +534,8 @@
             "summary": "Published (RFC 1115); best known full-hash pre-image attack (Knudsen et al. [2]: 2^73 comp, 2^72 mem, multi-block) has comp * mem = 2^145 > 2^128."
           }
         ]
-      }
+      },
+      "pub_date": "1989-08"
     },
     {
       "id": "snefru-2",
@@ -598,7 +604,8 @@
             "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block (48-byte) second-pre-image in 2^24 comp (2 compression calls with length block); Biham (2008 [4]) added a 2^32 compression-function first pre-image."
           }
         ]
-      }
+      },
+      "pub_date": "1990-03"
     },
     {
       "id": "md4",
@@ -656,7 +663,8 @@
             "summary": "No pre-image attack cheaper than brute force under comp * mem: Zhong & Lai (2010 [5]: 2^94.98 one-block, 2^38 mem -> 2^133 > 2^128), Leurent (FSE 2008 [87]: 2^102, 2^33 blocks mem -> 2^135), and Guo et al. (2010 [16]: 2^99.7, 2^55–2^64 mem; 2^78.4 online needs 2^128 precomputation)."
           }
         ]
-      }
+      },
+      "pub_date": "1990-08"
     },
     {
       "id": "ripemd",
@@ -711,7 +719,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "1990-12"
     },
     {
       "id": "idea",
@@ -771,7 +780,8 @@
             "summary": "Best full 8.5-round single-key attack (Khovratovich, Leurent & Rechberger EUROCRYPT 2012 [79]: narrow-biclique 2^126.1 comp, 2^52 data) is far from practical and exceeds brute force under comp * data; weak-key classes affect 2^51 of 2^128 keys."
           }
         ]
-      }
+      },
+      "pub_date": "1991-04"
     },
     {
       "id": "md5",
@@ -837,7 +847,8 @@
           }
         ]
       },
-      "derived_from": "md4"
+      "derived_from": "md4",
+      "pub_date": "1992-04"
     },
     {
       "id": "haval-256-3",
@@ -897,7 +908,8 @@
             "summary": "Best structural pre-image attack (Sasaki & Aoki ASIACRYPT 2008 [10]: 2^225 comp, 13×2^64 ≈ 2^68 words mem) has comp * mem = 2^293 > 2^256 (Strategy 1 step-reuse accelerated brute force reaches 2^253 memoryless)."
           }
         ]
-      }
+      },
+      "pub_date": "1992-12"
     },
     {
       "id": "sha-0",
@@ -960,7 +972,8 @@
             "summary": "No full-round pre-image attack faster than brute force (2^160) is known."
           }
         ]
-      }
+      },
+      "pub_date": "1993-05"
     },
     {
       "id": "blowfish",
@@ -1018,7 +1031,8 @@
             "summary": "No full 16-round single-key recovery attack is known after 33 years (only reduced-round attacks and weak-key S-box reflection classes)."
           }
         ]
-      }
+      },
+      "pub_date": "1993-12"
     },
     {
       "id": "gost",
@@ -1074,7 +1088,8 @@
             "summary": "Best known pre-image attack (Mendel 2008 [14]: 257-block, 2^192 comp, 2^70 bytes mem) has comp * mem = 2^262 > 2^256."
           }
         ]
-      }
+      },
+      "pub_date": "1994-05"
     },
     {
       "id": "sha-1",
@@ -1154,7 +1169,8 @@
           }
         ]
       },
-      "derived_from": "sha-0"
+      "derived_from": "sha-0",
+      "pub_date": "1995-04"
     },
     {
       "id": "ripemd-160",
@@ -1212,7 +1228,8 @@
           }
         ]
       },
-      "derived_from": "ripemd"
+      "derived_from": "ripemd",
+      "pub_date": "1996-02"
     },
     {
       "id": "tiger",
@@ -1260,7 +1277,8 @@
             "summary": "Best full-round pre-image attack (Guo et al. ASIACRYPT 2010 [16]: 2^188.8 first / 2^188.2 second pre-image, 2^8 memory) has comp * mem = 2^196.2 > 2^192."
           }
         ]
-      }
+      },
+      "pub_date": "1996-02"
     },
     {
       "id": "cast5",
@@ -1319,7 +1337,57 @@
             "summary": "Symmetric block cipher (16-round Feistel, 128-bit key): no practical full-round key-recovery attack known."
           }
         ]
-      }
+      },
+      "pub_date": "1996-08"
+    },
+    {
+      "id": "serpent",
+      "name": "Serpent",
+      "kind": "cipher",
+      "year": 1998,
+      "bits": 128,
+      "bits_label": "128b/256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": [
+        "82"
+      ],
+      "fig3_name_refs": [
+        "82"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "82"
+            ],
+            "summary": "Published by Anderson, Biham & Knudsen (FSE 1998; AES runner-up; VeraCrypt). Conservative 32-round 128-bit block cipher; no full-round attack known."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "82"
+            ],
+            "summary": "No full 32-round single-key recovery attack known (best attacks still stop at ≤12 of 32 rounds)."
+          }
+        ]
+      },
+      "pub_date": "1998-03"
     },
     {
       "id": "panama",
@@ -1383,7 +1451,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "1998-03"
     },
     {
       "id": "aes",
@@ -1434,7 +1503,8 @@
             "summary": "Symmetric cipher: best single-key full-round attack (Bogdanov–Khovratovich–Rechberger biclique, ASIACRYPT 2011 [76]: 2^126.1 comp, 2^8 mem on AES-128) has comp * mem = 2^134.1 > 2^128."
           }
         ]
-      }
+      },
+      "pub_date": "1998-06"
     },
     {
       "id": "twofish",
@@ -1483,55 +1553,8 @@
             "summary": "No full 16-round single-key recovery attack known (best attacks reach reduced rounds only)."
           }
         ]
-      }
-    },
-    {
-      "id": "serpent",
-      "name": "Serpent",
-      "kind": "cipher",
-      "year": 1998,
-      "bits": 128,
-      "bits_label": "128b/256k",
-      "bits_collision_risk": null,
-      "cpb": null,
-      "design_refs": [
-        "82"
-      ],
-      "fig3_name_refs": [
-        "82"
-      ],
-      "collision": {
-        "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
-        "events": [
-          {
-            "year": 1998,
-            "status": "g",
-            "refs": [
-              "82"
-            ],
-            "summary": "Published by Anderson, Biham & Knudsen (FSE 1998; AES runner-up; VeraCrypt). Conservative 32-round 128-bit block cipher; no full-round attack known."
-          }
-        ]
       },
-      "preimage": {
-        "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
-        "events": [
-          {
-            "year": 1998,
-            "status": "g",
-            "refs": [
-              "82"
-            ],
-            "summary": "No full 32-round single-key recovery attack known (best attacks still stop at ≤12 of 32 rounds)."
-          }
-        ]
-      }
+      "pub_date": "1998-06"
     },
     {
       "id": "whirlpool",
@@ -1577,7 +1600,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2000-11"
     },
     {
       "id": "sha-256",
@@ -1624,7 +1648,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2001-05"
     },
     {
       "id": "salsa20",
@@ -1673,7 +1698,8 @@
             "summary": "Symmetric cipher: no attack on full 20-round Salsa20 (best published attacks reach 8 of 20 rounds)."
           }
         ]
-      }
+      },
+      "pub_date": "2005-04"
     },
     {
       "id": "radiogatun",
@@ -1720,53 +1746,8 @@
           }
         ]
       },
-      "derived_from": "panama"
-    },
-    {
-      "id": "skein",
-      "name": "Skein",
-      "year": 2008,
-      "bits": 256,
-      "bits_collision_risk": null,
-      "cpb": 8.7,
-      "design_refs": [
-        "39"
-      ],
-      "fig3_name_refs": [
-        "39"
-      ],
-      "collision": {
-        "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
-        "events": [
-          {
-            "year": 2008,
-            "status": "g",
-            "refs": [
-              "39"
-            ],
-            "summary": "SHA-3 finalist published by Ferguson et al. (2008); no full-round collision attack known."
-          }
-        ]
-      },
-      "preimage": {
-        "safe": "g",
-        "comp": null,
-        "mem": null,
-        "refs": [],
-        "events": [
-          {
-            "year": 2008,
-            "status": "g",
-            "refs": [
-              "39"
-            ],
-            "summary": "No known pre-image attack cheaper than brute force."
-          }
-        ]
-      }
+      "derived_from": "panama",
+      "pub_date": "2006-08"
     },
     {
       "id": "chacha20",
@@ -1815,7 +1796,55 @@
             "summary": "Symmetric cipher: no attack on full 20-round ChaCha20 (best published attacks reach 7–8 of 20 rounds)."
           }
         ]
-      }
+      },
+      "pub_date": "2008-01"
+    },
+    {
+      "id": "skein",
+      "name": "Skein",
+      "year": 2008,
+      "bits": 256,
+      "bits_collision_risk": null,
+      "cpb": 8.7,
+      "design_refs": [
+        "39"
+      ],
+      "fig3_name_refs": [
+        "39"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "39"
+            ],
+            "summary": "SHA-3 finalist published by Ferguson et al. (2008); no full-round collision attack known."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2008,
+            "status": "g",
+            "refs": [
+              "39"
+            ],
+            "summary": "No known pre-image attack cheaper than brute force."
+          }
+        ]
+      },
+      "pub_date": "2008-10"
     },
     {
       "id": "blake",
@@ -1863,7 +1892,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2008-10"
     },
     {
       "id": "groestl",
@@ -1909,7 +1939,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2008-10"
     },
     {
       "id": "keccak",
@@ -1956,7 +1987,8 @@
           }
         ]
       },
-      "derived_from": "radiogatun"
+      "derived_from": "radiogatun",
+      "pub_date": "2008-10"
     },
     {
       "id": "jh",
@@ -2002,7 +2034,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2008-10"
     },
     {
       "id": "sm3",
@@ -2048,7 +2081,8 @@
             "summary": "No full 64-step pre-image attack known (best reduced-round attacks reach ~30–34 steps)."
           }
         ]
-      }
+      },
+      "pub_date": "2010-12"
     },
     {
       "id": "blake2",
@@ -2096,7 +2130,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2012-12"
     },
     {
       "id": "ascon-hash",
@@ -2146,7 +2181,8 @@
             "summary": "No full 12-round pre-image attack known."
           }
         ]
-      }
+      },
+      "pub_date": "2014-03"
     },
     {
       "id": "blake3",
@@ -2194,7 +2230,8 @@
             "summary": "No known pre-image attack cheaper than brute force."
           }
         ]
-      }
+      },
+      "pub_date": "2020-01"
     }
   ],
   "notes": [
