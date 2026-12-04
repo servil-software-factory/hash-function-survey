@@ -25,7 +25,8 @@ class SurveyTests(unittest.TestCase):
         data = json.loads(validator.DATA_PATH.read_text(encoding="utf-8"))
         essay = validator.ESSAY_PATH.read_text(encoding="utf-8")
         data["hashes"][0]["collision"]["refs"] = ["9999"]
-        data["hashes"][0]["preimage"]["safe"] = "r"  # mismatches final event 'g'
+        cur_safe = data["hashes"][0]["preimage"]["safe"]
+        data["hashes"][0]["preimage"]["safe"] = "g" if cur_safe != "g" else "r"
         with tempfile.TemporaryDirectory() as td:
             dp = Path(td) / "survey.json"
             ep = Path(td) / "essay.md"
