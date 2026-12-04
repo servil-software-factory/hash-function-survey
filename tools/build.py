@@ -1689,10 +1689,16 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       for (const ev of events) byYear[ev.year] = ev;
       const out = Object.create(null);
       let cur = null;
+      let latestEv = null;
+      let sinceEv = null;
       for (const y of YEARS) {{
         const ev = byYear[y] || null;
-        if (ev) cur = ev.status;
-        if (cur) out[y] = {{ status: cur, event: ev }};
+        if (ev) {{
+          if (ev.status !== cur) sinceEv = ev;
+          cur = ev.status;
+          latestEv = ev;
+        }}
+        if (cur) out[y] = {{ status: cur, event: ev, latestEvent: latestEv, sinceEvent: sinceEv }};
       }}
       return out;
     }}
@@ -1702,6 +1708,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       collision: resolveRow(h.collision.events),
       preimage: resolveRow(h.preimage.events)
     }}));
+    const RESOLVED_BY_ID = Object.fromEntries(RESOLVED.map(it => [it.h.id, it]));
 
     const LINEAGE_SET = new Set((DATA.lineages || []).flatMap(l => l.chain));
     const BY_ID = Object.fromEntries(DATA.hashes.map(h => [h.id, h]));
@@ -1842,8 +1849,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             const pCapL = p && !prevP ? 'cmp-cap-l' : '';
             const cCapR = c && (!nextY || !item.collision[nextY]) ? 'cmp-cap-r' : '';
             const pCapR = p && (!nextY || !item.preimage[nextY]) ? 'cmp-cap-r' : '';
-            const title = c ? `${{h.name}} (${{y}}) — Upper bar: ${{STATUS_WORD[c.status]}}; Lower rail: ${{STATUS_WORD[p.status]}}` : `${{h.name}} not yet published in ${{y}}`;
-            return `<td class="tl-cell cmp-cell ${{emptyCls}} ${{tick}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(title)}}"><div class="cmp-stack"><div class="cmp-top ${{cCls}} ${{cCapL}} ${{cCapR}}"></div><div class="cmp-bot ${{pCls}} ${{pCapL}} ${{pCapR}}"></div></div></td>`;
+            const hasData = Boolean(c || p);
+            const popAttr = hasData ? ' data-pop-cell="1"' : '';
+            return `<td class="tl-cell cmp-cell ${{emptyCls}} ${{tick}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{popAttr}}><div class="cmp-stack"><div class="cmp-top ${{cCls}} ${{cCapL}} ${{cCapR}}"></div><div class="cmp-bot ${{pCls}} ${{pCapL}} ${{pCapR}}"></div></div></td>`;
           }}).join('');
         }} else {{
           const map = state.mode === 'preimage' ? item.preimage : item.collision;
@@ -1868,10 +1876,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             }} else if (cell.status === 'r' && (!prevCell || prevCell.status !== 'r')) {{
               badge = `<span class="tl-cue">×</span>`;
             }}
-            const cellTitle = (ev && ev.refs && ev.refs.length)
-              ? ''
-              : ` title="${{esc(`${{h.name}} (${{y}}): ${{STATUS_WORD[cell.status]}}` + (ev ? ` — ${{ev.summary}}` : ''))}}"`;
-            return `<td class="tl-cell st-${{cell.status}} ${{tick}} ${{isTrans}} ${{isSb}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
+            return `<td class="tl-cell st-${{cell.status}} ${{tick}} ${{isTrans}} ${{isSb}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" data-pop-cell="1">${{badge}}</td>`;
           }}).join('');
         }}
         return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
@@ -1895,8 +1900,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Each band is one primitive: <strong>thick upper bar</strong> = Collisions / Confidentiality (Figure 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Figure 2). Dotted elbow lines trace each descendant’s birth back to its ancestor’s birth year.</div>'
-        : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover or click any citation number for context &amp; sources. Dotted elbow lines extend from a descendant’s birth left to its ancestor’s birth year and up to the ancestor (indigo = <strong>Salsa20 → BLAKE3</strong> ARX lineage).</div>';
+        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any cell to see why each bar is that color (click to pin). <strong>Thick upper bar</strong> = Collisions / Confidentiality (Fig. 1), <strong>thin lower rail</strong> = (Second-)Pre-images / Single-Key Recovery (Fig. 2).</div>'
+        : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any colored cell to see why it is that color (click to pin &amp; open sources). Dotted elbow lines trace each descendant’s birth back to its ancestor (indigo = <strong>Salsa20 → BLAKE3</strong> ARX lineage).</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
       mount.innerHTML = subNote +
@@ -2155,35 +2160,111 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       positionPopover(anchor);
     }}
 
-    function openPopoverForEvent(btn, pin) {{
-      const h = BY_ID[btn.dataset.id];
-      const yr = Number(btn.dataset.year);
-      const kind = btn.dataset.kind === 'preimage' ? 'preimage' : 'collision';
-      if (!h) return;
-      const ev = (h[kind].events || []).find(e => e.year === yr);
+    function openPopoverForCell(td, pin) {{
+      const id = td.dataset.id;
+      const yr = Number(td.dataset.year);
+      const item = RESOLVED_BY_ID[id];
+      if (!item) return;
+      const h = item.h;
+
+      if (state.mode === 'compare') {{
+        const cCell = item.collision[yr];
+        const pCell = item.preimage[yr];
+        if (!cCell && !pCell) return;
+        const cLabel = h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collisions';
+        const pLabel = h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-images';
+        const parts = [];
+        const refToks = [];
+        if (cCell) {{
+          const ev = cCell.event || cCell.latestEvent;
+          const since = cCell.sinceEvent;
+          const when = since ? (since.year === yr ? `in ${{yr}}` : `since ${{since.year}}`) : '';
+          parts.push(
+            `<p class="pop-context"><span class="pill pill-${{cCell.status}}">${{esc(STATUS_WORD[cCell.status])}}</span> <strong>${{esc(cLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{esc(ev ? ev.summary : '')}}</p>`
+          );
+          if (ev && ev.refs) for (const r of ev.refs) if (!refToks.includes(r)) refToks.push(r);
+        }}
+        if (pCell) {{
+          const ev = pCell.event || pCell.latestEvent;
+          const since = pCell.sinceEvent;
+          const when = since ? (since.year === yr ? `in ${{yr}}` : `since ${{since.year}}`) : '';
+          parts.push(
+            `<p class="pop-context"><span class="pill pill-${{pCell.status}}">${{esc(STATUS_WORD[pCell.status])}}</span> <strong>${{esc(pLabel)}}</strong> ${{when ? `(${{when}})` : ''}}: ${{esc(ev ? ev.summary : '')}}</p>`
+          );
+          if (ev && ev.refs) for (const r of ev.refs) if (!refToks.includes(r)) refToks.push(r);
+        }}
+        const cards = refToks.map(renderRefCard).join('');
+        const body = `
+          <div class="pop-head">
+            <div class="pop-title"><span>${{esc(h.name)}} &middot; ${{yr}}</span></div>
+            <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
+          </div>
+          ${{parts.join('')}}
+          <div class="pop-refs">${{cards}}</div>
+          <div class="pop-foot">
+            <span>${{pin ? 'Pinned — Esc or click outside to close' : 'Click cell to pin pop-up'}}</span>
+          </div>`;
+        showPopover(td, body, pin);
+        return;
+      }}
+
+      const kind = state.mode === 'preimage' ? 'preimage' : 'collision';
+      const cell = item[kind][yr];
+      if (!cell) return;
+      const ev = cell.event || cell.latestEvent;
+      const since = cell.sinceEvent || ev;
       if (!ev) return;
+
       const kindTitle = kind === 'preimage'
         ? (h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-image')
         : (h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collision');
-      const cards = (ev.refs || []).map(renderRefCard).join('');
-      const sbBadge = ev.single_block
-        ? `<span class="sb-tag">${{ev.single_call ? '1B* · 1 compression call' : '1B · 1 message block'}}</span>`
+      let whyLabel = '';
+      if (cell.event && since && since.year === yr) {{
+        whyLabel = `${{kindTitle}} (${{yr}})`;
+      }} else if (cell.event && since && since.year < yr) {{
+        whyLabel = `${{kindTitle}} (status since ${{since.year}}; milestone in ${{yr}})`;
+      }} else if (since && ev.year !== since.year) {{
+        whyLabel = `Why this color (since ${{since.year}}; updated ${{ev.year}})`;
+      }} else if (since) {{
+        whyLabel = `Why this color (since ${{since.year}})`;
+      }} else {{
+        whyLabel = kindTitle;
+      }}
+
+      const refSet = [];
+      for (const r of (ev.refs || [])) if (!refSet.includes(r)) refSet.push(r);
+      if (since && since !== ev) {{
+        for (const r of (since.refs || [])) if (!refSet.includes(r)) refSet.push(r);
+      }}
+      const cards = refSet.map(renderRefCard).join('');
+      const sbEv = cell.event && cell.event.single_block ? cell.event : (ev.single_block ? ev : null);
+      const sbBadge = sbEv
+        ? `<span class="sb-tag">${{sbEv.single_call ? '1B* · 1 compression call' : '1B · 1 message block'}}</span>`
+        : '';
+      const sinceExtra = (since && since !== ev && !cell.event)
+        ? `<p class="pop-context" style="margin-top:0.35rem;font-size:0.74rem;color:#57534e;"><strong>First turned ${{esc(STATUS_WORD[cell.status])}} in ${{since.year}}:</strong> ${{esc(since.summary)}}</p>`
         : '';
       const body = `
         <div class="pop-head">
           <div class="pop-title">
             <span>${{esc(h.name)}} &middot; ${{yr}}</span>
-            <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span>
+            <span class="pill pill-${{cell.status}}">${{esc(STATUS_WORD[cell.status])}}</span>
             ${{sbBadge}}
           </div>
           <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
         </div>
-        <p class="pop-context"><strong>${{esc(kindTitle)}}:</strong> ${{esc(ev.summary)}}</p>
+        <p class="pop-context"><strong>${{esc(whyLabel)}}:</strong> ${{esc(ev.summary)}}</p>
+        ${{sinceExtra}}
         <div class="pop-refs">${{cards}}</div>
         <div class="pop-foot">
-          <span>${{pin ? 'Pinned — Esc or click outside to close' : 'Click icon to pin pop-up'}}</span>
+          <span>${{pin ? 'Pinned — Esc or click outside to close' : 'Click cell to pin pop-up'}}</span>
         </div>`;
-      showPopover(btn, body, pin);
+      showPopover(td, body, pin);
+    }}
+
+    function openPopoverForEvent(btn, pin) {{
+      const td = btn.closest('td[data-pop-cell="1"]');
+      if (td) {{ openPopoverForCell(td, pin); return; }}
     }}
 
     function openPopoverForCite(link, pin) {{
@@ -2227,13 +2308,15 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       if (popPinned) return;
       const evBtn = e.target.closest('button.tl-ev-dot');
       if (evBtn) {{ openPopoverForEvent(evBtn, false); return; }}
+      const cellTd = e.target.closest('td[data-pop-cell="1"]');
+      if (cellTd) {{ openPopoverForCell(cellTd, false); return; }}
       const cite = e.target.closest('a.cite');
       if (cite && !popover.contains(cite)) {{ openPopoverForCite(cite, false); return; }}
     }});
 
     document.addEventListener('mouseout', e => {{
       if (popPinned) return;
-      const from = e.target.closest('button.tl-ev-dot, a.cite');
+      const from = e.target.closest('button.tl-ev-dot, td[data-pop-cell="1"], a.cite');
       if (from) {{
         const to = e.relatedTarget;
         if (to && (popover.contains(to) || from.contains(to))) return;
@@ -2275,7 +2358,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         else {{ openPopoverForCite(cite, true); }}
         return;
       }}
-      if (popPinned && !e.target.closest('button.tl-ev-dot')) {{
+      const cellTd = e.target.closest('td[data-pop-cell="1"]');
+      if (cellTd && !e.target.closest('button.tl-ev-dot')) {{
+        if (popPinned && popAnchor === cellTd) {{ closePopover(); }}
+        else {{ openPopoverForCell(cellTd, true); }}
+        return;
+      }}
+      if (popPinned && !e.target.closest('button.tl-ev-dot, td[data-pop-cell="1"]')) {{
         closePopover();
       }}
     }});
