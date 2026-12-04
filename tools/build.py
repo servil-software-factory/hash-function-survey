@@ -1039,9 +1039,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table {{
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       table-layout: fixed;
-      min-width: 1120px;
+      min-width: 1460px;
     }}
     .tl-table th, .tl-table td {{
       border-bottom: 1px solid #e4e4e7;
@@ -1053,10 +1053,18 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       background: #fafafa;
       color: var(--ink-muted);
       font-weight: 700;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       border-bottom: 1px solid var(--border);
       text-align: center;
     }}
+    .tl-table th.col-hash, .tl-table td.row-name {{
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #ffffff;
+      box-shadow: 1px 0 0 #e4e4e7;
+    }}
+    .tl-table thead th.col-hash {{ background: #fafafa; z-index: 4; }}
     .tl-table th.col-cpb {{ width: 34px; }}
     .tl-table th.yr-hdr {{ cursor: pointer; transition: background 0.1s; }}
     .tl-table th.yr-hdr:hover {{ background: var(--accent-soft); color: var(--accent); }}
@@ -1110,17 +1118,112 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-cue {{ font-size: 0.68rem; font-weight: 800; opacity: 0.85; }}
     .tl-ev-dot {{
       display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.18);
       font-family: var(--font-mono);
       font-size: 0.64rem;
       font-weight: 700;
       line-height: 1.05;
-      padding: 1px 2.5px;
+      padding: 1px 3px;
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       color: #111827;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.14);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.16);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.1s, box-shadow 0.1s;
+    }}
+    .tl-ev-dot:hover, .tl-ev-dot:focus-visible {{
+      transform: scale(1.14);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px #1d4ed8, 0 2px 4px rgba(0,0,0,0.22);
+      outline: none;
+      position: relative;
+      z-index: 5;
     }}
     .tl-row.selected-row td.row-name {{ background: var(--accent-soft); color: var(--accent); }}
+
+    /* Floating Citation & Context Popover */
+    .cite-popover {{
+      position: fixed;
+      z-index: 120;
+      width: min(390px, calc(100vw - 24px));
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18), 0 3px 8px rgba(15, 23, 42, 0.08);
+      padding: 0.78rem 0.9rem;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      display: none;
+    }}
+    .cite-popover.open {{ display: block; }}
+    .cite-popover.pinned {{ border-color: var(--accent); box-shadow: 0 16px 36px rgba(29, 78, 216, 0.2), 0 3px 8px rgba(15, 23, 42, 0.1); }}
+    .pop-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #e4e4e7;
+    }}
+    .pop-title {{ font-weight: 700; font-size: 0.86rem; color: #09090b; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }}
+    .pop-close {{
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }}
+    .pop-close:hover {{ background: var(--surface-alt); color: var(--ink); }}
+    .pop-context {{
+      margin: 0 0 0.55rem;
+      color: #27272a;
+      font-size: 0.82rem;
+    }}
+    .pop-refs {{
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }}
+    .pop-ref-item {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.79rem;
+    }}
+    .pop-ref-item.pop-note-item {{
+      background: #faf5ff;
+      border-color: #ddd6fe;
+    }}
+    .pop-ref-label {{ color: #18181b; font-weight: 500; }}
+    .pop-ref-links {{
+      margin-top: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+    }}
+    .pop-cited-in {{
+      margin-top: 0.45rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed #e4e4e7;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }}
+    .pop-foot {{
+      margin-top: 0.45rem;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }}
 
     /* Side-by-side comparison dual strip */
     .tl-table.compare-mode tbody tr td {{ border-bottom: 2px solid #cbd5e1; }}
@@ -1445,11 +1548,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         if (tok.startsWith('note:')) {{
           const nid = tok.slice(5);
           const sym = NOTE_SYM[nid] || '?';
-          return `<a class="cite cite-note" href="#note-${{nid}}">[${{esc(sym)}}]</a>`;
+          return `<a class="cite cite-note" href="#note-${{nid}}" data-cite="note-${{nid}}">[${{esc(sym)}}]</a>`;
         }}
-        const r = DATA.references[tok];
-        const tip = r ? esc(r.label) : '';
-        return `<a class="cite" href="#ref-${{tok}}" title="[${{tok}}] ${{tip}}">[${{tok}}]</a>`;
+        return `<a class="cite" href="#ref-${{tok}}" data-cite="ref-${{tok}}">[${{tok}}]</a>`;
       }}).join(' ');
     }}
 
@@ -1563,12 +1664,14 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             if (ev && ev.refs && ev.refs.length) {{
               const first = ev.refs[0];
               const lbl = first.startsWith('note:') ? (NOTE_SYM[first.slice(5)] || '*') : first;
-              badge = `<span class="tl-ev-dot">${{esc(lbl)}}</span>`;
+              badge = `<button type="button" class="tl-ev-dot" data-pop-event="1" data-id="${{esc(h.id)}}" data-year="${{y}}" data-kind="${{state.mode}}" aria-label="${{esc(h.name)}} ${{y}} citation [${{esc(lbl)}}]">${{esc(lbl)}}</button>`;
             }} else if (SYM[cell.status]) {{
               badge = `<span class="tl-cue">${{SYM[cell.status]}}</span>`;
             }}
-            const tip = `${{h.name}} (${{y}}): ${{STATUS_WORD[cell.status]}}` + (ev ? ` — ${{ev.summary}}` : '');
-            return `<td class="tl-cell st-${{cell.status}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(tip)}}">${{badge}}</td>`;
+            const cellTitle = (ev && ev.refs && ev.refs.length)
+              ? ''
+              : ` title="${{esc(`${{h.name}} (${{y}}): ${{STATUS_WORD[cell.status]}}` + (ev ? ` — ${{ev.summary}}` : ''))}}"`;
+            return `<td class="tl-cell st-${{cell.status}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
           }}).join('');
         }}
         return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
@@ -1581,13 +1684,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
       const subNote = state.mode === 'compare'
         ? '<div style="padding:0.45rem 0.8rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each row shows two stacked strips: <strong>top half = Collision attacks</strong>, <strong>bottom half = (Second-)Pre-image attacks</strong> (status cues: <strong>✓</strong> safe, <strong>?</strong> theoretical, <strong>!</strong> narrow width, <strong>×</strong> broken).</div>'
-        : '';
+        : '<div style="padding:0.4rem 0.8rem;font-size:0.76rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Hover or click any numbered citation icon inside the timeline (or inline) for a citation &amp; context pop-up. Scroll horizontally to view all years from <strong>' + T_START + '</strong> to <strong>' + T_END + '</strong>.</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
       mount.innerHTML = subNote +
         `<table class="${{tblCls}}"><thead><tr>` +
-        `<th class="col-hash">Hash</th><th class="col-bits">Bits</th><th class="col-cpb">cpb</th>${{yrHeaders}}` +
-        `</tr></thead><tbody>${{rowsHtml || '<tr><td colspan="32" style="padding:1rem;text-align:center;color:#71717a;">No hash functions match the current filter.</td></tr>'}}</tbody></table>`;
+        `<th class="col-hash">Primitive</th><th class="col-bits">Bits</th><th class="col-cpb">cpb</th>${{yrHeaders}}` +
+        `</tr></thead><tbody>${{rowsHtml || `<tr><td colspan="${{YEARS.length + 3}}" style="padding:1rem;text-align:center;color:#71717a;">No primitives match the current filter.</td></tr>`}}</tbody></table>`;
 
       renderStats();
     }}
@@ -1659,6 +1762,14 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }});
 
     document.getElementById('timeline-mount').addEventListener('click', e => {{
+      const evBtn = e.target.closest('button.tl-ev-dot');
+      if (evBtn) {{
+        e.stopPropagation();
+        state.selectedId = evBtn.dataset.id;
+        renderInspector(state.selectedId);
+        openPopoverForEvent(evBtn, true);
+        return;
+      }}
       const hdr = e.target.closest('th.yr-hdr');
       if (hdr) {{ stopPlay(); setYear(hdr.dataset.year); return; }}
       const target = e.target.closest('[data-id]');
@@ -1667,6 +1778,245 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         renderTimeline();
         renderInspector(state.selectedId);
       }}
+    }});
+
+    // Floating Citation & Context Popover (hover + click on timeline icons & inline .cite badges)
+    const popover = document.createElement('div');
+    popover.id = 'cite-popover';
+    popover.className = 'cite-popover';
+    popover.setAttribute('role', 'dialog');
+    popover.setAttribute('aria-label', 'Citation and context');
+    document.body.appendChild(popover);
+
+    let popPinned = false;
+    let popAnchor = null;
+    let popHideTimer = null;
+
+    // Reverse index: token -> list of primitive/year contexts where it appears
+    const CITE_CONTEXTS = Object.create(null);
+    function addCiteCtx(tok, label) {{
+      if (!CITE_CONTEXTS[tok]) CITE_CONTEXTS[tok] = [];
+      if (!CITE_CONTEXTS[tok].includes(label)) CITE_CONTEXTS[tok].push(label);
+    }}
+    for (const h of DATA.hashes) {{
+      for (const tok of (h.design_refs || [])) addCiteCtx(tok, `${{h.name}} (${{h.year}} design)`);
+      for (const kind of ['collision', 'preimage']) {{
+        const kLbl = kind === 'collision' ? 'collision/stream' : 'pre-image/key';
+        for (const ev of (h[kind].events || [])) {{
+          for (const tok of (ev.refs || [])) addCiteCtx(tok, `${{h.name}} (${{ev.year}}, ${{kLbl}})`);
+        }}
+      }}
+    }}
+
+    function cancelPopHide() {{
+      if (popHideTimer) {{ clearTimeout(popHideTimer); popHideTimer = null; }}
+    }}
+
+    function schedulePopHide() {{
+      if (popPinned) return;
+      cancelPopHide();
+      popHideTimer = setTimeout(() => {{
+        popover.classList.remove('open', 'pinned');
+        popAnchor = null;
+      }}, 200);
+    }}
+
+    function closePopover() {{
+      cancelPopHide();
+      popPinned = false;
+      popAnchor = null;
+      popover.classList.remove('open', 'pinned');
+    }}
+
+    function positionPopover(anchor) {{
+      const rect = anchor.getBoundingClientRect();
+      popover.style.left = '-9999px';
+      popover.style.top = '-9999px';
+      popover.classList.add('open');
+      const pw = popover.offsetWidth;
+      const ph = popover.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 12;
+      let left = rect.left + rect.width / 2 - pw / 2;
+      left = Math.max(pad, Math.min(vw - pw - pad, left));
+      let top = rect.bottom + 8;
+      if (top + ph > vh - pad && rect.top - ph - 8 >= pad) {{
+        top = rect.top - ph - 8;
+      }} else {{
+        top = Math.max(pad, Math.min(vh - ph - pad, top));
+      }}
+      popover.style.left = `${{Math.round(left)}}px`;
+      popover.style.top = `${{Math.round(top)}}px`;
+    }}
+
+    function renderRefCard(tok) {{
+      if (tok.startsWith('note:')) {{
+        const nid = tok.slice(5);
+        const note = DATA.notes[nid];
+        if (!note) return '';
+        return `
+          <div class="pop-ref-item pop-note-item">
+            <div class="pop-ref-label"><strong>[${{esc(note.symbol)}}] ${{esc(note.label)}}:</strong> ${{esc(note.text)}}</div>
+            <div class="pop-ref-links">
+              <a href="#note-${{esc(nid)}}" class="pop-jump">Jump to Notes ↓</a>
+            </div>
+          </div>`;
+      }}
+      const r = DATA.references[tok];
+      if (!r) return '';
+      const ext = r.url
+        ? `<a href="${{esc(r.url)}}" target="_blank" rel="noopener">Open source ↗</a>`
+        : '';
+      return `
+        <div class="pop-ref-item">
+          <div class="pop-ref-label"><strong>[${{esc(tok)}}]</strong> ${{esc(r.label)}}</div>
+          <div class="pop-ref-links">
+            ${{ext}}
+            <a href="#ref-${{esc(tok)}}" class="pop-jump">Jump to References ↓</a>
+          </div>
+        </div>`;
+    }}
+
+    function showPopover(anchor, htmlBody, pin) {{
+      cancelPopHide();
+      if (pin) popPinned = true;
+      popAnchor = anchor;
+      popover.innerHTML = htmlBody;
+      popover.classList.toggle('pinned', popPinned);
+      positionPopover(anchor);
+    }}
+
+    function openPopoverForEvent(btn, pin) {{
+      const h = BY_ID[btn.dataset.id];
+      const yr = Number(btn.dataset.year);
+      const kind = btn.dataset.kind === 'preimage' ? 'preimage' : 'collision';
+      if (!h) return;
+      const ev = (h[kind].events || []).find(e => e.year === yr);
+      if (!ev) return;
+      const kindTitle = kind === 'preimage'
+        ? (h.kind === 'cipher' ? 'Key recovery' : 'Pre-image')
+        : (h.kind === 'cipher' ? 'Block / stream attack' : 'Collision');
+      const cards = (ev.refs || []).map(renderRefCard).join('');
+      const body = `
+        <div class="pop-head">
+          <div class="pop-title">
+            <span>${{esc(h.name)}} &middot; ${{yr}}</span>
+            <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span>
+          </div>
+          <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
+        </div>
+        <p class="pop-context"><strong>${{esc(kindTitle)}}:</strong> ${{esc(ev.summary)}}</p>
+        <div class="pop-refs">${{cards}}</div>
+        <div class="pop-foot">
+          <span>${{pin ? 'Pinned — Esc or click outside to close' : 'Click icon to pin pop-up'}}</span>
+        </div>`;
+      showPopover(btn, body, pin);
+    }}
+
+    function openPopoverForCite(link, pin) {{
+      const raw = link.dataset.cite || (link.getAttribute('href') || '').slice(1);
+      if (!raw) return;
+      let tok = null;
+      let header = '';
+      if (raw.startsWith('note-')) {{
+        const nid = raw.slice(5);
+        tok = 'note:' + nid;
+        const note = DATA.notes[nid];
+        header = note ? `Note [${{esc(note.symbol)}}] &middot; ${{esc(note.label)}}` : 'Note';
+      }} else if (raw.startsWith('ref-')) {{
+        tok = raw.slice(4);
+        header = `Citation [${{esc(tok)}}]`;
+      }}
+      if (!tok) return;
+      const card = renderRefCard(tok);
+      if (!card) return;
+      const ctxs = (CITE_CONTEXTS[tok] || []).slice(0, 5);
+      const ctxHtml = ctxs.length
+        ? `<div class="pop-cited-in"><strong>Referenced in timeline:</strong> ${{esc(ctxs.join(' · '))}}</div>`
+        : '';
+      const body = `
+        <div class="pop-head">
+          <div class="pop-title">${{header}}</div>
+          <button type="button" class="pop-close" aria-label="Close pop-up">&times;</button>
+        </div>
+        <div class="pop-refs">${{card}}</div>
+        ${{ctxHtml}}
+        <div class="pop-foot">
+          <span>${{pin ? 'Pinned — Esc or click outside to close' : 'Click badge to pin pop-up'}}</span>
+        </div>`;
+      showPopover(link, body, pin);
+    }}
+
+    // Strip redundant browser tooltips from .cite badges so custom pop-up is clean
+    document.querySelectorAll('a.cite[title]').forEach(a => a.removeAttribute('title'));
+
+    document.addEventListener('mouseover', e => {{
+      if (popPinned) return;
+      const evBtn = e.target.closest('button.tl-ev-dot');
+      if (evBtn) {{ openPopoverForEvent(evBtn, false); return; }}
+      const cite = e.target.closest('a.cite');
+      if (cite && !popover.contains(cite)) {{ openPopoverForCite(cite, false); return; }}
+    }});
+
+    document.addEventListener('mouseout', e => {{
+      if (popPinned) return;
+      const from = e.target.closest('button.tl-ev-dot, a.cite');
+      if (from) {{
+        const to = e.relatedTarget;
+        if (to && (popover.contains(to) || from.contains(to))) return;
+        schedulePopHide();
+      }}
+    }});
+
+    document.addEventListener('focusin', e => {{
+      if (popPinned) return;
+      const evBtn = e.target.closest('button.tl-ev-dot');
+      if (evBtn) {{ openPopoverForEvent(evBtn, false); return; }}
+      const cite = e.target.closest('a.cite');
+      if (cite && !popover.contains(cite)) {{ openPopoverForCite(cite, false); return; }}
+    }});
+
+    popover.addEventListener('mouseenter', cancelPopHide);
+    popover.addEventListener('mouseleave', schedulePopHide);
+
+    popover.addEventListener('click', e => {{
+      if (e.target.closest('.pop-close')) {{ closePopover(); return; }}
+      const jump = e.target.closest('a.pop-jump');
+      if (jump) {{
+        closePopover();
+        const target = document.getElementById(jump.getAttribute('href').slice(1));
+        if (target) {{
+          target.classList.remove('target-flash');
+          void target.offsetWidth;
+          target.classList.add('target-flash');
+        }}
+      }}
+    }});
+
+    document.addEventListener('click', e => {{
+      if (popover.contains(e.target)) return;
+      const cite = e.target.closest('a.cite');
+      if (cite) {{
+        e.preventDefault();
+        if (popPinned && popAnchor === cite) {{ closePopover(); }}
+        else {{ openPopoverForCite(cite, true); }}
+        return;
+      }}
+      if (popPinned && !e.target.closest('button.tl-ev-dot')) {{
+        closePopover();
+      }}
+    }});
+
+    document.addEventListener('keydown', e => {{
+      if (e.key === 'Escape') closePopover();
+    }});
+
+    window.addEventListener('scroll', () => {{
+      if (popover.classList.contains('open') && popAnchor) positionPopover(popAnchor);
+    }}, {{ passive: true }});
+    window.addEventListener('resize', () => {{
+      if (popover.classList.contains('open') && popAnchor) positionPopover(popAnchor);
     }});
 
     // Sortable Figure 3 table
@@ -1826,66 +2176,107 @@ def render_typst_lineage_box(data: dict[str, Any]) -> str:
     return "".join(blocks)
 
 
+def _typst_timeline_columns(data: dict[str, Any]) -> list[tuple[str, int, int]]:
+    """Build PDF year columns, collapsing contiguous >=4-year stretches with zero events into one labeled bridge."""
+    t_start = data["meta"]["timeline_start"]
+    t_end = data["meta"]["timeline_end"]
+    active_years: set[int] = set()
+    for h in data["hashes"]:
+        for kind in ("collision", "preimage"):
+            for ev in h[kind]["events"]:
+                active_years.add(ev["year"])
+
+    cols: list[tuple[str, int, int]] = []
+    y = t_start
+    while y <= t_end:
+        if y in active_years:
+            cols.append((f"'{str(y)[2:]}", y, y))
+            y += 1
+        else:
+            run_end = y
+            while run_end + 1 <= t_end and (run_end + 1) not in active_years:
+                run_end += 1
+            if run_end - y + 1 >= 4 and run_end < t_end:
+                cols.append((f"'{str(y)[2:]}–'{str(run_end)[2:]}", y, run_end))
+            else:
+                for yy in range(y, run_end + 1):
+                    cols.append((f"'{str(yy)[2:]}", yy, yy))
+            y = run_end + 1
+    return cols
+
+
 def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title: str) -> str:
     t_start = data["meta"]["timeline_start"]
     t_end = data["meta"]["timeline_end"]
-    years = list(range(t_start, t_end + 1))
+    cols = _typst_timeline_columns(data)
     by_id = {h["id"]: h for h in data["hashes"]}
     lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
     status_cue = {"g": "✓", "y": "?", "o": "!", "r": "×"}
     status_ink = {"g": "#14532d", "y": "#422006", "o": "#7c2d12", "r": "#ffffff"}
     status_fill = {"g": "#22c55e", "y": "#facc15", "o": "#fb923c", "r": "#dc2626"}
 
-    hdr_cells = ["[*Primitive*]", "[*Bits*]", "[*cpb*]"] + [
-        f'[#text(size: 5.3pt, weight: "bold")[\'{str(y)[2:]}]]' for y in years
-    ]
+    hdr_cells = ["[*Primitive*]", "[*Bits*]", "[*cpb*]"]
+    col_widths: list[str] = ["114pt", "32pt", "17pt"]
+    for lbl, y0, y1 in cols:
+        if y1 > y0:
+            hdr_cells.append(f'table.cell(fill: rgb("#e4e4e7"))[#text(size: 4.5pt, weight: "bold", fill: rgb("#52525b"))[{_typst_escape(lbl)}]]')
+            col_widths.append("1.45fr")
+        else:
+            hdr_cells.append(f'[#text(size: 5.0pt, weight: "bold")[{_typst_escape(lbl)}]]')
+            col_widths.append("1fr")
+
     rows: list[str] = []
     for h in data["hashes"]:
         resolved = resolve_timeline(h[kind]["events"], t_start, t_end)
         bits_fill = 'rgb("#ffedd5")' if (kind == "collision" and h.get("bits_collision_risk") == "o") else "white"
         in_lin = h["id"] in lineage_ids
         parent_id = h.get("derived_from")
-        k_tag = ' #text(size: 4.8pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
+        k_tag = ' #text(size: 4.6pt, weight: "bold", fill: rgb("#4338ca"))[\\[cipher\\]]' if h.get("kind") == "cipher" else ""
         if parent_id:
             p_name = _typst_escape(by_id[parent_id]["name"])
-            lin_sub = f' #text(size: 5.0pt, fill: rgb("#4338ca"))[(from {p_name})]'
+            lin_sub = f' #text(size: 4.8pt, fill: rgb("#4338ca"))[(from {p_name})]'
         elif in_lin:
-            lin_sub = ' #text(size: 5.0pt, fill: rgb("#4338ca"))[(lineage root)]'
+            lin_sub = ' #text(size: 4.8pt, fill: rgb("#4338ca"))[(lineage root)]'
         else:
             lin_sub = ""
         name_fill = 'rgb("#eef2ff")' if in_lin else "white"
         name_stroke = '(left: 2.2pt + rgb("#4f46e5"), rest: 0.35pt + rgb("#d4d4d8"))' if in_lin else '0.35pt + rgb("#d4d4d8")'
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
         row_cells = [
-            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 3pt, y: 1.0pt))[#text(size: 6.1pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
-            f'table.cell(fill: {bits_fill})[#text(size: 5.6pt)[{bits_disp}]]',
-            f'[#text(size: 5.6pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
+            f'table.cell(align: left, fill: {name_fill}, stroke: {name_stroke}, inset: (x: 2.8pt, y: 0.9pt))[#text(size: 5.9pt, weight: "bold")[{_typst_escape(h["name"])}]{k_tag}{lin_sub}]',
+            f'table.cell(fill: {bits_fill})[#text(size: 5.4pt)[{bits_disp}]]',
+            f'[#text(size: 5.4pt, fill: rgb("#52525b"))[{_typst_escape(fmt_cpb(h["cpb"]))}]]',
         ]
-        for y in years:
-            entry = resolved.get(y)
+        for _lbl, y0, y1 in cols:
+            entry = resolved.get(y0)
             if entry is None:
-                row_cells.append('table.cell(fill: rgb("#fafafa"))[]')
+                fill_empty = 'rgb("#f4f4f5")' if y1 > y0 else 'rgb("#fafafa")'
+                row_cells.append(f'table.cell(fill: {fill_empty})[]')
+            elif y1 > y0:
+                st = entry["status"]
+                col = status_fill[st]
+                ink = status_ink[st]
+                row_cells.append(f'table.cell(fill: rgb("{col}"))[#text(size: 5.2pt, weight: "bold", fill: rgb("{ink}"))[···]]')
             else:
                 st = entry["status"]
                 col = status_fill[st]
                 ev = entry["event"]
-                mark = ""
                 if ev and ev.get("refs"):
                     first = ev["refs"][0]
                     lbl = NOTE_ID_TO_SYM[first.split(":", 1)[1]] if first.startswith("note:") else first
                     cue = status_cue[st]
                     txt = f"{cue}{lbl}"
                     mark = (
-                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 0.9pt, y: 0.4pt), radius: 1.2pt)['
-                        f'#text(size: 4.8pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
+                        f'#box(fill: rgb("#ffffffeb"), inset: (x: 0.8pt, y: 0.35pt), radius: 1.2pt)['
+                        f'#text(size: 4.5pt, weight: "bold", fill: rgb("#111827"))[{_typst_escape(txt)}]]'
                     )
                 else:
                     ink = status_ink[st]
-                    mark = f'#text(size: 5.6pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
+                    mark = f'#text(size: 5.3pt, weight: "bold", fill: rgb("{ink}"))[{_typst_escape(status_cue[st])}]'
                 row_cells.append(f'table.cell(fill: rgb("{col}"))[{mark}]')
         rows.append("    " + ", ".join(row_cells) + ",")
 
-    col_spec = "(118pt, 33pt, 18pt, " + ", ".join(["1fr"] * len(years)) + ")"
+    col_spec = "(" + ", ".join(col_widths) + ")"
     return f"""
 #block(breakable: false, spacing: 4pt)[
   #text(weight: "bold", size: 8.5pt)[{fig_label}: {_typst_escape(title)} ({t_start}–{t_end})]
@@ -1893,7 +2284,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
   #table(
     columns: {col_spec},
     align: center + horizon,
-    inset: (x: 0.5pt, y: 0.8pt),
+    inset: (x: 0.4pt, y: 0.75pt),
     stroke: 0.35pt + rgb("#d4d4d8"),
     fill: (x, y) => if y == 0 {{ rgb("#f4f4f5") }} else {{ white }},
     table.header(
@@ -1986,7 +2377,7 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
   )
   #v(3pt)
   #text(size: 7.4pt, fill: rgb("#52525b"))[
-    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* design lineage. *DES* (1977), *3DES* (1978), *RC4* (1987), and *A5/1* (1987) predate the 1989 timeline start.
+    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo-highlighted rows trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* design lineage.
   ]
 ]
 """

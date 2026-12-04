@@ -75,6 +75,11 @@ class SurveyTests(unittest.TestCase):
         self.assertNotIn("RC5", typ1)
         self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3", html1)
         self.assertIn("Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3", typ1)
+        self.assertIn("'77", typ1)
+        self.assertIn("'78", typ1)
+        self.assertIn("'87", typ1)
+        self.assertIn("cite-popover", html1)
+        self.assertIn("openPopoverForEvent", html1)
         self.assertNotIn("markdeep.min.js", html1)
 
 

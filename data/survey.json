@@ -18,7 +18,7 @@
     },
     "repo_url": "https://github.com/servil-software-factory/hash-function-survey",
     "pdf_filename": "history-of-hash-function-attacks.pdf",
-    "timeline_start": 1989,
+    "timeline_start": 1977,
     "timeline_end": 2026
   },
   "legend_sig": [
@@ -99,8 +99,7 @@
       "name": "DES",
       "kind": "cipher",
       "derived_from": null,
-      "year": 1989,
-      "display_year": "1977*",
+      "year": 1977,
       "bits": 64,
       "bits_label": "64b/56k",
       "bits_collision_risk": "o",
@@ -113,7 +112,7 @@
         "mem": "2^0",
         "refs": ["62"],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): 56-bit key and 64-bit block size were already narrow against exhaustive search and block collisions." },
+          { "year": 1977, "status": "o", "refs": ["61"], "summary": "FIPS PUB 46 (1977): 56-bit key and 64-bit block size were already narrow against exhaustive search and block collisions." },
           { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis recovers a DES key with 2^43 known plaintexts." },
           { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical exhaustive 56-bit DES key recovery in 56 hours (also vulnerable to 2^32 64-bit block birthday collisions)." }
         ]
@@ -124,7 +123,7 @@
         "mem": "2^0",
         "refs": ["62"],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["61"], "summary": "Symmetric cipher (1977): 56-bit key size was vulnerable to dedicated brute-force hardware." },
+          { "year": 1977, "status": "o", "refs": ["61"], "summary": "Symmetric cipher (1977): 56-bit key size was vulnerable to dedicated brute-force hardware." },
           { "year": 1993, "status": "y", "refs": ["63"], "summary": "Matsui (1993): linear cryptanalysis key recovery in 2^43 known plaintexts." },
           { "year": 1998, "status": "r", "refs": ["62"], "summary": "EFF Deep Crack (1998): practical 56-bit key recovery demonstrated in 56 hours." }
         ]
@@ -135,8 +134,7 @@
       "name": "3DES",
       "kind": "cipher",
       "derived_from": "des",
-      "year": 1989,
-      "display_year": "1978*",
+      "year": 1978,
       "bits": 64,
       "bits_label": "64b/112k",
       "bits_collision_risk": "o",
@@ -149,7 +147,7 @@
         "mem": "2^0",
         "refs": ["56"],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["57"], "summary": "Triple-DES (Tuchman 1978; ANSI X9.17/X9.52, FIPS 46-3): 64-bit block size has only a 2^32 birthday bound against block collisions." },
+          { "year": 1978, "status": "o", "refs": ["57"], "summary": "Triple-DES (Tuchman 1978; ANSI X9.17/X9.52, FIPS 46-3): 64-bit block size has only a 2^32 birthday bound against block collisions." },
           { "year": 2016, "status": "r", "refs": ["56"], "summary": "Sweet32 (Bhargavan & Leurent 2016): practical 64-bit block-collision attack against 3DES in TLS and OpenVPN." }
         ]
       },
@@ -159,7 +157,7 @@
         "mem": "2^56",
         "refs": ["57"],
         "events": [
-          { "year": 1989, "status": "g", "refs": ["57"], "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)." }
+          { "year": 1978, "status": "g", "refs": ["57"], "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)." }
         ]
       }
     },
@@ -168,8 +166,7 @@
       "name": "RC4",
       "kind": "cipher",
       "derived_from": null,
-      "year": 1989,
-      "display_year": "1987*",
+      "year": 1987,
       "bits": 128,
       "bits_label": "stream",
       "bits_collision_risk": null,
@@ -182,7 +179,7 @@
         "mem": "2^0",
         "refs": ["66"],
         "events": [
-          { "year": 1989, "status": "g", "refs": ["64"], "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH." },
+          { "year": 1987, "status": "g", "refs": ["64"], "summary": "Designed by Rivest (1987, leaked 1994); once the most widely deployed stream cipher in SSL/TLS, WEP, and SSH." },
           { "year": 1995, "status": "y", "refs": ["65"], "summary": "Roos (1995) and Finney (1994) discovered keystream biases and weak key classes." },
           { "year": 2001, "status": "r", "refs": ["65"], "summary": "Fluhrer–Mantin–Shamir (2001): practical related-IV key recovery broke WEP in minutes." },
           { "year": 2013, "status": "r", "refs": ["66"], "summary": "AlFardan et al. (2013) & Vanhoef–Piessens (2015): practical plaintext recovery against RC4 in TLS (~2^24–2^30 sessions); prohibited in TLS by RFC 7465." }
@@ -194,7 +191,7 @@
         "mem": "2^0",
         "refs": ["66"],
         "events": [
-          { "year": 1989, "status": "g", "refs": ["64"], "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)." },
+          { "year": 1987, "status": "g", "refs": ["64"], "summary": "Symmetric stream cipher (Rivest 1987; variable 40–2048-bit key)." },
           { "year": 1995, "status": "y", "refs": ["65"], "summary": "Early keystream bias and state-correlation weaknesses identified." },
           { "year": 2001, "status": "r", "refs": ["65"], "summary": "Practical key recovery on WEP (FMS 2001) followed by practical TLS plaintext recovery (2013–2015) [66]." }
         ]
@@ -205,8 +202,7 @@
       "name": "A5/1",
       "kind": "cipher",
       "derived_from": null,
-      "year": 1989,
-      "display_year": "1987*",
+      "year": 1987,
       "bits": 64,
       "bits_label": "64k",
       "bits_collision_risk": "o",
@@ -219,7 +215,7 @@
         "mem": "2^0",
         "refs": ["68"],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["67"], "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state." },
+          { "year": 1987, "status": "o", "refs": ["67"], "summary": "GSM cellular stream cipher (1987, reverse-engineered 1999 [67]); 64-bit key and short LFSR state." },
           { "year": 2000, "status": "r", "refs": ["68"], "summary": "Biryukov–Shamir–Wagner (2000) real-time trade-off attack, later demonstrated in seconds with public rainbow tables (Nohl & Paget 2009)." }
         ]
       },
@@ -229,7 +225,7 @@
         "mem": "2^0",
         "refs": ["68"],
         "events": [
-          { "year": 1989, "status": "o", "refs": ["67"], "summary": "64-bit key stream cipher kept secret until reverse-engineered in 1999 [67]." },
+          { "year": 1987, "status": "o", "refs": ["67"], "summary": "64-bit key stream cipher kept secret until reverse-engineered in 1999 [67]." },
           { "year": 2000, "status": "r", "refs": ["68"], "summary": "Practical real-time key recovery against GSM calls (Biryukov–Shamir–Wagner 2000; Nohl & Paget 2009)." }
         ]
       }
