@@ -172,9 +172,10 @@ learned how to make collision-resistant hash functions, and none of the
 prominent secure hash functions designed since that era have succumbed to
 collision attacks.
 
-Or maybe this is just a 15-year-long hiatus, and in the future we'll
-discover how to perform collision attacks against the "modern" secure
-hash functions. Looking in the rearview mirror can't answer that for us.
+Or maybe this is just a 15-year-long hiatus (now more than 25 years as
+of 2026), and in the future we'll discover how to perform collision
+attacks against the "modern" secure hash functions. Looking in the
+rearview mirror can't answer that for us.
 
 ### Practical single-block vs. multi-block attacks
 

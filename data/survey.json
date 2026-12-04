@@ -236,6 +236,7 @@
         "comp": "2^112",
         "mem": "2^56",
         "refs": [
+          "86",
           "57"
         ],
         "events": [
@@ -245,7 +246,7 @@
             "refs": [
               "57"
             ],
-            "summary": "Symmetric cipher: no practical single-key recovery attack against 3-key 3DES (meet-in-the-middle requires ~2^112 comp and 2^56 mem)."
+            "summary": "Published (1978, Tuchman; 3-key 3DES nominal 168-bit key). Meet-in-the-middle (Merkle & Hellman 1981 [86]) takes 2^112 time and 2^56 memory (effective 112-bit key strength per NIST SP 800-67 [57]); no practical single-key recovery attack."
           }
         ]
       }
@@ -494,7 +495,7 @@
         "events": [
           {
             "year": 1989,
-            "status": "y",
+            "status": "o",
             "refs": [
               "21"
             ],
@@ -553,11 +554,11 @@
         "events": [
           {
             "year": 1990,
-            "status": "y",
+            "status": "o",
             "refs": [
               "3"
             ],
-            "summary": "Published by Merkle (1990)."
+            "summary": "Published by Merkle (1990) (128-bit output: 2^64 generic collision bound)."
           },
           {
             "year": 1991,
@@ -620,11 +621,11 @@
         "events": [
           {
             "year": 1990,
-            "status": "y",
+            "status": "o",
             "refs": [
               "22"
             ],
-            "summary": "Published (RFC 1186)."
+            "summary": "Published (RFC 1186) (128-bit output: 2^64 generic collision bound)."
           },
           {
             "year": 1995,
@@ -652,7 +653,7 @@
             "refs": [
               "22"
             ],
-            "summary": "No pre-image attack cheaper than brute force (comp * mem = 2^133 > 2^128)."
+            "summary": "No pre-image attack cheaper than brute force under comp * mem: Zhong & Lai (2010 [5]: 2^94.98 one-block, 2^38 mem -> 2^133 > 2^128), Leurent (FSE 2008 [87]: 2^102, 2^33 blocks mem -> 2^135), and Guo et al. (2010 [16]: 2^99.7, 2^55–2^64 mem; 2^78.4 online needs 2^128 precomputation)."
           }
         ]
       }
@@ -678,11 +679,11 @@
         "events": [
           {
             "year": 1990,
-            "status": "y",
+            "status": "o",
             "refs": [
               "23"
             ],
-            "summary": "Published in RIPE-RACE 1040."
+            "summary": "Published in RIPE-RACE 1040 (128-bit output: 2^64 generic collision bound)."
           },
           {
             "year": 2004,
@@ -713,6 +714,66 @@
       }
     },
     {
+      "id": "idea",
+      "name": "IDEA",
+      "kind": "cipher",
+      "year": 1991,
+      "bits": 64,
+      "bits_label": "64b/128k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": [
+        "78"
+      ],
+      "fig3_name_refs": [
+        "78"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": [
+          "56"
+        ],
+        "events": [
+          {
+            "year": 1991,
+            "status": "o",
+            "refs": [
+              "78"
+            ],
+            "summary": "Published by Lai, Massey & Murphy (EUROCRYPT 1991; PGP 2.x default). 64-bit block limits CBC/CTR modes to 2^32 blocks (~32 GB)."
+          },
+          {
+            "year": 2016,
+            "status": "r",
+            "refs": [
+              "56"
+            ],
+            "summary": "Sweet32 (Bhargavan & Leurent, CCS 2016): practical 64-bit block birthday plaintext recovery (~2^32 blocks) breaks 64-bit ciphers including IDEA in long-lived CBC sessions."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": "2^126",
+        "mem": "2^52",
+        "refs": [
+          "79"
+        ],
+        "events": [
+          {
+            "year": 1991,
+            "status": "g",
+            "refs": [
+              "78"
+            ],
+            "summary": "Best full 8.5-round single-key attack (Khovratovich, Leurent & Rechberger EUROCRYPT 2012 [79]: narrow-biclique 2^126.1 comp, 2^52 data) is far from practical and exceeds brute force under comp * data; weak-key classes affect 2^51 of 2^128 keys."
+          }
+        ]
+      }
+    },
+    {
       "id": "md5",
       "name": "MD5",
       "year": 1992,
@@ -733,11 +794,11 @@
         "events": [
           {
             "year": 1992,
-            "status": "y",
+            "status": "o",
             "refs": [
               "24"
             ],
-            "summary": "Published (RFC 1321)."
+            "summary": "Published (RFC 1321) (128-bit output: 2^64 generic collision bound)."
           },
           {
             "year": 2004,
@@ -833,7 +894,7 @@
             "refs": [
               "25"
             ],
-            "summary": "Best known pre-image attack (Sasaki 2008: 2^225 comp, 2^68 mem) has comp * mem = 2^293 > 2^256."
+            "summary": "Best structural pre-image attack (Sasaki & Aoki ASIACRYPT 2008 [10]: 2^225 comp, 13×2^64 ≈ 2^68 words mem) has comp * mem = 2^293 > 2^256 (Strategy 1 step-reuse accelerated brute force reaches 2^253 memoryless)."
           }
         ]
       }
@@ -897,6 +958,64 @@
               "26"
             ],
             "summary": "No full-round pre-image attack faster than brute force (2^160) is known."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blowfish",
+      "name": "Blowfish",
+      "kind": "cipher",
+      "year": 1993,
+      "bits": 64,
+      "bits_label": "64b/448k",
+      "bits_collision_risk": "o",
+      "cpb": null,
+      "design_refs": [
+        "80"
+      ],
+      "fig3_name_refs": [
+        "80"
+      ],
+      "collision": {
+        "safe": "r",
+        "comp": "2^32",
+        "mem": "2^0",
+        "refs": [
+          "56"
+        ],
+        "events": [
+          {
+            "year": 1993,
+            "status": "o",
+            "refs": [
+              "80"
+            ],
+            "summary": "Published by Bruce Schneier (FSE 1993; long-time OpenVPN and OpenSSH cipher). 64-bit block limits CBC/CTR modes to 2^32 blocks (~32 GB)."
+          },
+          {
+            "year": 2016,
+            "status": "r",
+            "refs": [
+              "56"
+            ],
+            "summary": "Sweet32 (Bhargavan & Leurent, CCS 2016): directly demonstrated practical plaintext recovery against OpenVPN's default 64-bit Blowfish-CBC."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1993,
+            "status": "g",
+            "refs": [
+              "80"
+            ],
+            "summary": "No full 16-round single-key recovery attack is known after 33 years (only reduced-round attacks and weak-key S-box reflection classes)."
           }
         ]
       }
@@ -1120,7 +1239,7 @@
             "refs": [
               "31"
             ],
-            "summary": "Published by Anderson & Biham (1996); no full-round collision attack known."
+            "summary": "Published by Anderson & Biham (FSE 1996; 192-bit, 24 rounds). No standard-IV full-round collision attack is known (standard-IV stops at 19/24 rounds, 2^62), though Mendel & Rijmen (ASIACRYPT 2007 [77]) found a 2^47 free-start collision on 23/24 rounds and a 2^47 pseudo-near-collision on all 24 rounds — leaving a very thin margin."
           }
         ]
       },
@@ -1138,7 +1257,7 @@
             "refs": [
               "31"
             ],
-            "summary": "Best known pre-image attack (Guo 2010: 2^189 comp, 2^8 mem) has comp * mem = 2^197 > 2^192."
+            "summary": "Best full-round pre-image attack (Guo et al. ASIACRYPT 2010 [16]: 2^188.8 first / 2^188.2 second pre-image, 2^8 memory) has comp * mem = 2^196.2 > 2^192."
           }
         ]
       }
@@ -1313,6 +1432,103 @@
               "58"
             ],
             "summary": "Symmetric cipher: best single-key full-round attack (Bogdanov–Khovratovich–Rechberger biclique, ASIACRYPT 2011 [76]: 2^126.1 comp, 2^8 mem on AES-128) has comp * mem = 2^134.1 > 2^128."
+          }
+        ]
+      }
+    },
+    {
+      "id": "twofish",
+      "name": "Twofish",
+      "kind": "cipher",
+      "year": 1998,
+      "bits": 128,
+      "bits_label": "128b/256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "derived_from": "blowfish",
+      "design_refs": [
+        "81"
+      ],
+      "fig3_name_refs": [
+        "81"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "81"
+            ],
+            "summary": "Published by Schneier et al. (1998 AES finalist; OpenPGP RFC 4880, VeraCrypt). 128-bit block cipher derived from Blowfish; no full-round attack known."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "81"
+            ],
+            "summary": "No full 16-round single-key recovery attack known (best attacks reach reduced rounds only)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "serpent",
+      "name": "Serpent",
+      "kind": "cipher",
+      "year": 1998,
+      "bits": 128,
+      "bits_label": "128b/256k",
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": [
+        "82"
+      ],
+      "fig3_name_refs": [
+        "82"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "82"
+            ],
+            "summary": "Published by Anderson, Biham & Knudsen (FSE 1998; AES runner-up; VeraCrypt). Conservative 32-round 128-bit block cipher; no full-round attack known."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 1998,
+            "status": "g",
+            "refs": [
+              "82"
+            ],
+            "summary": "No full 32-round single-key recovery attack known (best attacks still stop at ≤12 of 32 rounds)."
           }
         ]
       }
@@ -1789,6 +2005,52 @@
       }
     },
     {
+      "id": "sm3",
+      "name": "SM3",
+      "year": 2010,
+      "bits": 256,
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": [
+        "83"
+      ],
+      "fig3_name_refs": [
+        "83"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2010,
+            "status": "g",
+            "refs": [
+              "83"
+            ],
+            "summary": "Published by OSCCA (2010; ISO/IEC 10118-3, TLS 1.3 RFC 8998). 256-bit 64-step Merkle–Damgård hash structurally related to SHA-256; full 64 rounds unbroken (best collision attacks reach ~32–34 steps)."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2010,
+            "status": "g",
+            "refs": [
+              "83"
+            ],
+            "summary": "No full 64-step pre-image attack known (best reduced-round attacks reach ~30–34 steps)."
+          }
+        ]
+      }
+    },
+    {
       "id": "blake2",
       "name": "BLAKE2",
       "kind": "hash",
@@ -1832,6 +2094,56 @@
               "44"
             ],
             "summary": "No known pre-image attack cheaper than brute force."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ascon-hash",
+      "name": "Ascon-Hash256",
+      "year": 2014,
+      "bits": 256,
+      "bits_collision_risk": null,
+      "cpb": null,
+      "design_refs": [
+        "84",
+        "85"
+      ],
+      "fig3_name_refs": [
+        "84",
+        "85"
+      ],
+      "collision": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2014,
+            "status": "g",
+            "refs": [
+              "84",
+              "85"
+            ],
+            "summary": "Designed by Dobraunig, Eichlseder, Mendel & Schläffer (CAESAR 2014; NIST LWC winner 2023; standardized as NIST SP 800-232 in Aug 2025 [85]). 256-bit 12-round sponge hash; full 12 rounds unbroken."
+          }
+        ]
+      },
+      "preimage": {
+        "safe": "g",
+        "comp": null,
+        "mem": null,
+        "refs": [],
+        "events": [
+          {
+            "year": 2014,
+            "status": "g",
+            "refs": [
+              "84",
+              "85"
+            ],
+            "summary": "No full 12-round pre-image attack known."
           }
         ]
       }
@@ -1896,7 +2208,7 @@
       "id": "dagger",
       "symbol": "†",
       "label": "MD2 collision status",
-      "text": "For MD2, I marked it as \"maybe\" safe in the collisions column up until 2010 and then marked it as \"no\". This is even though there are no known collision attacks on it better than brute force. This is because MD2's 128-bit output means the brute force attack takes only 2^64 comp and negligible memory to find a collision. To do that much comp has become feasible over the last few years. For example, in 2014 the Bitcoin mining network is doing it approximately every 10 minutes [45], [46]!"
+      "text": "For MD2, I marked it as \"maybe\" safe (small 128-bit width) in the collisions column up until 2010 and then marked it as \"no\". This is even though there is no known collision attack cheaper than brute force under comp * mem (Knudsen et al. 2010 [2] reaches 2^63.3 time with 2^52 memory, giving 2^115.3 >> 2^64). Instead, 2^64 brute-force collisions with negligible memory have become practically feasible for a well-funded attacker [45]."
     },
     {
       "id": "ddagger",
@@ -2145,7 +2457,7 @@
     {
       "id": "49",
       "label": "Smart et al. (2012) “ECRYPT II Yearly Report on Algorithms and Keysizes (2011-2012)”",
-      "url": "https://www.ecrypt.eu.org/"
+      "url": "https://www.keylength.com/en/3/"
     },
     {
       "id": "50",
@@ -2281,6 +2593,61 @@
       "id": "76",
       "label": "Bogdanov, Khovratovich & Rechberger (2011) “Biclique Cryptanalysis of the Full AES”, ASIACRYPT 2011 (ePrint 2011/449)",
       "url": "https://doi.org/10.1007/978-3-642-25385-0_19"
+    },
+    {
+      "id": "77",
+      "url": "https://doi.org/10.1007/978-3-540-76900-2_33",
+      "label": "Florian Mendel and Vincent Rijmen: “Cryptanalysis of the Tiger Hash Function” (ASIACRYPT 2007, LNCS 4833, pp. 536–550, 2007)"
+    },
+    {
+      "id": "78",
+      "url": "https://doi.org/10.1007/3-540-46416-6_2",
+      "label": "Xuejia Lai, James L. Massey, and Sean Murphy: “Markov Ciphers and Differential Cryptanalysis (IPES / IDEA)” (EUROCRYPT 1991, LNCS 547, pp. 17–38, 1991)"
+    },
+    {
+      "id": "79",
+      "url": "https://doi.org/10.1007/978-3-642-29011-4_24",
+      "label": "Dmitry Khovratovich, Gaëtan Leurent, and Christian Rechberger: “Narrow-Bicliques: Cryptanalysis of Full IDEA” (EUROCRYPT 2012, LNCS 7237, pp. 392–410, 2012)"
+    },
+    {
+      "id": "80",
+      "url": "https://doi.org/10.1007/3-540-58108-1_24",
+      "label": "Bruce Schneier: “Description of a New Variable-Length Key, 64-Bit Block Cipher (Blowfish)” (Fast Software Encryption (FSE 1993), LNCS 809, pp. 191–204, 1993)"
+    },
+    {
+      "id": "81",
+      "url": "https://www.schneier.com/academic/paperfiles/paper-twofish-paper.pdf",
+      "label": "Bruce Schneier, John Kelsey, Doug Whiting, David Wagner, Chris Hall, and Niels Ferguson: “Twofish: A 128-Bit Block Cipher” (First AES Candidate Conference (NIST), 1998)"
+    },
+    {
+      "id": "82",
+      "url": "https://doi.org/10.1007/3-540-69710-1_15",
+      "label": "Ross Anderson, Eli Biham, and Lars R. Knudsen: “Serpent: A New Block Cipher Proposal” (Fast Software Encryption (FSE 1998), LNCS 1372, pp. 222–238, 1998)"
+    },
+    {
+      "id": "83",
+      "url": "https://www.rfc-editor.org/rfc/rfc8998",
+      "label": "OSCCA / P. Yang (RFC 8998): “SM3 Cryptographic Hash Algorithm (ISO/IEC 10118-3; ShangMi Cipher Suites for TLS 1.3)” (OSCCA GM/T 0004-2012 / IETF RFC 8998, 2010)"
+    },
+    {
+      "id": "84",
+      "url": "https://doi.org/10.1007/s00145-021-09398-9",
+      "label": "Christoph Dobraunig, Maria Eichlseder, Florian Mendel, and Martin Schläffer: “Ascon v1.2: Lightweight Authenticated Encryption and Hashing” (Journal of Cryptology, vol. 34, article 33 (CAESAR 2014–2019; NIST LWC winner 2023), 2021)"
+    },
+    {
+      "id": "85",
+      "url": "https://doi.org/10.6028/NIST.SP.800-232",
+      "label": "NIST (Meltem Sönmez Turan, Kerry A. McKay, Donghoon Chang, et al.): “Ascon-Based Lightweight Cryptography Standards for Constrained Devices (SP 800-232)” (NIST Special Publication 800-232, 2025)"
+    },
+    {
+      "id": "86",
+      "url": "https://doi.org/10.1145/358699.358718",
+      "label": "Ralph C. Merkle and Martin E. Hellman: “On the Security of Multiple Encryption” (Communications of the ACM, vol. 24, no. 7, pp. 465–467, 1981)"
+    },
+    {
+      "id": "87",
+      "url": "https://doi.org/10.1007/978-3-540-71039-4_26",
+      "label": "Gaëtan Leurent: “MD4 is Not One-Way” (Fast Software Encryption (FSE 2008), LNCS 5086, pp. 412–428, 2008)"
     }
   ],
   "draft_appendix_notes": [

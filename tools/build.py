@@ -2590,16 +2590,16 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             col_x[yy] = (cur_x, w_pt)
         cur_x += w_pt
 
-    # Row vertical positions (matching rows: (14pt, 14pt, ..12.4pt*C, 16pt, ..12.4pt*H))
+    # Row vertical positions (matching rows: (13pt, 13pt, ..10.6pt*C, 14pt, ..10.6pt*H))
     row_y: dict[str, tuple[float, float]] = {}  # id -> (top_pt, height_pt)
-    cy = 14.0 + 14.0
+    cy = 13.0 + 13.0
     for h in ciphers:
-        row_y[h["id"]] = (cy, 12.4)
-        cy += 12.4
-    cy += 16.0
+        row_y[h["id"]] = (cy, 10.6)
+        cy += 10.6
+    cy += 14.0
     for h in hashes:
-        row_y[h["id"]] = (cy, 12.4)
-        cy += 12.4
+        row_y[h["id"]] = (cy, 10.6)
+        cy += 10.6
 
     line_overlays: list[str] = []
     seen_anc_year: dict[int, int] = {}
@@ -2657,7 +2657,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
   {legend_block}#box[
     #table(
       columns: {col_spec},
-      rows: (14pt, 14pt, ..((12.4pt,) * {len(ciphers)}), 16pt, ..((12.4pt,) * {len(hashes)})),
+      rows: (13pt, 13pt, ..((10.6pt,) * {len(ciphers)}), 14pt, ..((10.6pt,) * {len(hashes)})),
       align: center + horizon,
       inset: (x: 0.35pt, y: 0pt),
       stroke: none,
