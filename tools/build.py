@@ -942,7 +942,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     }}
     tr.lineage-row td:first-child {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
     .tl-row.lineage-row td.row-name {{ border-left: 3.5px solid #4f46e5; background: #f5f7ff; }}
-    .tl-table th.col-hash {{ width: 146px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table th.col-hash {{ width: 158px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table.compare-mode th.col-hash {{ width: 184px; }}
     .tl-table th.col-bits {{ width: 54px; }}
 
     /* Interactive Controls */
@@ -1226,12 +1227,86 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       gap: 0.5rem;
     }}
 
-    /* Side-by-side comparison dual strip */
-    .tl-table.compare-mode tbody tr td {{ border-bottom: 2px solid #cbd5e1; }}
-    .cmp-cell {{ padding: 0 !important; }}
-    .cmp-stack {{ display: flex; flex-direction: column; height: 34px; }}
-    .cmp-half {{
-      flex: 1;
+    /* Side-by-side comparison dual strip — distinct shapes + whitespace between schemes */
+    .tl-table.compare-mode {{
+      border-collapse: separate;
+      border-spacing: 0 7px;
+      background: #f8fafc;
+    }}
+    .tl-table.compare-mode thead th {{
+      border-bottom: 1px solid #cbd5e1;
+      background: #fafafa;
+    }}
+    .tl-table.compare-mode tbody tr.tl-row {{
+      background: #ffffff;
+      box-shadow: 0 1px 0 #cbd5e1, 0 -1px 0 #e2e8f0;
+    }}
+    .tl-table.compare-mode tbody tr.tl-row:hover {{
+      box-shadow: 0 0 0 1.5px #3b82f6;
+    }}
+    .tl-table.compare-mode tbody td {{
+      border-bottom: none;
+      height: 32px;
+      padding: 0;
+    }}
+    .tl-table.compare-mode td.row-name {{
+      padding: 0 0.25rem 0 0.65rem;
+    }}
+    .cmp-name-flex {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      height: 32px;
+    }}
+    .cmp-name-main {{
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .cmp-key-stack {{
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 0 0 auto;
+      height: 28px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 800;
+      line-height: 1;
+      text-align: center;
+    }}
+    .cmp-key-c {{
+      height: 16px;
+      width: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 3px 3px 0 0;
+    }}
+    .cmp-key-p {{
+      height: 11px;
+      width: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      border-radius: 0 0 3px 3px;
+    }}
+    .cmp-cell {{ padding: 2px 0 !important; background: #ffffff; border-left: 1px solid rgba(226, 232, 240, 0.7); }}
+    .cmp-stack {{
+      display: flex;
+      flex-direction: column;
+      height: 28px;
+      gap: 1px;
+    }}
+    .cmp-top {{
+      height: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1239,12 +1314,29 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       font-weight: 800;
       line-height: 1;
     }}
-    .cmp-top {{ border-bottom: 1px solid rgba(255, 255, 255, 0.85); }}
+    .cmp-bot {{
+      height: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.56rem;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.08);
+    }}
+    .cmp-top.cmp-cap-l {{ border-top-left-radius: 4px; }}
+    .cmp-bot.cmp-cap-l {{ border-bottom-left-radius: 4px; }}
+    .cmp-top.cmp-cap-r {{ border-top-right-radius: 4px; }}
+    .cmp-bot.cmp-cap-r {{ border-bottom-right-radius: 4px; }}
     .cmp-st-g {{ background: #22c55e; color: #052e16; }}
     .cmp-st-y {{ background: #facc15; color: #422006; }}
     .cmp-st-o {{ background: #fb923c; color: #431407; }}
     .cmp-st-r {{ background: #dc2626; color: #ffffff; }}
-    .cmp-st-empty {{ background: #f9fafb; }}
+    .cmp-bot.cmp-st-g {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 2px, transparent 2px 5px); }}
+    .cmp-bot.cmp-st-y {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 5px); }}
+    .cmp-bot.cmp-st-o {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0 2px, transparent 2px 5px); }}
+    .cmp-bot.cmp-st-r {{ background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0 2px, transparent 2px 5px); }}
+    .cmp-st-empty {{ background: transparent; }}
 
     /* Inspector panel */
     .inspector {{
@@ -1640,17 +1732,23 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         let cellsHtml = '';
         if (state.mode === 'compare') {{
           const SYM = {{ g: '✓', y: '?', o: '!', r: '×' }};
-          cellsHtml = YEARS.map(y => {{
+          cellsHtml = YEARS.map((y, idx) => {{
             const c = item.collision[y];
             const p = item.preimage[y];
+            const prevY = idx > 0 ? YEARS[idx - 1] : null;
+            const nextY = idx + 1 < YEARS.length ? YEARS[idx + 1] : null;
             const after = y > state.year ? 'after-cursor' : '';
             const at = y === state.year ? 'at-cursor' : '';
             const cCls = c ? 'cmp-st-' + c.status : 'cmp-st-empty';
             const pCls = p ? 'cmp-st-' + p.status : 'cmp-st-empty';
+            const cCapL = c && (!prevY || !item.collision[prevY]) ? 'cmp-cap-l' : '';
+            const pCapL = p && (!prevY || !item.preimage[prevY]) ? 'cmp-cap-l' : '';
+            const cCapR = c && (!nextY || !item.collision[nextY]) ? 'cmp-cap-r' : '';
+            const pCapR = p && (!nextY || !item.preimage[nextY]) ? 'cmp-cap-r' : '';
             const cMark = c ? SYM[c.status] : '';
             const pMark = p ? SYM[p.status] : '';
-            const title = c ? `${{h.name}} (${{y}}) — Collisions: ${{STATUS_WORD[c.status]}}; Pre-images: ${{STATUS_WORD[p.status]}}` : `${{h.name}} not yet published in ${{y}}`;
-            return `<td class="tl-cell cmp-cell ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(title)}}"><div class="cmp-stack"><div class="cmp-half cmp-top ${{cCls}}">${{cMark}}</div><div class="cmp-half ${{pCls}}">${{pMark}}</div></div></td>`;
+            const title = c ? `${{h.name}} (${{y}}) — Top (Collisions/Confidentiality): ${{STATUS_WORD[c.status]}}; Bottom (Pre-images/Key Recovery): ${{STATUS_WORD[p.status]}}` : `${{h.name}} not yet published in ${{y}}`;
+            return `<td class="tl-cell cmp-cell ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}" title="${{esc(title)}}"><div class="cmp-stack"><div class="cmp-top ${{cCls}} ${{cCapL}} ${{cCapR}}">${{cMark}}</div><div class="cmp-bot ${{pCls}} ${{pCapL}} ${{pCapR}}">${{pMark}}</div></div></td>`;
           }}).join('');
         }} else {{
           const SYM = {{ g: '✓', y: '?', o: '!', r: '×' }};
@@ -1677,8 +1775,11 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             return `<td class="tl-cell st-${{cell.status}} ${{after}} ${{at}}" data-id="${{esc(h.id)}}" data-year="${{y}}"${{cellTitle}}>${{badge}}</td>`;
           }}).join('');
         }}
+        const nameInner = state.mode === 'compare'
+          ? `<div class="cmp-name-flex"><div class="cmp-name-main">${{esc(h.name)}}${{kBadge}}${{linSub}}</div><div class="cmp-key-stack" aria-hidden="true"><span class="cmp-key-c" title="Top bar: Collisions / Confidentiality">C</span><span class="cmp-key-p" title="Bottom rail: Pre-images / Key Recovery">P</span></div></div>`
+          : `${{esc(h.name)}}${{kBadge}}${{linSub}}`;
         return `<tr class="tl-row ${{selClass}} ${{linClass}}" data-id="${{esc(h.id)}}">` +
-          `<td class="row-name" data-id="${{esc(h.id)}}">${{esc(h.name)}}${{kBadge}}${{linSub}}</td>` +
+          `<td class="row-name" data-id="${{esc(h.id)}}">${{nameInner}}</td>` +
           `<td class="row-bits ${{bitsClass}}">${{esc(bitsTxt)}}</td>` +
           `<td class="row-cpb">${{h.cpb === null ? '?' : h.cpb}}</td>` +
           cellsHtml +
@@ -1686,7 +1787,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       }}).join('');
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.8rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each row shows two stacked strips: <strong>top half = Collisions / Confidentiality</strong>, <strong>bottom half = (Second-)Pre-images / Single-Key Recovery</strong> (status cues: <strong>✓</strong> safe, <strong>?</strong> theoretical, <strong>!</strong> narrow width, <strong>×</strong> broken).</div>'
+        ? '<div style="padding:0.48rem 0.85rem;font-size:0.78rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Each separated band is one scheme: <strong>C (taller solid top bar)</strong> = Collisions / Confidentiality, <strong>P (slimmer striped bottom rail)</strong> = (Second-)Pre-images / Single-Key Recovery.</div>'
         : '<div style="padding:0.4rem 0.8rem;font-size:0.76rem;color:#52525b;background:#fafafa;border-bottom:1px solid #e4e4e7;">Hover or click any numbered citation icon inside the timeline (or inline) for a citation &amp; context pop-up. Scroll horizontally to view all years from <strong>' + T_START + '</strong> to <strong>' + T_END + '</strong>.</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
