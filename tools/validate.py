@@ -115,6 +115,12 @@ def validate(data_path: Path = DATA_PATH, essay_path: Path = ESSAY_PATH) -> list
                 if prev_y is not None:
                     _check(ey > prev_y, f"hash {hid}.{kind}.events years not strictly increasing: {prev_y} -> {ey}", errors)
                 prev_y = ey
+                if h.get("kind") != "cipher" and ev.get("status") in ("r", "y"):
+                    _check(
+                        ev.get("blocks") in ("1", "multi"),
+                        f"hash {hid}.{kind}.events[{idx}] ({ey}) must declare blocks in ('1', 'multi')",
+                        errors,
+                    )
                 for tok in ev.get("refs", []):
                     check_ref_token(tok, f"hash {hid}.{kind}.events[{idx}].refs")
             if events:

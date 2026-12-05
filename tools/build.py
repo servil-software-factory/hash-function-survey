@@ -297,10 +297,15 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         f'</span>'
         for item in ordered_leg
     ) + (
-        '<span class="tufte-key-item" title="Practical (red) attack succeeding on a 1-message-block input; 1B* = fits inside a single padded compression call (MD4 only). All other red hash bars require >= 2 blocks.">'
+        '<span class="tufte-key-item" title="Hash-function attack succeeding on a single message block; 1B* = fits inside 1 padded compression call (MD4 only).">'
         '<span class="sb-tag sb-tag-key">1B</span> '
-        '<strong>1-block practical</strong> '
-        '<span class="muted">(1B* = 1 compression call; all other red hashes require ≥2 blocks)</span>'
+        '<strong>1-block</strong> '
+        '<span class="muted">(1B* = 1 call)</span>'
+        '</span>'
+        '<span class="tufte-key-item" title="Hash-function attack requiring 2 or more message blocks (no single-block attack known for that break).">'
+        '<span class="mb-tag sb-tag-key">MB</span> '
+        '<strong>Multi-block</strong> '
+        '<span class="muted">(≥2 blk)</span>'
         '</span>'
     )
     legend_details = "".join(
@@ -1045,8 +1050,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
     .tl-table.compare-mode tr.tl-group-row td {{
       background: transparent !important;
     }}
-    .tl-table th.col-hash {{ width: 184px; text-align: left; padding-left: 0.65rem; }}
-    .tl-table.compare-mode th.col-hash {{ width: 184px; }}
+    .tl-table th.col-hash {{ width: 258px; text-align: left; padding-left: 0.65rem; }}
+    .tl-table.compare-mode th.col-hash {{ width: 258px; }}
     .tl-table th.col-bits {{ width: 64px; text-align: right; padding: 0 0.45rem; }}
 
     /* Interactive Controls */
@@ -1315,6 +1320,20 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       color: #9e2a2b;
       background: #fef9c3;
       border: 1px solid #d97706;
+      border-radius: 2px;
+      vertical-align: 1px;
+    }}
+    .mb-tag {{
+      display: inline-block;
+      margin-left: 0.28rem;
+      padding: 0 0.24rem;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #1e3a5f;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
       border-radius: 2px;
       vertical-align: 1px;
     }}
@@ -1741,6 +1760,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       .tl-group-label {{ position: sticky; left: 0.45rem; display: inline-block; }}
       .tl-ev-dot {{ font-size: 0.68rem; padding: 4px 2px; }}
       .sb-tag {{ font-size: 0.62rem; color: #7c2d12; border-color: #b45309; }}
+      .mb-tag {{ font-size: 0.62rem; }}
       .cite-popover {{
         left: 8px !important;
         right: 8px !important;
@@ -1950,8 +1970,17 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const fig2Heading = h.kind === 'cipher' ? 'Single-Key Recovery Resistance' : '(Second-)Pre-image Resistance';
       const yrDisp = h.display_year || h.year;
       const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
+      const renderBlockBadge = (ev) => {{
+        if (h.kind === 'cipher' || !ev || !ev.blocks) return '';
+        if (ev.blocks === '1') {{
+          const lbl = ev.single_call ? '1B*' : '1B';
+          const tip = ev.single_call ? 'Single padded compression call (<56 bytes)' : 'Single-block attack (1 message block)';
+          return ` <span class="sb-tag" title="${{tip}}">${{lbl}}</span>`;
+        }}
+        return ' <span class="mb-tag" title="Multi-block attack (requires >= 2 message blocks)">MB</span>';
+      }};
       const renderEvList = (evs) => evs.map(ev =>
-        `<li><strong>${{ev.year}}</strong> <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span> — ${{esc(ev.summary)}} ${{refLinks(ev.refs)}}</li>`
+        `<li><strong>${{ev.year}}</strong> <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span>${{renderBlockBadge(ev)}} — ${{esc(ev.summary)}} ${{refLinks(ev.refs)}}</li>`
       ).join('');
 
       box.innerHTML = `
@@ -1980,7 +2009,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const yrHeaders = YEARS.map(y => {{
         const major = (y === T_START || y % 5 === 0 || y === T_END) ? 'yr-major' : '';
         const sel = (state.year < T_END && y === state.year) ? 'yr-selected' : '';
-        const lbl = (y === T_START || y === 2000) ? `'${{String(y).slice(2)}}` : String(y).slice(2);
+        const lbl = (y === T_START) ? `'${{String(y).slice(2)}}` : String(y).slice(2);
         return `<th class="yr-hdr ${{major}} ${{sel}}" data-year="${{y}}" title="Set snapshot year to ${{y}}">${{lbl}}</th>`;
       }}).join('');
 
@@ -1992,13 +2021,21 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         const linSub = parent
           ? `<span class="derived-tag">(${{esc(parent.name)}})</span>`
           : '';
-        const modeEvents = state.mode === 'preimage'
+        const modeEvents = (state.mode === 'preimage'
           ? (h.preimage.events || [])
-          : (h.collision.events || []);
-        const sbEv = modeEvents.find(e => e.single_block && e.status === 'r');
-        const sbTag = (state.mode !== 'compare' && sbEv)
-          ? `<span class="sb-tag" title="${{sbEv.single_call ? 'Practical 1-block attack fitting inside 1 single padded compression call (<56 bytes)' : 'Practical 1-message-block attack (padded hashing still takes 2 compression calls)'}}">${{sbEv.single_call ? '1B*' : '1B'}}</span>`
-          : '';
+          : (h.collision.events || [])).filter(e => e.year <= state.year);
+        let sbTag = '';
+        if (state.mode !== 'compare' && h.kind !== 'cipher') {{
+          const redEvs = modeEvents.filter(e => e.status === 'r' && e.blocks);
+          const atkEvs = redEvs.length ? redEvs : modeEvents.filter(e => e.status === 'y' && e.blocks);
+          const sbEv = atkEvs.find(e => e.blocks === '1');
+          const mbEv = atkEvs.find(e => e.blocks === 'multi');
+          if (sbEv) {{
+            sbTag = `<span class="sb-tag" title="${{sbEv.single_call ? 'Single-block attack fitting inside 1 single padded compression call (<56 bytes)' : 'Single-block attack (1 message block)'}}">${{sbEv.single_call ? '1B*' : '1B'}}</span>`;
+          }} else if (mbEv) {{
+            sbTag = `<span class="mb-tag" title="Multi-block only (requires >= 2 message blocks)">MB</span>`;
+          }}
+        }}
         const bitsTxt = h.bits_label || h.bits;
         let cellsHtml = '';
         if (state.mode === 'compare') {{
@@ -2923,12 +2960,17 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             lin_sub = f' #text(size: 5.2pt, style: "italic", fill: rgb("#78716c"))[({p_name})]'
         else:
             lin_sub = ""
-        sb_ev = next((e for e in h[kind]["events"] if e.get("single_block") and e.get("status") == "r"), None)
-        if sb_ev:
-            sb_lbl = r"1B\*" if sb_ev.get("single_call") else "1B"
-            sb_mark = f' #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#9e2a2b"))[{sb_lbl}]]'
-        else:
-            sb_mark = ""
+        sb_mark = ""
+        if h.get("kind") != "cipher":
+            red_evs = [e for e in h[kind]["events"] if e.get("status") == "r" and e.get("blocks")]
+            atk_evs = red_evs if red_evs else [e for e in h[kind]["events"] if e.get("status") == "y" and e.get("blocks")]
+            sb_ev = next((e for e in atk_evs if e.get("blocks") == "1"), None)
+            mb_ev = next((e for e in atk_evs if e.get("blocks") == "multi"), None)
+            if sb_ev:
+                sb_lbl = r"1B\*" if sb_ev.get("single_call") else "1B"
+                sb_mark = f' #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#9e2a2b"))[{sb_lbl}]]'
+            elif mb_ev:
+                sb_mark = ' #box(fill: rgb("#e2e8f0"), stroke: 0.45pt + rgb("#94a3b8"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#1e3a5f"))[MB]]'
         name_ink = '#3b3b8f' if in_lin else '#1c1917'
         name_stroke = '(left: 1.8pt + rgb("#3b3b8f"), bottom: 0.35pt + rgb("#ecece6"), top: none, right: none)' if in_lin else '(bottom: 0.35pt + rgb("#ecece6"), x: none, top: none)'
         bits_disp = _typst_escape(h.get("bits_label", str(h["bits"])))
@@ -3109,7 +3151,8 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
     return (
         "#block(breakable: false, spacing: 2pt)[\n"
         "  " + " #h(7pt) ".join(items)
-        + ' #h(8pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block practical (1B\\* = 1 call; other red ≥2 blk)]'
+        + ' #h(7pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block (1B\\* = 1 call)]'
+        + ' #h(5pt) #box(fill: rgb("#e2e8f0"), stroke: 0.45pt + rgb("#94a3b8"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#1e3a5f"))[MB]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[multi-block (≥2 blk)]'
         + ' #h(7pt) #text(size: 6.2pt, fill: rgb("#78716c"))[\\/\\/ 1980–86]\n'
         "]\n"
     )

@@ -226,7 +226,9 @@
             "refs": [
               "89"
             ],
-            "summary": "Gideon Yuval (“How to Swindle Rabin”, Cryptologia 1979): invented the birthday collision attack specifically to break Rabin's 64-bit hash in 2^32 evaluations."
+            "summary": "Gideon Yuval (“How to Swindle Rabin”, Cryptologia 1979): invented the birthday collision attack specifically to break Rabin's 64-bit hash in 2^32 evaluations.",
+            "blocks": "1",
+            "single_block": true
           }
         ]
       },
@@ -254,7 +256,8 @@
               "90",
               "91"
             ],
-            "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB). (A 64-bit CBC-prefixed patch suggested by Merkle was likewise broken for pre-images in O(2^32) by PGV CRYPTO '93 [91] Sec. 6.)"
+            "summary": "Ralph Merkle (1979 PhD thesis; analyzed in Preneel–Govaerts–Vandewalle CRYPTO '93 [91]): lacking feed-forward, a 2-block meet-in-the-middle backward attack finds pre-images in 2^32 time and 2^32 memory (~32 GB). (A 64-bit CBC-prefixed patch suggested by Merkle was likewise broken for pre-images in O(2^32) by PGV CRYPTO '93 [91] Sec. 6.)",
+            "blocks": "multi"
           }
         ]
       },
@@ -354,7 +357,9 @@
               "90",
               "89"
             ],
-            "summary": "Ralph Merkle's 1979 PhD thesis (also Davies–Price '84; analyzed in PGV CRYPTO '93 [91] Sec. 6): CBC-prefixed DES patch to Rabin's 64-bit hash to block backward MitM; still 64-bit output, so Yuval's 2^32 birthday collision attack [89] applies immediately."
+            "summary": "Ralph Merkle's 1979 PhD thesis (also Davies–Price '84; analyzed in PGV CRYPTO '93 [91] Sec. 6): CBC-prefixed DES patch to Rabin's 64-bit hash to block backward MitM; still 64-bit output, so Yuval's 2^32 birthday collision attack [89] applies immediately.",
+            "blocks": "1",
+            "single_block": true
           }
         ]
       },
@@ -380,7 +385,8 @@
             "refs": [
               "91"
             ],
-            "summary": "Preneel, Govaerts & Vandewalle (CRYPTO '93 [91] Sec. 6): decoupled CBC prefix/suffix meet-in-the-middle finds pre-images in O(2^32) encryptions and O(2^32) memory (~32 GB, practical)."
+            "summary": "Preneel, Govaerts & Vandewalle (CRYPTO '93 [91] Sec. 6): decoupled CBC prefix/suffix meet-in-the-middle finds pre-images in O(2^32) encryptions and O(2^32) memory (~32 GB, practical).",
+            "blocks": "multi"
           }
         ]
       }
@@ -645,7 +651,9 @@
               "note:dagger",
               "45"
             ],
-            "summary": "2^64 brute-force collision work became practically feasible (see Note [†])."
+            "summary": "2^64 brute-force collision work became practically feasible (see Note [†]).",
+            "blocks": "1",
+            "single_block": true
           }
         ]
       },
@@ -706,7 +714,9 @@
             "refs": [
               "62"
             ],
-            "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours."
+            "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours.",
+            "blocks": "1",
+            "single_block": true
           }
         ]
       },
@@ -764,7 +774,8 @@
             "refs": [
               "19"
             ],
-            "summary": "Practical 1-block (48-byte) collision by Biham & Shamir differential cryptanalysis (2^12.5 time & memory; made memoryless by Biham 2008 [4]; Snefru appends a separate length block -> 2 compression calls)."
+            "summary": "Practical 1-block (48-byte) collision by Biham & Shamir differential cryptanalysis (2^12.5 time & memory; made memoryless by Biham 2008 [4]; Snefru appends a separate length block -> 2 compression calls).",
+            "blocks": "1"
           }
         ]
       },
@@ -792,7 +803,8 @@
             "refs": [
               "19"
             ],
-            "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block (48-byte) second-pre-image in 2^24 comp (2 compression calls with length block); Biham (2008 [4]) added a 2^32 compression-function first pre-image."
+            "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block (48-byte) second-pre-image in 2^24 comp (2 compression calls with length block); Biham (2008 [4]) added a 2^32 compression-function first pre-image.",
+            "blocks": "1"
           }
         ]
       },
@@ -833,7 +845,8 @@
             "refs": [
               "20"
             ],
-            "summary": "Practical 1-block (64-byte) collisions by Dobbertin (1995), improved to <2^2 comp by Wang et al. (2004 [7]) and Naito et al. (2006 [6]). Unique in this survey: Wang's differential leaves padding and length words untouched, making MD4 the only hash ever broken inside a single padded compression call (<56 bytes)."
+            "summary": "Practical 1-block (64-byte) collisions by Dobbertin (1995), improved to <2^2 comp by Wang et al. (2004 [7]) and Naito et al. (2006 [6]). Unique in this survey: Wang's differential leaves padding and length words untouched, making MD4 the only hash ever broken inside a single padded compression call (<56 bytes).",
+            "blocks": "1"
           }
         ]
       },
@@ -891,7 +904,8 @@
             "refs": [
               "7"
             ],
-            "summary": "Practical 1-block (64-byte) collisions by Wang et al. (2004, 2^18 comp in [36]); modifies length word m15, so full padded hashing requires 2 compression calls."
+            "summary": "Practical 1-block (64-byte) collisions by Wang et al. (2004, 2^18 comp in [36]); modifies length word m15, so full padded hashing requires 2 compression calls.",
+            "blocks": "1"
           }
         ]
       },
@@ -1007,7 +1021,8 @@
             "refs": [
               "7"
             ],
-            "summary": "Practical 2-block collisions by Wang et al. (2004); refined to 2^24.1 comp by Stevens (2007 [9]) and used in Rogue CA chosen-prefix attack (2009 [18])."
+            "summary": "Practical 2-block collisions by Wang et al. (2004); refined to 2^24.1 comp by Stevens (2007 [9]) and used in Rogue CA chosen-prefix attack (2009 [18]).",
+            "blocks": "multi"
           },
           {
             "year": 2012,
@@ -1016,7 +1031,8 @@
             "refs": [
               "74"
             ],
-            "summary": "First practical 1-block (64-byte) MD5 collisions (Xie & Feng 2010; Stevens 2012 [74]): 2^49.8 comp — 2^25.7 (~54M×) harder than 2-block MD5, and still requires a second padding call (no <56-byte single-compression-call MD5 collision is known)."
+            "summary": "First practical 1-block (64-byte) MD5 collisions (Xie & Feng 2010; Stevens 2012 [74]): 2^49.8 comp — 2^25.7 (~54M×) harder than 2-block MD5, and still requires a second padding call (no <56-byte single-compression-call MD5 collision is known).",
+            "blocks": "1"
           }
         ]
       },
@@ -1078,7 +1094,8 @@
             "refs": [
               "11"
             ],
-            "summary": "Practical 1-block (128-byte) collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp), improved to <2^7 comp by Wang et al. (2004 [7]); uses the full 1024-bit block so padded hashing takes 2 compression calls. (4- and 5-pass HAVAL required 2-block messages in Yu et al. 2006 [12].)"
+            "summary": "Practical 1-block (128-byte) collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp), improved to <2^7 comp by Wang et al. (2004 [7]); uses the full 1024-bit block so padded hashing takes 2 compression calls. (4- and 5-pass HAVAL required 2-block messages in Yu et al. 2006 [12].)",
+            "blocks": "1"
           }
         ]
       },
@@ -1136,7 +1153,9 @@
               "note:ddagger",
               "54"
             ],
-            "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55])."
+            "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55]).",
+            "blocks": "1",
+            "single_block": true
           },
           {
             "year": 2005,
@@ -1144,7 +1163,8 @@
             "refs": [
               "27"
             ],
-            "summary": "Practical 4-block collisions by Biham et al. (announced CRYPTO 2004, EUROCRYPT 2005, 2^51); improved to 2-block 2^33.6 comp (~1 hour) by Manuel & Peyrin (FSE 2008 [13])."
+            "summary": "Practical 4-block collisions by Biham et al. (announced CRYPTO 2004, EUROCRYPT 2005, 2^51); improved to 2-block 2^33.6 comp (~1 hour) by Manuel & Peyrin (FSE 2008 [13]).",
+            "blocks": "multi"
           }
         ]
       },
@@ -1316,7 +1336,8 @@
             "refs": [
               "15"
             ],
-            "summary": "Wang, Yin & Yu (CRYPTO 2005): first 2-block collision attack on full 80-step SHA-1 (<2^69 comp)."
+            "summary": "Wang, Yin & Yu (CRYPTO 2005): first 2-block collision attack on full 80-step SHA-1 (<2^69 comp).",
+            "blocks": "multi"
           },
           {
             "year": 2013,
@@ -1324,7 +1345,8 @@
             "refs": [
               "51"
             ],
-            "summary": "Stevens (EUROCRYPT 2013): optimal joint local-collision analysis (~2^61 theoretical identical-prefix cost)."
+            "summary": "Stevens (EUROCRYPT 2013): optimal joint local-collision analysis (~2^61 theoretical identical-prefix cost).",
+            "blocks": "multi"
           },
           {
             "year": 2017,
@@ -1332,7 +1354,8 @@
             "refs": [
               "53"
             ],
-            "summary": "SHAttered (Stevens et al., Feb 2017): first practical 2-block SHA-1 collision demonstrated (~2^63.1 compressions)."
+            "summary": "SHAttered (Stevens et al., Feb 2017): first practical 2-block SHA-1 collision demonstrated (~2^63.1 compressions).",
+            "blocks": "multi"
           },
           {
             "year": 2020,
@@ -1340,7 +1363,8 @@
             "refs": [
               "75"
             ],
-            "summary": "SHA-1 is a Shambles (Leurent & Peyrin, USENIX Security 2020): first practical chosen-prefix collision (~2^63.4 comp, ~$45k GPU cost), forging a PGP/GnuPG signature."
+            "summary": "SHA-1 is a Shambles (Leurent & Peyrin, USENIX Security 2020): first practical chosen-prefix collision (~2^63.4 comp, ~$45k GPU cost), forging a PGP/GnuPG signature.",
+            "blocks": "multi"
           }
         ]
       },
@@ -1615,7 +1639,8 @@
             "refs": [
               "34"
             ],
-            "summary": "Theoretical multi-block collision attack (2^82 comp, negligible mem) by Rijmen et al. (FSE 2002)."
+            "summary": "Theoretical multi-block collision attack (2^82 comp, negligible mem) by Rijmen et al. (FSE 2002).",
+            "blocks": "multi"
           },
           {
             "year": 2007,
@@ -1623,7 +1648,8 @@
             "refs": [
               "17"
             ],
-            "summary": "Instantaneous practical 35-block collisions (2^6 state-update evaluations) by Daemen & Van Assche (FSE 2007)."
+            "summary": "Instantaneous practical 35-block collisions (2^6 state-update evaluations) by Daemen & Van Assche (FSE 2007).",
+            "blocks": "multi"
           }
         ]
       },
