@@ -332,9 +332,9 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
     hash_count = len(data["hashes"]) - cipher_count
     cipher_note = (
         '<div class="cipher-note">'
-        'Primitives are grouped into <strong>Symmetric Ciphers</strong> and <strong>Hash Functions</strong> on two shared axes: '
-        '<strong>Figure 1</strong> tracks practical breaks (<em>collisions</em> for hashes; <em>confidentiality, distinguisher, or block-birthday breaks</em> for ciphers); '
-        '<strong>Figure 2</strong> tracks inversion (<em>(second-)pre-images</em> for hashes; <em>single-key recovery</em> for ciphers).'
+        '<strong>Symmetric Ciphers</strong> and <strong>Hash Functions</strong> are grouped separately with their own security properties: '
+        'in <strong>Figure 1</strong>, ciphers track <em>distinguisher, keystream-bias, and block-birthday breaks</em> while hashes track <em>collision resistance</em>; '
+        'in <strong>Figure 2</strong>, ciphers track <em>single-key recovery</em> while hashes track <em>(second-)pre-image resistance</em>.'
         '</div>'
     )
     t_start = data["meta"]["timeline_start"]
@@ -354,8 +354,8 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
 
   <div class="controls-bar" role="region" aria-label="Timeline controls">
     <div class="seg-group" role="tablist" aria-label="Attack class view">
-      <button type="button" class="seg-btn active" data-mode="collision" role="tab" aria-selected="true">Figure 1: Collisions &amp; Confidentiality</button>
-      <button type="button" class="seg-btn" data-mode="preimage" role="tab" aria-selected="false">Figure 2: (Second-)Pre-images &amp; Key Recovery</button>
+      <button type="button" class="seg-btn active" data-mode="collision" role="tab" aria-selected="true">Figure 1: Collisions (Hashes) · Distinguishers (Ciphers)</button>
+      <button type="button" class="seg-btn" data-mode="preimage" role="tab" aria-selected="false">Figure 2: Pre-images (Hashes) · Key Recovery (Ciphers)</button>
       <button type="button" class="seg-btn" data-mode="compare" role="tab" aria-selected="false">Stacked Comparison</button>
     </div>
 
@@ -395,90 +395,86 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
 
 
 def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[str, Any]) -> str:
-    rows_html = []
     status_rank = {"r": 0, "y": 1, "o": 2, "g": 3}
     by_id = {h["id"]: h for h in data["hashes"]}
     lineage_ids = {cid for lin in data.get("lineages", []) for cid in lin["chain"]}
-    for h in data["hashes"]:
-        name_refs = _html_ref_tokens(h["fig3_name_refs"], refs, notes)
-        kind = h.get("kind", "hash")
-        kind_badge = (
-            ' <span class="kind-badge kind-cipher">cipher</span>'
-            if kind == "cipher"
-            else ' <span class="kind-badge kind-hash">hash</span>'
-        )
-        parent_id = h.get("derived_from")
-        if parent_id:
-            parent_name = html.escape(by_id[parent_id]["name"])
-            lineage_sub = f'<div class="derived-tag">↳ derived from {parent_name}</div>'
-        elif h["id"] in lineage_ids:
-            lineage_sub = '<div class="derived-tag">● Salsa20 → BLAKE3 root</div>'
-        else:
-            lineage_sub = ""
-        name_cell = (
-            f'<strong>{html.escape(h["name"])}</strong>{kind_badge}'
-            + (f' <span class="row-refs">{name_refs}</span>' if name_refs else "")
-            + lineage_sub
-        )
-        c = h["collision"]
-        p = h["preimage"]
-        c_lbl = STATUS_META[c["safe"]]["label"]
-        p_lbl = STATUS_META[p["safe"]]["label"]
-        cpb_sort = h["cpb"] if h["cpb"] is not None else 1e9
-        c_refs_html = _html_ref_tokens(c["refs"], refs, notes) or '<span class="muted">—</span>'
-        p_refs_html = _html_ref_tokens(p["refs"], refs, notes) or '<span class="muted">—</span>'
-        cls_list = []
-        if h["id"] in lineage_ids:
-            cls_list.append("lineage-row")
-        if kind == "cipher":
-            cls_list.append("cipher-row")
-        row_cls = f' class="{" ".join(cls_list)}"' if cls_list else ""
-        year_disp = html.escape(h.get("display_year", str(h["year"])))
-        bits_disp = html.escape(h.get("bits_label", str(h["bits"])))
-        rows_html.append(
-            f'<tr{row_cls} data-hash-id="{html.escape(h["id"])}" '
-            f'data-name="{html.escape(h["name"].lower())}" '
-            f'data-year="{h["year"]}" '
-            f'data-bits="{h["bits"]}" '
-            f'data-cpb="{cpb_sort}" '
-            f'data-csafe="{status_rank[c["safe"]]}" '
-            f'data-ccomp="{parse_comp_exp(c["comp"])}" '
-            f'data-psafe="{status_rank[p["safe"]]}" '
-            f'data-pcomp="{parse_comp_exp(p["comp"])}">'
-            f'<td>{name_cell}</td>'
-            f'<td class="num">{year_disp}</td>'
-            f'<td class="num">{bits_disp}</td>'
-            f'<td class="num">{fmt_cpb(h["cpb"])}</td>'
-            f'<td class="cell-center"><span class="pill pill-{c["safe"]}">{c_lbl}</span></td>'
-            f'<td class="num">{_html_comp(c["comp"])}</td>'
-            f'<td class="num">{_html_comp(c["mem"])}</td>'
-            f'<td class="cell-center">{c_refs_html}</td>'
-            f'<td class="cell-center"><span class="pill pill-{p["safe"]}">{p_lbl}</span></td>'
-            f'<td class="num">{_html_comp(p["comp"])}</td>'
-            f'<td class="num">{_html_comp(p["mem"])}</td>'
-            f'<td class="cell-center">{p_refs_html}</td>'
-            f'</tr>'
-        )
 
-    return f"""
-<figure class="card figure-block" id="figure-3">
-  <figcaption class="fig-head">
-    <span class="fig-num">Figure 3</span>
-    <span class="fig-title">Survey of the best known attacks on secure hash functions</span>
-    <span class="fig-hint">Click column headers to sort</span>
-  </figcaption>
-  <div class="table-wrap">
-    <table class="data-table survey-table" id="survey-table">
+    def render_rows(items: list[dict[str, Any]]) -> str:
+        out = []
+        for h in items:
+            name_refs = _html_ref_tokens(h["fig3_name_refs"], refs, notes)
+            kind = h.get("kind", "hash")
+            parent_id = h.get("derived_from")
+            if parent_id:
+                parent_name = html.escape(by_id[parent_id]["name"])
+                lineage_sub = f'<div class="derived-tag">↳ derived from {parent_name}</div>'
+            elif h["id"] in lineage_ids:
+                lineage_sub = '<div class="derived-tag">● Salsa20 → BLAKE3 root</div>'
+            else:
+                lineage_sub = ""
+            name_cell = (
+                f'<strong>{html.escape(h["name"])}</strong>'
+                + (f' <span class="row-refs">{name_refs}</span>' if name_refs else "")
+                + lineage_sub
+            )
+            c = h["collision"]
+            p = h["preimage"]
+            c_lbl = STATUS_META[c["safe"]]["label"]
+            p_lbl = STATUS_META[p["safe"]]["label"]
+            cpb_sort = h["cpb"] if h["cpb"] is not None else 1e9
+            c_refs_html = _html_ref_tokens(c["refs"], refs, notes) or '<span class="muted">—</span>'
+            p_refs_html = _html_ref_tokens(p["refs"], refs, notes) or '<span class="muted">—</span>'
+            cls_list = []
+            if h["id"] in lineage_ids:
+                cls_list.append("lineage-row")
+            if kind == "cipher":
+                cls_list.append("cipher-row")
+            row_cls = f' class="{" ".join(cls_list)}"' if cls_list else ""
+            year_disp = html.escape(h.get("display_year", str(h["year"])))
+            bits_disp = html.escape(h.get("bits_label", str(h["bits"])))
+            out.append(
+                f'<tr{row_cls} data-hash-id="{html.escape(h["id"])}" '
+                f'data-name="{html.escape(h["name"].lower())}" '
+                f'data-year="{h["year"]}" '
+                f'data-bits="{h["bits"]}" '
+                f'data-cpb="{cpb_sort}" '
+                f'data-csafe="{status_rank[c["safe"]]}" '
+                f'data-ccomp="{parse_comp_exp(c["comp"])}" '
+                f'data-psafe="{status_rank[p["safe"]]}" '
+                f'data-pcomp="{parse_comp_exp(p["comp"])}">'
+                f'<td>{name_cell}</td>'
+                f'<td class="num">{year_disp}</td>'
+                f'<td class="num">{bits_disp}</td>'
+                f'<td class="num">{fmt_cpb(h["cpb"])}</td>'
+                f'<td class="cell-center"><span class="pill pill-{c["safe"]}">{c_lbl}</span></td>'
+                f'<td class="num">{_html_comp(c["comp"])}</td>'
+                f'<td class="num">{_html_comp(c["mem"])}</td>'
+                f'<td class="cell-center">{c_refs_html}</td>'
+                f'<td class="cell-center"><span class="pill pill-{p["safe"]}">{p_lbl}</span></td>'
+                f'<td class="num">{_html_comp(p["comp"])}</td>'
+                f'<td class="num">{_html_comp(p["mem"])}</td>'
+                f'<td class="cell-center">{p_refs_html}</td>'
+                f'</tr>'
+            )
+        return "".join(out)
+
+    ciphers = [h for h in data["hashes"] if h.get("kind") == "cipher"]
+    hashes = [h for h in data["hashes"] if h.get("kind") != "cipher"]
+
+    def make_table(tid: str, heading: str, name_col: str, bits_col: str, g1: str, g2: str, items: list[dict[str, Any]]) -> str:
+        return f"""
+  <div class="table-wrap" style="margin-top:0.5rem;">
+    <table class="data-table survey-table" id="{tid}">
       <thead>
         <tr class="group-header">
-          <th colspan="4">Primitive</th>
-          <th colspan="4" class="group-coll">Collisions / Confidentiality</th>
-          <th colspan="4" class="group-pre">(Second-)Pre-images / Key Recovery</th>
+          <th colspan="4">{heading} ({len(items)})</th>
+          <th colspan="4" class="group-coll">{g1}</th>
+          <th colspan="4" class="group-pre">{g2}</th>
         </tr>
         <tr>
-          <th class="sortable" data-sort="name" data-type="str">Primitive <span class="sort-ind"></span></th>
+          <th class="sortable" data-sort="name" data-type="str">{name_col} <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="year" data-type="num">Year <span class="sort-ind"></span></th>
-          <th class="sortable num" data-sort="bits" data-type="num">Bits <span class="sort-ind"></span></th>
+          <th class="sortable num" data-sort="bits" data-type="num">{bits_col} <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="cpb" data-type="num">cpb <a class="cite cite-note" href="#note-star" data-cite="note-star" title="Note [*]: Cycles per byte">[*]</a> <span class="sort-ind"></span></th>
           <th class="sortable cell-center" data-sort="csafe" data-type="num">Safe? <span class="sort-ind"></span></th>
           <th class="sortable num" data-sort="ccomp" data-type="num">comp <span class="sort-ind"></span></th>
@@ -491,12 +487,41 @@ def render_html_figure3(data: dict[str, Any], refs: dict[str, Any], notes: dict[
         </tr>
       </thead>
       <tbody>
-        {''.join(rows_html)}
+        {render_rows(items)}
       </tbody>
     </table>
-  </div>
+  </div>"""
+
+    ciphers_tbl = make_table(
+        "survey-table-ciphers",
+        "Symmetric Ciphers",
+        "Cipher",
+        "Key/Blk",
+        "Distinguisher / Birthday / Bias",
+        "Single-Key Recovery",
+        ciphers,
+    )
+    hashes_tbl = make_table(
+        "survey-table-hashes",
+        "Hash Functions",
+        "Hash Function",
+        "Bits",
+        "Collision Resistance",
+        "(Second-)Pre-image Resistance",
+        hashes,
+    )
+
+    return f"""
+<figure class="card figure-block" id="figure-3">
+  <figcaption class="fig-head">
+    <span class="fig-num">Figure 3</span>
+    <span class="fig-title">Survey of the best known attacks on symmetric ciphers and hash functions</span>
+    <span class="fig-hint">Click column headers to sort</span>
+  </figcaption>
+{ciphers_tbl}
+{hashes_tbl}
   <div class="table-legend">
-    <span><strong>bits:</strong> output size in bits</span>
+    <span><strong>Key/Blk &amp; Bits:</strong> key/block bits (ciphers) or digest size in bits (hashes)</span>
     <span><strong>cpb:</strong> cycles per byte <a class="cite cite-note" href="#note-star" data-cite="note-star">[*]</a></span>
     <span><strong>comp:</strong> approximate computation required</span>
     <span><strong>mem:</strong> approximate memory required</span>
@@ -1921,7 +1946,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const parent = h.derived_from ? BY_ID[h.derived_from] : null;
       const linInfo = parent ? ` &middot; Derived from <strong>${{esc(parent.name)}}</strong>` : (LINEAGE_SET.has(h.id) ? ' &middot; <strong>Salsa20 → BLAKE3 lineage root</strong>' : '');
       const kindLabel = h.kind === 'cipher' ? 'Symmetric cipher' : 'Hash function';
-      const fig1Heading = h.kind === 'cipher' ? 'Confidentiality / Birthday / Distinguisher' : 'Collision Resistance';
+      const fig1Heading = h.kind === 'cipher' ? 'Distinguisher / Birthday / Bias' : 'Collision Resistance';
       const fig2Heading = h.kind === 'cipher' ? 'Single-Key Recovery Resistance' : '(Second-)Pre-image Resistance';
       const yrDisp = h.display_year || h.year;
       const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
@@ -2032,20 +2057,26 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
           `</tr>`;
       }}
 
-      // Group structurally into Symmetric Ciphers vs Hash Functions (unless filtered to one class)
+      // Group structurally into Symmetric Ciphers vs Hash Functions, each labeled with its own security property
       const ciphers = visible.filter(it => it.h.kind === 'cipher');
       const hashes = visible.filter(it => it.h.kind !== 'cipher');
       const colSpanAll = YEARS.length + 3;
+      const cipherProp = state.mode === 'preimage'
+        ? 'Key Recovery'
+        : (state.mode === 'compare' ? 'Upper: Distinguishers · Lower: Key Recovery' : 'Distinguishers & Birthday');
+      const hashProp = state.mode === 'preimage'
+        ? 'Pre-images'
+        : (state.mode === 'compare' ? 'Upper: Collisions · Lower: Pre-images' : 'Collisions');
       let rowsHtml = '';
-      if (ciphers.length && hashes.length) {{
-        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label">Symmetric Ciphers (${{ciphers.length}})</span></td></tr>` + ciphers.map(renderRow).join('');
-        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label">Hash Functions (${{hashes.length}})</span></td></tr>` + hashes.map(renderRow).join('');
-      }} else {{
-        rowsHtml = visible.map(renderRow).join('');
+      if (ciphers.length) {{
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label" style="position:relative;z-index:3;background:#ffffff;padding-right:6px;">Symmetric Ciphers (${{ciphers.length}}) — ${{cipherProp}}</span></td></tr>` + ciphers.map(renderRow).join('');
+      }}
+      if (hashes.length) {{
+        rowsHtml += `<tr class="tl-group-row"><td colspan="${{colSpanAll}}"><span class="tl-group-label" style="position:relative;z-index:3;background:#ffffff;padding-right:6px;">Hash Functions (${{hashes.length}}) — ${{hashProp}}</span></td></tr>` + hashes.map(renderRow).join('');
       }}
 
       const subNote = state.mode === 'compare'
-        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any cell to see why each bar is that color (click to pin). Equal-height paired bars: <strong>upper bar</strong> = Collisions / Confidentiality (Fig. 1), <strong>lower bar</strong> = (Second-)Pre-images / Single-Key Recovery (Fig. 2).</div>'
+        ? '<div style="padding:0.45rem 0.85rem;font-size:0.76rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any cell to see why each bar is that color (click to pin). Equal-height paired bars: each group banner names its own upper (Fig. 1) and lower (Fig. 2) security property.</div>'
         : '<div style="padding:0.4rem 0.85rem;font-size:0.75rem;color:#57534e;background:#fcfcfb;border-bottom:1px solid #e5e5e0;">Hover any colored cell to see why it is that color (click to pin &amp; open sources). Dotted elbow lines trace each descendant’s birth back to its ancestor (indigo = <strong>Salsa20 → BLAKE3</strong> ARX lineage).</div>';
 
       const tblCls = state.mode === 'compare' ? 'tl-table compare-mode' : 'tl-table';
@@ -2432,7 +2463,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
         const cCell = item.collision[yr];
         const pCell = item.preimage[yr];
         if (!cCell && !pCell) return;
-        const cLabel = h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collisions';
+        const cLabel = h.kind === 'cipher' ? 'Distinguisher / birthday' : 'Collisions';
         const pLabel = h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-images';
         const parts = [];
         const refToks = [];
@@ -2478,7 +2509,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
 
       const kindTitle = kind === 'preimage'
         ? (h.kind === 'cipher' ? 'Single-key recovery' : '(Second-)pre-image')
-        : (h.kind === 'cipher' ? 'Confidentiality / birthday' : 'Collision');
+        : (h.kind === 'cipher' ? 'Distinguisher / birthday' : 'Collision');
       let whyLabel = '';
       if (cell.event && since && since.year === yr) {{
         whyLabel = `${{kindTitle}} (${{yr}})`;
@@ -2675,25 +2706,26 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       drawAncestorLines();
     }});
 
-    // Sortable Figure 3 table
-    const surveyTable = document.getElementById('survey-table');
-    let sortKey = null, sortDir = 1;
-    surveyTable.querySelectorAll('th.sortable').forEach(th => {{
-      th.addEventListener('click', () => {{
-        const key = th.dataset.sort;
-        const type = th.dataset.type;
-        if (sortKey === key) sortDir = -sortDir;
-        else {{ sortKey = key; sortDir = 1; }}
-        surveyTable.querySelectorAll('.sort-ind').forEach(el => el.textContent = '');
-        th.querySelector('.sort-ind').textContent = sortDir === 1 ? '▲' : '▼';
-        const tbody = surveyTable.querySelector('tbody');
-        const rows = Array.from(tbody.querySelectorAll('tr'));
-        rows.sort((a, b) => {{
-          const av = a.dataset[key], bv = b.dataset[key];
-          if (type === 'num') return (Number(av) - Number(bv)) * sortDir;
-          return av.localeCompare(bv) * sortDir;
+    // Sortable Figure 3 tables (independent sorting for Ciphers and Hash Functions)
+    document.querySelectorAll('.survey-table').forEach(surveyTable => {{
+      let sortKey = null, sortDir = 1;
+      surveyTable.querySelectorAll('th.sortable').forEach(th => {{
+        th.addEventListener('click', () => {{
+          const key = th.dataset.sort;
+          const type = th.dataset.type;
+          if (sortKey === key) sortDir = -sortDir;
+          else {{ sortKey = key; sortDir = 1; }}
+          surveyTable.querySelectorAll('.sort-ind').forEach(el => el.textContent = '');
+          th.querySelector('.sort-ind').textContent = sortDir === 1 ? '▲' : '▼';
+          const tbody = surveyTable.querySelector('tbody');
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          rows.sort((a, b) => {{
+            const av = a.dataset[key], bv = b.dataset[key];
+            if (type === 'num') return (Number(av) - Number(bv)) * sortDir;
+            return av.localeCompare(bv) * sortDir;
+          }});
+          rows.forEach(r => tbody.appendChild(r));
         }});
-        rows.forEach(r => tbody.appendChild(r));
       }});
     }});
 
@@ -2945,13 +2977,15 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
     ciphers = [h for h in data["hashes"] if h.get("kind") == "cipher"]
     hashes = [h for h in data["hashes"] if h.get("kind") != "cipher"]
     ncols = len(col_widths)
+    cipher_prop = "Key Recovery" if kind == "preimage" else "Distinguishers"
+    hash_prop = "Pre-images" if kind == "preimage" else "Collisions"
     rows: list[str] = []
     rows.append(
-        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 4pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Symmetric Ciphers ({len(ciphers)})]]],'
+        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 4pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Symmetric Ciphers ({len(ciphers)}) — {cipher_prop}]]],'
     )
     rows.extend(emit_row(h) for h in ciphers)
     rows.append(
-        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 6pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Hash Functions ({len(hashes)})]]],'
+        f'    table.cell(colspan: {ncols}, align: left, fill: white, stroke: (bottom: 0.5pt + rgb("#a8a29e"), x: none, top: none), inset: (left: 3.5pt, top: 6pt, bottom: 2pt))[#text(size: 6.6pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Hash Functions ({len(hashes)}) — {hash_prop}]]],'
     )
     rows.extend(emit_row(h) for h in hashes)
 
@@ -3118,39 +3152,41 @@ def render_typst_figure3(data: dict[str, Any]) -> str:
 
     ciphers = [h for h in data["hashes"] if h.get("kind") == "cipher"]
     hashes = [h for h in data["hashes"] if h.get("kind") != "cipher"]
-    rows = [
-        f'    table.cell(colspan: 12, align: left, fill: rgb("#fafaf8"), stroke: (bottom: 0.5pt + rgb("#a8a29e"), top: 0.35pt + rgb("#e5e5e0"), x: none))[#text(size: 6.5pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Symmetric Ciphers ({len(ciphers)})]]],'
-    ]
-    rows.extend(emit_f3_row(h) for h in ciphers)
-    rows.append(
-        f'    table.cell(colspan: 12, align: left, fill: rgb("#fafaf8"), stroke: (bottom: 0.5pt + rgb("#a8a29e"), top: 0.35pt + rgb("#e5e5e0"), x: none))[#text(size: 6.5pt, weight: "bold", fill: rgb("#57534e"))[#smallcaps[Hash Functions ({len(hashes)})]]],'
-    )
-    rows.extend(emit_f3_row(h) for h in hashes)
+    cipher_rows = [emit_f3_row(h) for h in ciphers]
+    hash_rows = [emit_f3_row(h) for h in hashes]
+
+    def typ_table(heading: str, name_col: str, bits_col: str, g1: str, g2: str, trows: list[str]) -> str:
+        return f"""  #table(
+    columns: (2.45fr, 0.50fr, 0.64fr, 0.42fr, 0.66fr, 0.58fr, 0.44fr, 0.68fr, 0.66fr, 0.58fr, 0.44fr, 0.68fr),
+    align: (left, right, right, right, center, right, right, center, center, right, right, center),
+    inset: 2.6pt,
+    stroke: 0.35pt + rgb("#e5e5e0"),
+    fill: (x, y) => if y == 0 {{ rgb("#f5f5f0") }} else if y == 1 {{ rgb("#fafaf8") }} else {{ white }},
+    table.header(
+      table.cell(colspan: 4, align: center)[*{heading}*],
+      table.cell(colspan: 4, align: center, fill: rgb("#f7ecec"))[*{g1}*],
+      table.cell(colspan: 4, align: center, fill: rgb("#eef3ec"))[*{g2}*],
+      [*{name_col}*], [*Year*], [*{bits_col}*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
+      [*Safe?*], [*comp*], [*mem*], [*ref*],
+      [*Safe?*], [*comp*], [*mem*], [*ref*],
+    ),
+{chr(10).join(trows)}
+  )"""
+
+    c_tbl = typ_table(f"Symmetric Ciphers ({len(ciphers)})", "Cipher", "Key/Blk", "Distinguisher / Birthday / Bias", "Single-Key Recovery", cipher_rows)
+    h_tbl = typ_table(f"Hash Functions ({len(hashes)})", "Hash Function", "Bits", "Collision Resistance", "(Second-)Pre-image Resistance", hash_rows)
 
     return f"""
 #block(spacing: 8pt)[
   #text(weight: "bold", size: 9.5pt)[Figure 3: Survey of the best known attacks on symmetric ciphers and hash functions]
   #v(4pt)
   #set text(size: 7.2pt)
-  #table(
-    columns: (2.25fr, 0.54fr, 0.68fr, 0.45fr, 0.72fr, 0.62fr, 0.48fr, 0.58fr, 0.72fr, 0.62fr, 0.48fr, 0.52fr),
-    align: (left, right, right, right, center, right, right, center, center, right, right, center),
-    inset: 2.6pt,
-    stroke: 0.35pt + rgb("#e5e5e0"),
-    fill: (x, y) => if y == 0 {{ rgb("#f5f5f0") }} else if y == 1 {{ rgb("#fafaf8") }} else {{ white }},
-    table.header(
-      table.cell(colspan: 4, align: center)[*Primitive*],
-      table.cell(colspan: 4, align: center, fill: rgb("#f7ecec"))[*Collisions / Confidentiality*],
-      table.cell(colspan: 4, align: center, fill: rgb("#eef3ec"))[*Pre-images / Key Recovery*],
-      [*Name*], [*Year*], [*Bits*], [*cpb* #link(<note-star>)[\\[\\*\\]]],
-      [*Safe?*], [*comp*], [*mem*], [*ref*],
-      [*Safe?*], [*comp*], [*mem*], [*ref*],
-    ),
-{chr(10).join(rows)}
-  )
+{c_tbl}
+  #v(6pt)
+{h_tbl}
   #v(3pt)
   #text(size: 7.4pt, fill: rgb("#57534e"))[
-    *Legend:* *bits* = digest size (hashes) or block/key bits (ciphers); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo names trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.
+    *Legend:* *Key/Blk & Bits* = key/block bits (ciphers) or digest size (hashes); *cpb* = cycles per byte #link(<note-star>)[\\[\\*\\]]#text[;] *comp* = approximate computation; *mem* = approximate memory. Indigo names trace the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* lineage.
   ]
 ]
 """
@@ -3223,13 +3259,13 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             elif ph == "{{TIMELINE}}":
                 body.append(
                     "\n#page(flipped: true, margin: (x: 0.34in, y: 0.34in))[\n"
-                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of collisions (hashes) & confidentiality / distinguisher / birthday attacks (ciphers)", show_legend=True)
+                    + render_typst_timeline(data, "collision", "Figure 1", "Chronological view of distinguisher / birthday / bias attacks (ciphers) and collision attacks (hashes)", show_legend=True)
                     + "\n#v(3pt)\n"
                     + render_typst_lineage_box(data)
                     + "\n]\n"
                     + "#page(flipped: true, margin: (x: 0.34in, y: 0.34in))[\n"
-                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of (second-)pre-images (hashes) & single-key recovery attacks (ciphers)", show_legend=True)
-                    + '\n#v(3pt)\n#text(size: 7.0pt, fill: rgb("#57534e"))[*Shared axes:* Symmetric ciphers and hash functions are grouped separately on two axes — *Figure 1* tracks practical breaks (collisions for hashes; confidentiality, distinguisher, or block-birthday breaks for ciphers), while *Figure 2* tracks inversion (second\u2011pre\u2011images and pre\u2011images for hashes; single\u2011key recovery for ciphers). Indigo names mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* ARX lineage.]\n'
+                    + render_typst_timeline(data, "preimage", "Figure 2", "Chronological view of single-key recovery attacks (ciphers) and (second-)pre-image attacks (hashes)", show_legend=True)
+                    + '\n#v(3pt)\n#text(size: 7.0pt, fill: rgb("#57534e"))[*Separate properties per group:* Symmetric ciphers and hash functions are shown under their own security properties — in *Figure 1*, ciphers track distinguisher, keystream-bias, and block-birthday breaks while hashes track collision resistance; in *Figure 2*, ciphers track single-key recovery while hashes track (second\u2011)pre\u2011image resistance. Indigo names mark the *Salsa20 → ChaCha20 → Blake → BLAKE2 → BLAKE3* ARX lineage.]\n'
                     + "\n]\n"
                 )
             elif ph == "{{FIGURE_3}}":
