@@ -297,12 +297,12 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         f'</span>'
         for item in ordered_leg
     ) + (
-        '<span class="tufte-key-item" title="Hash-function attack succeeding on a single message block; 1B* = fits inside 1 padded compression call (MD4 only).">'
+        '<span class="tufte-key-item" title="Cryptanalytic hash-function attack succeeding on a single message block (excludes generic short-output birthday brute force); 1B* = fits inside 1 padded compression call (MD4 only).">'
         '<span class="sb-tag sb-tag-key">1B</span> '
-        '<strong>1-block</strong> '
+        '<strong>1-block cryptanalytic</strong> '
         '<span class="muted">(1B* = 1 call)</span>'
         '</span>'
-        '<span class="tufte-key-item" title="Hash-function attack requiring 2 or more message blocks (no single-block attack known for that break).">'
+        '<span class="tufte-key-item" title="Cryptanalytic hash-function attack requiring 2 or more message blocks.">'
         '<span class="mb-tag sb-tag-key">MB</span> '
         '<strong>Multi-block</strong> '
         '<span class="muted">(≥2 blk)</span>'
@@ -1971,13 +1971,13 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const yrDisp = h.display_year || h.year;
       const bitsDisp = h.bits_label || `${{h.bits}}-bit output`;
       const renderBlockBadge = (ev) => {{
-        if (h.kind === 'cipher' || !ev || !ev.blocks) return '';
+        if (h.kind === 'cipher' || !ev || !ev.blocks || ev.blocks === 'birthday') return '';
         if (ev.blocks === '1') {{
           const lbl = ev.single_call ? '1B*' : '1B';
-          const tip = ev.single_call ? 'Single padded compression call (<56 bytes)' : 'Single-block attack (1 message block)';
+          const tip = ev.single_call ? 'Cryptanalytic attack inside 1 single padded compression call (<56 bytes)' : 'Cryptanalytic single-block attack (1 message block)';
           return ` <span class="sb-tag" title="${{tip}}">${{lbl}}</span>`;
         }}
-        return ' <span class="mb-tag" title="Multi-block attack (requires >= 2 message blocks)">MB</span>';
+        return ' <span class="mb-tag" title="Cryptanalytic multi-block attack (requires >= 2 message blocks)">MB</span>';
       }};
       const renderEvList = (evs) => evs.map(ev =>
         `<li><strong>${{ev.year}}</strong> <span class="pill pill-${{ev.status}}">${{esc(STATUS_WORD[ev.status])}}</span>${{renderBlockBadge(ev)}} — ${{esc(ev.summary)}} ${{refLinks(ev.refs)}}</li>`

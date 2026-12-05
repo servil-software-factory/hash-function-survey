@@ -227,8 +227,7 @@
               "89"
             ],
             "summary": "Gideon Yuval (“How to Swindle Rabin”, Cryptologia 1979): invented the birthday collision attack specifically to break Rabin's 64-bit hash in 2^32 evaluations.",
-            "blocks": "1",
-            "single_block": true
+            "blocks": "birthday"
           }
         ]
       },
@@ -358,8 +357,7 @@
               "89"
             ],
             "summary": "Ralph Merkle's 1979 PhD thesis (also Davies–Price '84; analyzed in PGV CRYPTO '93 [91] Sec. 6): CBC-prefixed DES patch to Rabin's 64-bit hash to block backward MitM; still 64-bit output, so Yuval's 2^32 birthday collision attack [89] applies immediately.",
-            "blocks": "1",
-            "single_block": true
+            "blocks": "birthday"
           }
         ]
       },
@@ -652,8 +650,7 @@
               "45"
             ],
             "summary": "2^64 brute-force collision work became practically feasible (see Note [†]).",
-            "blocks": "1",
-            "single_block": true
+            "blocks": "birthday"
           }
         ]
       },
@@ -715,8 +712,7 @@
               "62"
             ],
             "summary": "112-bit output limits collision resistance to 2^56 DES operations — rendered practically feasible once EFF Deep Crack (1998 [62]) demonstrated 2^56 DES search in 56 hours.",
-            "blocks": "1",
-            "single_block": true
+            "blocks": "birthday"
           }
         ]
       },

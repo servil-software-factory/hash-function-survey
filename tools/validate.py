@@ -117,8 +117,8 @@ def validate(data_path: Path = DATA_PATH, essay_path: Path = ESSAY_PATH) -> list
                 prev_y = ey
                 if h.get("kind") != "cipher" and ev.get("status") in ("r", "y"):
                     _check(
-                        ev.get("blocks") in ("1", "multi"),
-                        f"hash {hid}.{kind}.events[{idx}] ({ey}) must declare blocks in ('1', 'multi')",
+                        ev.get("blocks") in ("1", "multi", "birthday"),
+                        f"hash {hid}.{kind}.events[{idx}] ({ey}) must declare blocks in ('1', 'multi', 'birthday')",
                         errors,
                     )
                 for tok in ev.get("refs", []):
